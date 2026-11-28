@@ -1045,7 +1045,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     bottom: -8px;
     height: auto;
     overflow: visible;
-    translate: 0 calc(50% + 58px);
+    translate: 0 calc(50% + 70px);
     transform: scale(0.86);
     transform-origin: bottom right;
     isolation: isolate;
@@ -1055,7 +1055,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     bottom: max(0px, env(safe-area-inset-bottom, 0px));
     left: 10px;
     --deco-scale: 0.68;
-    translate: 0 calc(-8% + 56px);
+    translate: 0 calc(-8% + 48px);
   }
 
   #work .portfolio-deco-calculator--mobile .portfolio-deco-spin--mobile {
@@ -1367,7 +1367,11 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   }
 
   #work .portfolio-mini-folder-slot {
-    bottom: max(18px, env(safe-area-inset-bottom, 0px));
+    bottom: max(30px, env(safe-area-inset-bottom, 0px));
+  }
+
+  #work .portfolio-mini-folder-slot .project-folder-mini-frame {
+    translate: 0 -12px;
   }
 
   #work > .wireframe-stage-closed,

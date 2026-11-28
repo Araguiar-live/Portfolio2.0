@@ -578,7 +578,7 @@ function Index() {
             </header>
 
             <div
-              className={`portfolio-mini-folder-slot relative mx-auto w-[92%] min-w-0 max-w-[92%] shrink-0 overflow-visible max-md:absolute max-md:bottom-[max(18px,env(safe-area-inset-bottom))] max-md:left-4 max-md:z-10 max-md:w-auto max-md:max-w-none max-md:pt-0 max-md:pb-0 ${
+              className={`portfolio-mini-folder-slot relative mx-auto w-[92%] min-w-0 max-w-[92%] shrink-0 overflow-visible max-md:absolute max-md:bottom-[max(30px,env(safe-area-inset-bottom))] max-md:left-4 max-md:z-10 max-md:w-auto max-md:max-w-none max-md:pt-0 max-md:pb-0 ${
                 isExpanded ? "" : "md:mt-[2px]"
               }`}
             >
