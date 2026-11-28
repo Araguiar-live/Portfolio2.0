@@ -96,6 +96,8 @@ export type { BroadcastState };
 
 const FONT = "Montserrat, ui-sans-serif, system-ui, sans-serif";
 const EASE = [0.22, 1, 0.36, 1] as const;
+/** Desktop/laptop: gap-4 (16px). Phone viewports (<768px): 8px via `.crcle-profile-bento-gap` in styles.css. */
+const PROFILE_WIDGET_GAP = "gap-4 crcle-profile-bento-gap";
 
 const RELATIONSHIP_OPTIONS = [
   {
@@ -1107,8 +1109,9 @@ function ProfileMainView({
         </button>
       </div>
 
+      <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
       {/* Top row: portrait + stats — Figma 851:225673 */}
-      <div className="mx-auto grid h-[255px] w-full grid-cols-2 gap-4 [.crcle-phone--light_&]:h-[251px]">
+      <div className={`mx-auto grid h-[255px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP} [.crcle-phone--light_&]:h-[251px]`}>
         <div className="relative min-w-0 flex-1 overflow-hidden rounded-[24px]">
           <img
             alt=""
@@ -1204,8 +1207,8 @@ function ProfileMainView({
       {/* Widget grid — empty Figma 853:225874 / filled 851:225717 */}
       <div className="relative mx-auto w-full">
         {isEmptyWidgets ? (
-          <div className="flex flex-col gap-4">
-            <div className="grid h-[184px] w-full grid-cols-2 gap-4">
+          <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
+            <div className={`grid h-[184px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP}`}>
               <EmptyWidgetCard
                 icon={emptySchoolIcon}
                 title="School"
@@ -1221,7 +1224,7 @@ function ProfileMainView({
                 onClick={onOpenWork}
               />
             </div>
-            <div className="grid h-[184px] w-full grid-cols-2 gap-4">
+            <div className={`grid h-[184px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP}`}>
               <EmptyWidgetCard
                 icon={emptyHeartIcon}
                 title="Relationship"
@@ -1239,9 +1242,9 @@ function ProfileMainView({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
             {/* Location + Work */}
-            <div className="grid grid-cols-2 items-stretch gap-4">
+            <div className={`grid grid-cols-2 items-stretch ${PROFILE_WIDGET_GAP}`}>
               <button
                 type="button"
                 onClick={onOpenLocation}
@@ -1452,7 +1455,7 @@ function ProfileMainView({
             </div>
 
             {/* Dating + Education */}
-            <div className="grid grid-cols-2 items-start gap-4">
+            <div className={`grid grid-cols-2 items-start ${PROFILE_WIDGET_GAP}`}>
               {hasRelationship ? (
                 <DatingWidget option={relationshipMeta} onOpen={onOpenRelationship} />
               ) : (
@@ -1570,6 +1573,7 @@ function ProfileMainView({
           Add widget
         </span>
       </button>
+      </div>
     </div>
   );
 }

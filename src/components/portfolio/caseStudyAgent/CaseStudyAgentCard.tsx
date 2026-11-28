@@ -17,7 +17,7 @@ import type { CaseStudyKnowledgeBase } from "@/lib/caseStudyAgent/types";
 import { CaseStudyAgentAvatar } from "./CaseStudyAgentAvatar";
 import { useCaseStudyAgentChat } from "./useCaseStudyAgentChat";
 
-type CaseStudyAgentPlacement = "sticky" | "anchored";
+type CaseStudyAgentPlacement = "sticky" | "anchored" | "work";
 
 type CaseStudyAgentCardProps = {
   knowledge: CaseStudyKnowledgeBase;
@@ -309,6 +309,7 @@ export function CaseStudyAgentCard({
     useCaseStudyAgentChat(knowledge);
   const emptyTileRef = useRef<HTMLDivElement>(null);
   const anchorTileRef = tileRef ?? emptyTileRef;
+  const isWorkChrome = placement === "work";
   const stickyPos = useStickyPanelPosition(rootRef, open && placement === "sticky");
   const anchoredPos = useAnchoredPanelPosition(
     anchorTileRef,
@@ -340,20 +341,24 @@ export function CaseStudyAgentCard({
         closeChat();
       }
     };
-    const onPointer = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (rootRef.current?.contains(target)) return;
-      if (tileRef?.current?.contains(target)) return;
-      if (panelRef.current?.contains(target)) return;
-      closeChat();
-    };
+    if (!isWorkChrome) {
+      const onPointer = (e: MouseEvent) => {
+        const target = e.target as Node;
+        if (rootRef.current?.contains(target)) return;
+        if (tileRef?.current?.contains(target)) return;
+        if (panelRef.current?.contains(target)) return;
+        closeChat();
+      };
+      document.addEventListener("mousedown", onPointer);
+      window.addEventListener("keydown", onKey);
+      return () => {
+        window.removeEventListener("keydown", onKey);
+        document.removeEventListener("mousedown", onPointer);
+      };
+    }
     window.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onPointer);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onPointer);
-    };
-  }, [closeChat, open, tileRef]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [closeChat, open, tileRef, isWorkChrome]);
 
   useEffect(() => {
     if (open) {
@@ -363,8 +368,9 @@ export function CaseStudyAgentCard({
   }, [open]);
 
   useEffect(() => {
-    const scope =
-      placement === "sticky"
+    const scope = isWorkChrome
+      ? document.querySelector(".work-project-page")
+      : placement === "sticky"
         ? document.querySelector(".work-project-page")
         : document.querySelector(".interactive-hero");
     const onKey = (e: KeyboardEvent) => {
@@ -377,7 +383,16 @@ export function CaseStudyAgentCard({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [closeChat, open, openChat, placement]);
+  }, [closeChat, open, openChat, placement, isWorkChrome]);
+
+  useEffect(() => {
+    if (!open || !isWorkChrome) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open, isWorkChrome]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -431,35 +446,77 @@ export function CaseStudyAgentCard({
       )
     ) : null;
 
+  const workOverlay =
+    isWorkChrome && open && typeof document !== "undefined"
+      ? createPortal(
+          <div className="case-study-agent-overlay case-study-agent-overlay--work" role="presentation">
+            <button
+              type="button"
+              className="case-study-agent-overlay__scrim"
+              aria-label="Close chat"
+              onClick={closeChat}
+            />
+            <div className="case-study-agent-overlay__frame">
+              <CaseStudyAgentPanel
+                {...panelProps}
+                panelClassName="case-study-agent__panel case-study-agent__panel--portaled case-study-agent__panel--overlay"
+              />
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
+  const idleWork = (
+    <button
+      type="button"
+      className="case-study-agent__chrome-idle"
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      aria-label={knowledge.idleLabel}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (open) closeChat();
+        else openChat();
+      }}
+    >
+      <CaseStudyAgentAvatar className="case-study-agent__chrome-avatar" />
+    </button>
+  );
+
+  const idleDefault = (
+    <button
+      type="button"
+      className="case-study-agent__idle"
+      aria-expanded={open}
+      aria-haspopup="dialog"
+      onClick={(e) => {
+        e.stopPropagation();
+        if (open) closeChat();
+        else openChat();
+      }}
+    >
+      <span className="case-study-agent__pill">
+        <CaseStudyAgentAvatar className="case-study-agent__avatar" />
+        <span className="case-study-agent__label">{knowledge.idleLabel}</span>
+        <span className="case-study-agent__keys" aria-hidden>
+          <span className="case-study-agent__key">⌘</span>
+          <span className="case-study-agent__key">I</span>
+        </span>
+      </span>
+    </button>
+  );
+
   return (
     <div
       ref={rootRef}
       className={`case-study-agent${compact ? " case-study-agent--compact" : ""}${
         placement === "sticky" ? " case-study-agent--sticky" : ""
-      } ${className}`.trim()}
+      }${isWorkChrome ? " case-study-agent--work-chrome" : ""} ${className}`.trim()}
     >
-      <button
-        type="button"
-        className="case-study-agent__idle"
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (open) closeChat();
-          else openChat();
-        }}
-      >
-        <span className="case-study-agent__pill">
-          <CaseStudyAgentAvatar className="case-study-agent__avatar" />
-          <span className="case-study-agent__label">{knowledge.idleLabel}</span>
-          <span className="case-study-agent__keys" aria-hidden>
-            <span className="case-study-agent__key">⌘</span>
-            <span className="case-study-agent__key">I</span>
-          </span>
-        </span>
-      </button>
-      {placement === "sticky" ? stickyPanel : anchoredPanel}
+      {isWorkChrome ? idleWork : idleDefault}
+      {isWorkChrome ? workOverlay : placement === "sticky" ? stickyPanel : anchoredPanel}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +15,8 @@ interface Props {
   className?: string;
   /** Mobile work project — fixed bottom, hugged glass capsule (6px between items). */
   stickyBar?: boolean;
+  /** Case-study agent control — sits beside the dock pill (crcle / Odicci work pages). */
+  dockAccessory?: ReactNode;
 }
 
 const BASE = 44;
@@ -30,13 +32,20 @@ const ENTER = { type: "spring" as const, stiffness: 280, damping: 16, mass: 0.7 
  * Floating macOS-style dock — clear glass capsule with symmetrical padding.
  * Layout slots grow with hover so icons stay inside the pill edge.
  */
-export function Dock({ items, onSelect, activeSlug, className, stickyBar = false }: Props) {
+export function Dock({
+  items,
+  onSelect,
+  activeSlug,
+  className,
+  stickyBar = false,
+  dockAccessory,
+}: Props) {
   const [hovered, setHovered] = useState<number | null>(null);
   const reduce = useReducedMotion();
   const spring = reduce ? { duration: 0.15 } : SQUISH;
 
   const hostClass = stickyBar
-    ? "work-project-dock-host pointer-events-none fixed inset-x-0 bottom-1 z-[130] flex justify-center px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 md:inset-x-auto md:bottom-8 md:left-1/2 md:z-[60] md:-translate-x-1/2 md:px-0 md:pb-0 md:pt-0"
+    ? "work-project-dock-host pointer-events-none fixed inset-x-0 bottom-1 z-[130] flex items-end justify-center gap-2 px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2 md:inset-x-auto md:bottom-8 md:left-1/2 md:z-[60] md:-translate-x-1/2 md:gap-3 md:px-0 md:pb-0 md:pt-0"
     : "pointer-events-none fixed bottom-8 left-1/2 z-[60] -translate-x-1/2";
 
   const itemGap = stickyBar ? STICKY_GAP : GAP;
@@ -96,6 +105,11 @@ export function Dock({ items, onSelect, activeSlug, className, stickyBar = false
           ))}
         </motion.div>
       </motion.div>
+      {dockAccessory ? (
+        <div className="case-study-agent-dock-accessory pointer-events-auto shrink-0 origin-bottom scale-[0.95] max-md:scale-100">
+          {dockAccessory}
+        </div>
+      ) : null}
     </motion.div>
   );
 }
