@@ -752,77 +752,240 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     background-color: rgba(11, 14, 20, 0.38) !important;
   }
 
-  .productive-mobile-inspector-overlay__chrome {
-    zoom: 0.92;
+  /* Backdrop frost on its own layer — avoids smearing scroll children / spec cards. */
+  .productive-mobile-inspector-overlay__sheet {
+    position: fixed;
+    isolation: isolate;
   }
 
-  .productive-mobile-inspector-overlay__chrome::after {
+  .productive-mobile-inspector-overlay__sheet::before {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -18px;
-    z-index: 5;
-    height: 22px;
+    inset: 0;
+    z-index: 0;
     pointer-events: none;
-    background: linear-gradient(to bottom, rgba(11, 14, 20, 0.55), transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    border-radius: inherit;
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+  }
+
+  .productive-mobile-inspector-overlay__panel {
+    position: relative;
+    z-index: 1;
+  }
+
+  .productive-mobile-inspector-overlay__chrome {
+    background: transparent !important;
+    box-shadow: none;
   }
 
   .productive-mobile-inspector-overlay__body {
     -webkit-overflow-scrolling: touch;
     background: transparent;
+    scroll-padding-top: 6px;
   }
 
-  /* Soft top/bottom fade while scrolling tall Productive frames — no harsh sheet cutoffs. */
-  .productive-mobile-inspector-overlay__body::before,
-  .productive-mobile-inspector-overlay__body::after {
-    content: "";
-    position: sticky;
-    left: 0;
-    right: 0;
-    z-index: 12;
-    display: block;
-    pointer-events: none;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__body--fit {
+    overflow-x: visible !important;
+    overflow-y: hidden !important;
+    overscroll-behavior: none;
+    touch-action: pan-x;
+    background: transparent;
   }
 
-  .productive-mobile-inspector-overlay__body::before {
-    top: 0;
-    height: 18px;
-    margin-bottom: -18px;
-    background: linear-gradient(to bottom, rgba(11, 14, 20, 0.65), transparent);
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__scroll-column,
+  .productive-mobile-inspector-overlay__scroll-column--dev {
+    justify-content: flex-start;
+    align-content: flex-start;
+    gap: 10px;
+    height: auto;
+    max-height: 100%;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
   }
 
-  .productive-mobile-inspector-overlay__body::after {
-    bottom: 0;
-    height: 28px;
-    margin-top: -28px;
-    background: linear-gradient(to top, rgba(11, 14, 20, 0.72), transparent);
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__phone {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-column:not(.productive-mobile-inspector-overlay__scroll-column--dev) {
+    width: 100%;
+    max-width: min(100%, 424px);
+    margin-inline: auto;
+  }
+
+  .productive-mobile-inspector-overlay__phone {
+    scroll-margin-top: 8px;
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__specs {
+    flex-shrink: 0;
+    width: 100%;
+    overflow: visible;
   }
 
   .productive-mobile-inspector-overlay__spec-card {
-    width: min(188px, calc(100vw - 72px)) !important;
-    max-width: min(188px, calc(100vw - 72px));
-    scroll-snap-align: center;
+    box-sizing: border-box;
+    flex: 0 0 calc(100% - 28px) !important;
+    width: calc(100% - 28px) !important;
+    max-width: calc(100% - 28px) !important;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+    scroll-snap-align: start;
     scroll-snap-stop: always;
     flex-shrink: 0;
+    overflow: hidden;
+    padding-inline: 12px !important;
+    transform: none !important;
+    will-change: auto;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(24, 24, 27, 0.9) !important;
+    color: #fff !important;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card h4 {
+    color: #fff;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl dd,
+  .productive-mobile-inspector-overlay__spec-card dl dd span {
+    color: #fff !important;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl dd.flex.items-center {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dd span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl > div:nth-child(2) dd {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl > div:nth-child(3) dd {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
   }
 
   .productive-mobile-inspector-overlay__specs {
     overflow: visible;
+    background: transparent;
   }
 
-  .productive-mobile-inspector-overlay__keys,
-  .productive-mobile-inspector-overlay__cards {
-    overflow-y: visible;
+  .productive-mobile-inspector-overlay__keys {
+    overflow-y: hidden;
+    flex-shrink: 0;
+    background: transparent;
+  }
+
+  /* Full-bleed scroll track — dot grid shows through inset padding; edge mask softens peek clip. */
+  .productive-mobile-inspector-overlay__cards-rail {
+    position: relative;
+    width: 100%;
+    margin-inline: 0;
+    background: transparent;
+    overflow: visible;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 16px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 16px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
 
   .productive-mobile-inspector-overlay__cards {
-    scroll-padding-inline: 12px;
-    scroll-padding-block: 10px;
+    display: flex;
+    margin-top: 0;
+    padding-top: 4px;
+    padding-bottom: 2px;
+    padding-inline: 16px;
+    flex-shrink: 0;
+    min-height: 198px;
+    max-height: none;
+    align-items: stretch;
+    gap: 12px;
+    background: transparent !important;
+    overflow-y: visible !important;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scroll-padding-block: 4px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+
+  .productive-mobile-inspector-overlay__cards::after {
+    content: "";
+    flex: 0 0 16px;
+    scroll-snap-align: none;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    margin-top: 8px;
+    padding-bottom: 4px;
+    background: transparent;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint-label {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint-track {
+    width: 64px;
+    height: 4px;
+    border-radius: 4px;
+  }
+
+  /* Work-page / prototype dev readouts must not stack over the mobile inspector sheet. */
+  html[data-productive-mobile-inspector-open] .phone-dev-inspect-card,
+  html[data-productive-mobile-inspector-open] .mobile-work-dev-backdrop {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
 
   @media (prefers-reduced-motion: reduce) {

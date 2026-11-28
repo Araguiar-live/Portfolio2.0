@@ -401,6 +401,7 @@ export function SpecDetailCard({
   onSelect,
   className,
   condensed = false,
+  descriptionMax,
 }: {
   ref?: Ref<HTMLElement>;
   annotation: SpecAnnotation;
@@ -411,6 +412,8 @@ export function SpecDetailCard({
   className?: string;
   /** Mobile overlay — three tight rows only (desktop/laptop unchanged). */
   condensed?: boolean;
+  /** Override truncate length for Spec / Behavior (mobile overlay). */
+  descriptionMax?: number;
 }) {
   const entry = KEY_BY_KIND[annotation.kind];
   const rows: { label: string; value: string }[] = condensed
@@ -421,7 +424,7 @@ export function SpecDetailCard({
         },
         {
           label: "Spec / Behavior",
-          value: truncateNote(annotation.description || annotation.spacing),
+          value: truncateNote(annotation.description || annotation.spacing, descriptionMax ?? 118),
         },
       ]
     : [
@@ -436,9 +439,10 @@ export function SpecDetailCard({
   return (
     <article
       ref={ref}
+      data-spec-card-id={annotation.id}
       className={cn(
         "spatial-glass spatial-glass-hairline relative flex h-auto w-[min(260px,100%)] shrink-0 flex-col items-start overflow-visible rounded-2xl bg-white/30 text-[#1e1e1e] shadow-[0_20px_50px_rgba(0,0,0,0.1)] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-px before:bg-gradient-to-r before:from-transparent before:via-white/60 before:to-transparent dark:bg-black/40 dark:text-white",
-        condensed ? "gap-1 p-2 text-[10px]" : "gap-1.5 p-3 text-[11px]",
+        condensed ? "gap-1 p-2 pb-2.5 text-[10px]" : "gap-1.5 p-3 text-[11px]",
         className,
       )}
       style={
@@ -499,7 +503,7 @@ export function SpecDetailCard({
               <span
                 className={cn(
                   "w-full font-medium leading-snug",
-                  condensed ? "text-[10px] line-clamp-2" : "text-[11px] leading-tight",
+                  condensed ? "text-[10px] leading-[1.4]" : "text-[11px] leading-tight",
                 )}
               >
                 {condensed ? annotation.accessibleName || annotation.element : annotation.element}
@@ -531,7 +535,7 @@ export function SpecDetailCard({
               <dd
                 className={cn(
                   "min-w-0 whitespace-normal break-words font-normal",
-                  condensed ? "text-[10px] leading-[1.35] line-clamp-3" : "flex-1",
+                  condensed ? "text-[10px] leading-[1.45]" : "flex-1",
                 )}
               >
                 {row.value}
