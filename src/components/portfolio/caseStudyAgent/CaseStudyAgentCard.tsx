@@ -14,6 +14,7 @@ import {
   visibleCaseStudyPrompts,
 } from "@/lib/caseStudyAgent/promptsConfig";
 import type { CaseStudyKnowledgeBase } from "@/lib/caseStudyAgent/types";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { CaseStudyAgentAvatar } from "./CaseStudyAgentAvatar";
 import { useCaseStudyAgentChat } from "./useCaseStudyAgentChat";
 
@@ -149,6 +150,7 @@ function CaseStudyAgentPanel({
   panelClassName,
   style,
   onSubmit,
+  tapOnly = false,
 }: {
   labelId: string;
   knowledge: CaseStudyKnowledgeBase;
@@ -166,6 +168,8 @@ function CaseStudyAgentPanel({
   panelClassName: string;
   style?: React.CSSProperties;
   onSubmit: (e: React.FormEvent) => void;
+  /** Mobile work drawer — prompt taps only, no free-text composer. */
+  tapOnly?: boolean;
 }) {
   const visiblePrompts = visibleCaseStudyPrompts(knowledge, askedQaIds, messages.length);
   const showHint = messages.length === 0 && !typing;
@@ -223,26 +227,38 @@ function CaseStudyAgentPanel({
         ) : null}
         {showHint ? (
           <p className="case-study-agent__hint">
-            Ask anything about my {knowledge.projectName} work — answers come only from my documented
-            case-study notes.
+            {tapOnly ? (
+              <>
+                Tap a topic above — answers come only from my documented {knowledge.projectName}{" "}
+                case-study notes.
+              </>
+            ) : (
+              <>
+                Ask anything about my {knowledge.projectName} work — answers come only from my
+                documented case-study notes.
+              </>
+            )}
           </p>
         ) : null}
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={
-              m.role === "user"
-                ? "case-study-agent__bubble case-study-agent__bubble--user"
-                : "case-study-agent__bubble case-study-agent__bubble--agent"
-            }
-          >
-            {m.role === "assistant" ? (
-              <CaseStudyAgentReplyText text={m.content} />
-            ) : (
-              m.content
-            )}
-          </div>
-        ))}
+        {messages.map((m) => {
+          if (tapOnly && m.role === "user") return null;
+          return (
+            <div
+              key={m.id}
+              className={
+                m.role === "user"
+                  ? "case-study-agent__bubble case-study-agent__bubble--user"
+                  : "case-study-agent__bubble case-study-agent__bubble--agent"
+              }
+            >
+              {m.role === "assistant" ? (
+                <CaseStudyAgentReplyText text={m.content} />
+              ) : (
+                m.content
+              )}
+            </div>
+          );
+        })}
         {typing && (
           <div
             className="case-study-agent__bubble case-study-agent__bubble--agent case-study-agent__bubble--typing"
@@ -273,21 +289,23 @@ function CaseStudyAgentPanel({
         ) : null}
       </div>
 
-      <form className="case-study-agent__composer" onSubmit={onSubmit}>
-        <input
-          ref={inputRef}
-          type="text"
-          className="case-study-agent__input"
-          placeholder="Type a question…"
-          value={draft}
-          disabled={busy}
-          onChange={(e) => setDraft(e.target.value)}
-          autoComplete="off"
-        />
-        <button type="submit" className="case-study-agent__send" disabled={busy || !draft.trim()}>
-          Send
-        </button>
-      </form>
+      {tapOnly ? null : (
+        <form className="case-study-agent__composer" onSubmit={onSubmit}>
+          <input
+            ref={inputRef}
+            type="text"
+            className="case-study-agent__input"
+            placeholder="Type a question…"
+            value={draft}
+            disabled={busy}
+            onChange={(e) => setDraft(e.target.value)}
+            autoComplete="off"
+          />
+          <button type="submit" className="case-study-agent__send" disabled={busy || !draft.trim()}>
+            Send
+          </button>
+        </form>
+      )}
     </div>
   );
 }
@@ -310,6 +328,8 @@ export function CaseStudyAgentCard({
   const emptyTileRef = useRef<HTMLDivElement>(null);
   const anchorTileRef = tileRef ?? emptyTileRef;
   const isWorkChrome = placement === "work";
+  const isMobile = useIsMobile();
+  const tapOnlyNotes = isWorkChrome && isMobile;
   const stickyPos = useStickyPanelPosition(rootRef, open && placement === "sticky");
   const anchoredPos = useAnchoredPanelPosition(
     anchorTileRef,
@@ -361,11 +381,11 @@ export function CaseStudyAgentCard({
   }, [closeChat, open, tileRef, isWorkChrome]);
 
   useEffect(() => {
-    if (open) {
+    if (open && !tapOnlyNotes) {
       const t = window.setTimeout(() => inputRef.current?.focus(), 60);
       return () => window.clearTimeout(t);
     }
-  }, [open]);
+  }, [open, tapOnlyNotes]);
 
   useEffect(() => {
     const scope = isWorkChrome
@@ -420,6 +440,7 @@ export function CaseStudyAgentCard({
     inputRef,
     panelRef,
     onSubmit,
+    tapOnly: tapOnlyNotes,
   };
 
   const stickyPanel =
@@ -459,7 +480,9 @@ export function CaseStudyAgentCard({
             <div className="case-study-agent-overlay__frame">
               <CaseStudyAgentPanel
                 {...panelProps}
-                panelClassName="case-study-agent__panel case-study-agent__panel--portaled case-study-agent__panel--overlay"
+                panelClassName={`case-study-agent__panel case-study-agent__panel--portaled case-study-agent__panel--overlay${
+                  tapOnlyNotes ? " case-study-agent__panel--tap-only" : ""
+                }`}
               />
             </div>
           </div>,
