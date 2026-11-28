@@ -216,7 +216,7 @@ function CaseStudyAgentPanel({
               <button
                 key={item.id}
                 type="button"
-                className="case-study-agent__prompt"
+                className="case-study-agent__bubble case-study-agent__bubble--prompt"
                 disabled={busy}
                 onClick={() => ask(item.question, item.id)}
               >
@@ -241,7 +241,6 @@ function CaseStudyAgentPanel({
           </p>
         ) : null}
         {messages.map((m) => {
-          if (tapOnly && m.role === "user") return null;
           return (
             <div
               key={m.id}
@@ -278,7 +277,7 @@ function CaseStudyAgentPanel({
               <button
                 key={item.id}
                 type="button"
-                className="case-study-agent__prompt"
+                className="case-study-agent__bubble case-study-agent__bubble--prompt"
                 disabled={busy}
                 onClick={() => ask(item.question, item.id)}
               >
