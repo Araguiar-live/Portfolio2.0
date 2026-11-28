@@ -71,6 +71,66 @@ function londonClockLabel(date = new Date()) {
   return `London, UK • ${time.toUpperCase()} ${tz}`;
 }
 
+function FooterBrandIntro({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-col items-start",
+        compact ? "max-w-[min(54vw,210px)] gap-3" : "w-full max-w-[320px] gap-6 max-sm:max-w-none",
+      )}
+    >
+      <div className={cn("flex items-start", compact ? "gap-2.5" : "gap-6")}>
+        <img
+          src={footerLogo}
+          alt=""
+          width={compact ? 24 : 33}
+          height={compact ? 22 : 30}
+          className={cn(
+            "mt-0.5 object-contain",
+            compact ? "h-[22px] w-[24px]" : "h-[30px] w-[33px]",
+          )}
+        />
+        <p
+          className={cn(
+            "font-medium leading-none tracking-tight text-white",
+            compact
+              ? "text-[16px] tracking-normal text-[#f8fafc]"
+              : "text-[24px] max-sm:leading-[30px] max-sm:tracking-normal max-sm:text-[#f8fafc]",
+          )}
+        >
+          Portfolio.
+        </p>
+      </div>
+      <p
+        className={cn(
+          compact ? "text-[10px] font-extralight leading-[1.4] text-white/90" : "text-[14px] leading-[1.5] text-[#94a3b8]",
+        )}
+      >
+        Designing fluid digital experiences, interactive prototypes, and design systems for
+        high-craft products.
+      </p>
+      <a
+        href={`mailto:${EMAIL}`}
+        className={cn(
+          "inline-flex items-center justify-center gap-2 rounded-full border border-white/70 bg-white/[0.04] font-light backdrop-blur-[4px] transition-colors hover:bg-white/[0.08] hover:text-white",
+          compact
+            ? "gap-1.5 px-3 py-1.5 text-[11px] text-[#f8fafc]"
+            : "px-4 py-2.5 text-[13px] max-sm:border-white max-sm:text-[#f8fafc] max-sm:self-end",
+        )}
+      >
+        Get in touch
+        <img
+          src={arrowUpRight}
+          alt=""
+          width={16}
+          height={16}
+          className={cn("object-contain opacity-70", compact ? "size-3.5" : "size-4")}
+        />
+      </a>
+    </div>
+  );
+}
+
 export function Footer({
   onSelectProject,
   onOpenSidebar,
@@ -98,37 +158,17 @@ export function Footer({
 
       <div className="relative z-10 flex w-full flex-col gap-12 text-white/70 max-sm:gap-10 max-sm:text-[#94a3b8]">
         <div className="flex flex-col gap-12 max-md:gap-6 max-md:pt-4 max-sm:gap-6 max-sm:pt-4 xl:flex-row xl:items-start xl:justify-between">
-          {/* BrandStack — desktop only; phones keep Jenga + legal row */}
-          <div className="flex w-full max-w-[320px] shrink-0 flex-col items-start gap-6 max-md:hidden max-sm:max-w-none">
-            <div className="flex items-start gap-6">
-              <img
-                src={footerLogo}
-                alt=""
-                width={33}
-                height={30}
-                className="mt-0.5 h-[30px] w-[33px] object-contain"
-              />
-              <p className="text-[24px] font-medium leading-none tracking-tight text-white max-sm:leading-[30px] max-sm:tracking-normal max-sm:text-[#f8fafc]">
-                Portfolio.
-              </p>
+          {/* Phones — compact brand beside Jenga (Figma 597:35531). */}
+          <div className="flex w-full items-end justify-between gap-4 md:hidden">
+            <FooterBrandIntro compact />
+            <div aria-hidden className="shrink-0 rotate-90 self-end">
+              <JengaPattern />
             </div>
-            <p className="text-[14px] leading-[1.5]">
-              Designing fluid digital experiences, interactive prototypes, and design systems for
-              high-craft products.
-            </p>
-            <a
-              href={`mailto:${EMAIL}`}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/70 bg-white/[0.04] px-4 py-2.5 text-[13px] font-light backdrop-blur-[4px] transition-colors hover:bg-white/[0.08] hover:text-white max-sm:border-white max-sm:text-[#f8fafc] max-sm:self-end"
-            >
-              Get in touch
-              <img
-                src={arrowUpRight}
-                alt=""
-                width={16}
-                height={16}
-                className="size-4 object-contain opacity-70"
-              />
-            </a>
+          </div>
+
+          {/* BrandStack — tablet/desktop */}
+          <div className="hidden w-full max-w-[320px] shrink-0 md:flex max-sm:max-w-none">
+            <FooterBrandIntro />
           </div>
 
           {/* MenuGrid — nav columns + jenga sibling with clear gap */}
@@ -169,10 +209,10 @@ export function Footer({
               </div>
             </div>
 
-            {/* Jenga Pattern — Figma 598:1352 */}
+            {/* Jenga Pattern — Figma 598:1352 (phones use the row above) */}
             <div
               aria-hidden
-              className="mx-auto shrink-0 pb-2 max-sm:mx-0 max-sm:rotate-90 max-sm:self-end max-sm:pb-0 sm:mx-0 sm:self-end xl:self-start xl:pt-[91px]"
+              className="mx-auto hidden shrink-0 pb-2 md:mx-0 md:block md:self-end xl:self-start xl:pt-[91px]"
             >
               <JengaPattern />
             </div>
