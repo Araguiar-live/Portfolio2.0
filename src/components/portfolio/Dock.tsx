@@ -106,7 +106,7 @@ export function Dock({
         </motion.div>
       </motion.div>
       {dockAccessory ? (
-        <div className="case-study-agent-dock-accessory pointer-events-auto shrink-0 origin-bottom scale-[0.95] max-md:scale-100">
+        <div className="case-study-agent-dock-accessory pointer-events-auto shrink-0 origin-bottom scale-[0.95] max-md:scale-100 md:hidden">
           {dockAccessory}
         </div>
       ) : null}

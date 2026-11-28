@@ -216,7 +216,7 @@ function CaseStudyAgentPanel({
               <button
                 key={item.id}
                 type="button"
-                className="case-study-agent__bubble case-study-agent__bubble--prompt"
+                className="case-study-agent__prompt-chip"
                 disabled={busy}
                 onClick={() => ask(item.question, item.id)}
               >
@@ -277,7 +277,7 @@ function CaseStudyAgentPanel({
               <button
                 key={item.id}
                 type="button"
-                className="case-study-agent__bubble case-study-agent__bubble--prompt"
+                className="case-study-agent__prompt-chip"
                 disabled={busy}
                 onClick={() => ask(item.question, item.id)}
               >
