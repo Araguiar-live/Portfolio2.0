@@ -560,6 +560,23 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     pointer-events: none !important;
   }
 
+  /* Mobile CRCLE is a scripted demo, not a playable prototype: taps on the live screen do
+     nothing (the demo still drives the UI through el.click). Dev inspection re-enables hit-testing. */
+  .crcle-mobile-prototype-preview [data-crcle-phone-screen],
+  .crcle-mobile-prototype-preview [data-crcle-phone-screen] * {
+    pointer-events: none !important;
+  }
+
+  .crcle-mobile-prototype-preview [data-crcle-phone-screen] [data-crcle-settings-ui],
+  .crcle-mobile-prototype-preview [data-crcle-phone-screen] [data-crcle-settings-ui] * {
+    pointer-events: auto !important;
+  }
+
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-prototype-preview [data-crcle-phone-screen],
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-prototype-preview [data-crcle-phone-screen] * {
+    pointer-events: auto !important;
+  }
+
   .crcle-mobile-prototype-preview [data-crcle-settings-ui] {
     pointer-events: auto !important;
   }
