@@ -196,7 +196,7 @@ export function SignalInterceptModal({
 
         {/* Body — frosted glass over blurred portrait */}
         <div
-          className={`relative z-[1] flex min-h-0 w-full flex-1 flex-col items-center gap-6 overflow-hidden border-t px-3 pb-4 pt-4 rounded-b-[53px] ${
+          className={`relative z-[1] flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-6 overflow-hidden border-t px-3 pb-4 pt-4 rounded-b-[53px] ${
             isLight
               ? "border-[rgba(2,3,29,0.1)] bg-[rgba(247,246,242,0.45)] backdrop-blur-[18px]"
               : "border-[rgba(247,246,242,0.1)] bg-[rgba(2,2,23,0.8)] gap-4 backdrop-blur-[18px]"
@@ -322,7 +322,7 @@ export function SignalInterceptModal({
           </div>
 
           {/* Portrait card — Figma 420:413549 */}
-          <div className="relative flex min-h-0 w-full flex-1 flex-col justify-between overflow-hidden rounded-[24px] p-3">
+          <div className="relative flex h-[136px] w-full shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-3">
             <img
               alt=""
               src={user.photoUrl}
