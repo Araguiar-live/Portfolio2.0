@@ -347,7 +347,7 @@ export function SignalTuneDrawer({
               </p>
 
               {/* Figma 257:77122 — 16px white pill track, 8px knob near its end, bars at right */}
-              <div className="flex h-6 w-full shrink-0 items-center rounded-full border border-[rgba(247,246,242,0.2)] bg-[rgba(247,246,242,0.1)] px-1 [.crcle-phone--light_&]:border-[rgba(2,3,29,0.1)] [.crcle-phone--light_&]:bg-[rgba(2,3,29,0.05)]">
+              <div className="flex h-6 w-full shrink-0 items-center bg-[rgba(255,255,255,0.1)] px-1">
                 <div className="h-4 w-[148.5px] shrink-0 rounded-full bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
                 <div className="flex-1" />
                 <SignalBarsMini compact />
@@ -419,7 +419,7 @@ function SignalBarsMini({ compact = false }: { compact?: boolean }) {
       <div className="flex shrink-0 items-center gap-[1.92px]" aria-hidden>
         <span className="h-[7.2px] w-[3.6px] rounded-[3.13px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
         <span className="h-3 w-[3.84px] rounded-[3.13px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
-        <span className="h-[7.2px] w-[3.6px] rounded-[3.13px] bg-[rgba(247,246,242,0.28)] [.crcle-phone--light_&]:bg-[rgba(2,4,38,0.2)]" />
+        <span className="h-[7.2px] w-[3.6px] rounded-[3.13px] bg-[rgba(2,4,38,0.2)]" />
       </div>
     );
   }

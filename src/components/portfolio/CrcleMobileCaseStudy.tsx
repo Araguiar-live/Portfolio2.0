@@ -1,9 +1,7 @@
-import { useState } from "react";
 import { CrcleCaseStudyChromeProvider } from "@/components/portfolio/CrcleCaseStudyChrome";
 import { MobileWorkDevInspectProvider } from "@/components/portfolio/MobileWorkDevInspect";
 import { useCaseStudyDevInspect } from "@/components/portfolio/useCaseStudyDevInspect";
-import crcleHoverVideo from "@/assets/portfolio/hover/crcle-world-hover.mp4";
-import crcleHoverPoster from "@/assets/portfolio/hover/crcle-world-poster.jpg";
+import { CrcleMobilePrototype } from "@/components/portfolio/CrcleMobilePrototype";
 import specPen from "@/assets/crcle/spec/pen.svg";
 import specPuzzle from "@/assets/crcle/spec/puzzle.svg";
 import specSun from "@/assets/crcle/spec/sun.svg";
@@ -69,47 +67,27 @@ function MobileEditorialSpecs({ copy, dark = false }: { copy: CrcleMobileCopy; d
   );
 }
 
-/**
- * Mobile has no playable prototype — it shows the plain CRCLE clip in a fixed 16:9 frame.
- * The poster is blurred until the video starts, so nothing flashes or reflows.
- */
-function MobilePrototypeFrame() {
+function MobilePrototypeFrame({ activeTab }: { activeTab: string }) {
   const { prototypeDevHover } = useCaseStudyDevInspect();
-  const [playing, setPlaying] = useState(false);
 
   return (
     <section
       {...prototypeDevHover}
-      className={`${mobileBlock} crcle-mobile-video-frame relative aspect-video w-full max-w-full shrink-0 cursor-default overflow-hidden`}
-      style={{ contain: "layout paint" }}
+      className={`${mobileBlock} crcle-mobile-prototype-preview crcle-phone-stage flex w-full max-w-full shrink-0 cursor-default flex-col items-stretch justify-start overflow-x-hidden overflow-y-hidden`}
     >
-      <img
-        src={crcleHoverPoster}
-        alt=""
-        aria-hidden
-        draggable={false}
-        className={`pointer-events-none absolute inset-0 size-full scale-110 object-cover blur-xl transition-opacity duration-500 ${
-          playing ? "opacity-0" : "opacity-100"
-        }`}
-      />
-      <video
-        src={crcleHoverVideo}
-        poster={crcleHoverPoster}
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        onPlaying={() => setPlaying(true)}
-        aria-hidden
-        className="pointer-events-none absolute inset-0 size-full object-cover"
-      />
+      <CrcleMobilePrototype activeTab={activeTab} />
     </section>
   );
 }
 
 /** Mobile CRCLE case study — title, static demo, side copy, overview (Figma 3127:10211). */
-export function CrcleMobileCaseStudy({ copy }: { copy: CrcleMobileCopy; activeTab: string }) {
+export function CrcleMobileCaseStudy({
+  copy,
+  activeTab,
+}: {
+  copy: CrcleMobileCopy;
+  activeTab: string;
+}) {
   return (
     <MobileWorkDevInspectProvider>
       <div className="crcle-mobile-case-study flex w-full min-w-0 flex-col gap-2">
@@ -121,7 +99,7 @@ export function CrcleMobileCaseStudy({ copy }: { copy: CrcleMobileCopy; activeTa
         <div className="flex min-w-0 items-start gap-2">
           <div className="crcle-mobile-prototype-host min-w-0 w-[60%] max-w-[60%] shrink-0 basis-[60%]">
             <CrcleCaseStudyChromeProvider>
-              <MobilePrototypeFrame />
+              <MobilePrototypeFrame activeTab={activeTab} />
             </CrcleCaseStudyChromeProvider>
           </div>
           <section

@@ -196,10 +196,10 @@ export function SignalInterceptModal({
 
         {/* Body — frosted glass over blurred portrait */}
         <div
-          className={`relative z-[1] flex min-h-0 w-full flex-1 flex-col items-center justify-between gap-6 overflow-hidden border-t px-3 pb-4 pt-4 rounded-b-[53px] ${
+          className={`relative z-[1] flex min-h-0 w-full flex-1 flex-col items-center justify-between overflow-hidden border-t px-3 pb-4 pt-4 rounded-b-[53px] ${
             isLight
-              ? "border-[rgba(2,3,29,0.1)] bg-[rgba(247,246,242,0.45)] backdrop-blur-[18px]"
-              : "border-[rgba(247,246,242,0.1)] bg-[rgba(2,2,23,0.8)] gap-4 backdrop-blur-[18px]"
+              ? "gap-6 border-[rgba(2,3,29,0.1)] bg-[rgba(247,246,242,0.45)] backdrop-blur-[18px]"
+              : "gap-4 border-[rgba(247,246,242,0.1)] bg-[rgba(2,2,23,0.8)] backdrop-blur-[18px]"
           }`}
         >
           {/* Handle + raindrop */}
@@ -322,7 +322,7 @@ export function SignalInterceptModal({
           </div>
 
           {/* Portrait card — Figma 420:413549 */}
-          <div className="relative flex h-[136px] w-full shrink-0 flex-col justify-between overflow-hidden rounded-[24px] p-3">
+          <div className="relative flex min-h-0 w-full flex-1 flex-col justify-between overflow-hidden rounded-[24px] border border-[rgba(247,246,242,0.3)] p-2">
             <img
               alt=""
               src={user.photoUrl}
@@ -391,7 +391,7 @@ export function SignalInterceptModal({
 
             {/* Match panel — outer 24px; Profile Verified inner 20px (4px smaller) */}
             <div className="relative z-[1] flex w-full shrink-0 items-end">
-              <div className="flex w-full flex-col items-center gap-2 overflow-hidden rounded-[24px] bg-[rgba(2,3,29,0.2)] p-2 backdrop-blur-[8px]">
+              <div className="flex w-full flex-col items-center gap-1 overflow-hidden rounded-[24px] bg-[rgba(2,3,29,0.2)] p-2 backdrop-blur-[8px]">
                 <AnimatePresence mode="wait" custom={direction} initial={false}>
                   <motion.div
                     key={variant}
