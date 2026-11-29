@@ -69,7 +69,7 @@ export function FirstDesignMobileShowcase() {
     <>
       <section
         aria-label="Productive wireframe preview"
-        className="productive-mobile-showcase relative w-full min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#1b1b1b] shadow-[0_10px_20px_rgba(0,0,0,0.28)]"
+        className="productive-mobile-showcase relative w-full min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#1b1b1b] shadow-[0_10px_20px_rgba(0,0,0,0.28)] p-4 md:p-0"
       >
         <MobileBrowseStrip onOpenFrame={openFrame} />
       </section>

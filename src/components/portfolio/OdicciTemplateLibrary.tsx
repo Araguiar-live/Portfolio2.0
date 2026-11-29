@@ -282,7 +282,7 @@ export function OdicciTemplateLibrary() {
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <OdicciAppSidebar activeId="layers" />
 
-          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden gap-4 px-4 pb-4 pt-3">
+          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden gap-4 px-0 pb-4 pt-3 md:px-4">
             {/* Left — scrollable feed; filter sticks while cards scroll */}
             <div
               data-demo-scroll="templates"
@@ -318,7 +318,7 @@ export function OdicciTemplateLibrary() {
             </div>
 
             {/* Right — sticky preview sidebar */}
-            <aside className="sticky top-0 flex h-full w-[357px] shrink-0 flex-col self-start">
+            <aside className="flex w-full shrink-0 flex-col self-start md:sticky md:top-0 md:w-[357px] max-md:px-4 max-md:pb-4">
               <PreviewSidebar
                 cardIndex={selectedIndex}
                 onPrev={() => selectByOffset(-1)}
@@ -337,7 +337,7 @@ export function OdicciTemplateLibrary() {
 
 function TemplateNavbar({ onCreateNew }: { onCreateNew: () => void }) {
   return (
-    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 pr-5 backdrop-blur-md">
+    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 px-4 pr-5 backdrop-blur-md md:px-0">
       {/* Logo sits over the app sidebar; nav aligns with the content column (search bar) */}
       <div className="flex min-w-0 items-center">
         <div className="flex w-[72px] shrink-0 items-center justify-center">
@@ -400,7 +400,7 @@ function WelcomeBanner() {
   return (
     /* Outer radius = inner header radius + 4px */
     <section
-      className="odicci-welcome-ring relative overflow-hidden bg-white p-3"
+      className="odicci-welcome-ring relative overflow-hidden bg-white p-4 md:p-3"
       style={{ borderRadius: "calc(var(--welcome-inner-r, 16px) + 4px)" }}
     >
       {/* Header strip only — Sign Uo Flow 393:172696 / patterns 393:172038 */}
@@ -493,8 +493,8 @@ function FilterBar({
   onQueryChange: (v: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <label className="relative flex h-11 w-[273px] shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3">
+    <div className="flex flex-col items-center gap-2 md:flex-row">
+      <label className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3 md:w-[273px]">
         <Search className="size-4 text-[#838383]" strokeWidth={1.75} />
         <input
           value={query}

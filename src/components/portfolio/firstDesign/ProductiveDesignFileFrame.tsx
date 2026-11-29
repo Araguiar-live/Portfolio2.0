@@ -240,15 +240,15 @@ export function ProductiveDesignFileFrame({
     <div
       className={`spatial-layer spatial-spring relative w-full min-w-0 overflow-hidden border border-white/10 bg-[#1b1b1b] shadow-none ${
         immersive ? "pointer-events-none opacity-0" : "opacity-100"
-      }`}
-      style={{ borderRadius: DESIGN_FILE_SHELL_RADIUS_PX, maxWidth: DESIGN_FILE_MAX_W }}
+      } ${strip ? "aspect-[16/10] h-auto" : ""}`}
+      style={{ borderRadius: DESIGN_FILE_SHELL_RADIUS_PX, maxWidth: strip ? "100%" : DESIGN_FILE_MAX_W }}
     >
       <div
         ref={viewportRef}
         data-productive-design-viewport
         className={
           strip
-            ? "relative z-0 h-[620px] w-full overflow-x-auto overflow-y-hidden p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            ? "relative z-0 h-[620px] w-full overflow-x-auto overflow-y-hidden p-4 md:p-6 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             : `relative z-0 w-full touch-none ${
                 immersive ? "overflow-x-auto overflow-y-visible" : "overflow-hidden"
               } ${grabbing || spaceHeld ? "cursor-grabbing" : "cursor-grab"}`
