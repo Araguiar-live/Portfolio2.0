@@ -28,7 +28,6 @@
 .crcle-phone-stage [data-device="iphone-crcle-402x874"] {
   margin-left: auto;
   margin-right: auto;
-  zoom: min(1, calc(100cqw / 402px));
 }
 
 /* Closed work stage: full-bleed tiles; height caps at viewport, width always 100%. */
@@ -497,7 +496,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     width: 100%;
     min-height: 100%;
     margin-inline: auto;
-    zoom: 1;
+    /* zoom: 1; */
   }
 
   /* Phone on top, toolbar pinned to bottom — Figma 3161:13760. */
@@ -549,7 +548,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     > [data-device="iphone-crcle-402x874"] {
     flex-shrink: 0;
     margin-inline: auto !important;
-    zoom: calc(
+    /* zoom: calc( */
       min(calc(100cqw / 402px), calc(100cqh / 874px)) * 0.95
     );
   }
@@ -558,23 +557,6 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   .crcle-mobile-prototype-preview .crcle-signal-panel,
   .crcle-mobile-prototype-preview .crcle-signal-panel button {
     pointer-events: none !important;
-  }
-
-  /* Mobile CRCLE is a scripted demo, not a playable prototype: taps on the live screen do
-     nothing (the demo still drives the UI through el.click). Dev inspection re-enables hit-testing. */
-  .crcle-mobile-prototype-preview [data-crcle-phone-screen],
-  .crcle-mobile-prototype-preview [data-crcle-phone-screen] * {
-    pointer-events: none !important;
-  }
-
-  .crcle-mobile-prototype-preview [data-crcle-phone-screen] [data-crcle-settings-ui],
-  .crcle-mobile-prototype-preview [data-crcle-phone-screen] [data-crcle-settings-ui] * {
-    pointer-events: auto !important;
-  }
-
-  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-prototype-preview [data-crcle-phone-screen],
-  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-prototype-preview [data-crcle-phone-screen] * {
-    pointer-events: auto !important;
   }
 
   .crcle-mobile-prototype-preview [data-crcle-settings-ui] {
@@ -746,7 +728,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   .productive-mobile-showcase__phone--tap > [data-device="iphone-16-pro-402x874"] {
     flex-shrink: 0;
     margin-inline: 0 !important;
-    zoom: min(calc((100cqh - 24px) / 874px), 0.46);
+    /* zoom: min(calc((100cqh - 24px) / 874px), 0.46); */
   }
 
   /* Figma 2238:175039 — offset 24px dot field (DesignFileDotGrid); lift on small screens. */
@@ -1432,9 +1414,9 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     margin-bottom: calc(var(--folder-mobile-total-h) * -0.5);
   }
 
-  @supports (zoom: 0.5) {
+  /* @supports (zoom: 0.5) { */
     .portfolio-mobile-folder-scaled {
-      zoom: 0.5;
+      /* zoom: 0.5; */
       left: auto;
       transform: none;
       margin-inline: auto;

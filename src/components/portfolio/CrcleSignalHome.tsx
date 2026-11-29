@@ -1,4 +1,4 @@
-import { AnimatePresence, animate, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { RadarIntent } from "@/components/portfolio/CrcleRadar";
 import batteryIcon from "@/assets/crcle/battery.svg";
@@ -164,12 +164,9 @@ export function CrcleSignalHome({
       if (!root) return null;
       const box = el.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
-      // Inside the CSS-zoomed phone, rects can be reported in viewport px while the
-      // cursor's left/top are local px. Derive that scale from the frame itself.
-      const scale = root.offsetWidth > 0 ? frame.width / root.offsetWidth : 1;
       return {
-        x: (box.left - frame.left + box.width / 2) / scale,
-        y: (box.top - frame.top + box.height / 2) / scale,
+        x: box.left - frame.left + box.width / 2,
+        y: box.top - frame.top + box.height / 2,
       };
     };
 
@@ -1071,7 +1068,7 @@ function IntentSettingsOverlay({
               >
                 Define what you&apos;re seeking
               </p>
-              <div className="grid w-full grid-cols-2 gap-2">
+              <div className="grid w-full grid-cols-2 gap-3">
                 {TUNE_INTENTS.map((item) => {
                   const active = draft === item.id;
                   return (
@@ -1542,9 +1539,6 @@ function buildSignalKeyframes(barIndex: number) {
   return { heights, times, duration: total };
 }
 
-/** Built once so framer-motion gets stable keyframe arrays across renders. */
-const SIGNAL_KEYFRAMES = [0, 1, 2].map(buildSignalKeyframes);
-
 function SignalBars({
   tone = "neutral",
   activeBars = 0,
@@ -1556,27 +1550,10 @@ function SignalBars({
   isLight?: boolean;
   pulsing?: boolean;
 }) {
-  // Drive the bars with the imperative `animate` rather than <motion.span>:
-  // inside the project accordion's <AnimatePresence initial={false}>, framer
-  // skips repeating keyframe loops on motion components, which froze the bars.
-  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  useEffect(() => {
-    const controls = SIGNAL_KEYFRAMES.map(({ heights, times, duration }, i) => {
-      const el = barRefs.current[i];
-      if (!el) return null;
-      return animate(el, { height: heights }, {
-        duration,
-        repeat: Infinity,
-        ease: "easeInOut",
-        times,
-      });
-    });
-    return () => controls.forEach((control) => control?.stop());
-  }, [tone, activeBars, isLight, pulsing]);
-
   const bars = (
     <div className="relative z-[1] flex h-[30.6px] items-center gap-[4.9px]" aria-hidden>
       {SIGNAL_WIDTHS.map((width, i) => {
+        const { heights, times, duration } = buildSignalKeyframes(i);
         const lit = i < activeBars;
         const barClass = lit
           ? "bg-[#0fc950]"
@@ -1586,13 +1563,18 @@ function SignalBars({
               ? "bg-black/20"
               : "bg-[rgba(247,246,242,0.3)]";
         return (
-          <span
+          <motion.span
             key={`${tone}-${activeBars}-${isLight}-${i}`}
-            ref={(el) => {
-              barRefs.current[i] = el;
-            }}
             className={`block shrink-0 rounded-[8px] ${barClass}`}
-            style={{ width, height: SIGNAL_KEYFRAMES[i].heights[0] }}
+            style={{ width }}
+            initial={{ height: heights[0] }}
+            animate={{ height: heights }}
+            transition={{
+              duration,
+              repeat: Infinity,
+              ease: "easeInOut",
+              times,
+            }}
           />
         );
       })}
