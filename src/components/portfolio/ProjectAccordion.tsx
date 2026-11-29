@@ -1064,8 +1064,17 @@ function CrcleArrowVideoHover({
   y: MotionValue<number>;
 }) {
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  if (!mounted || (!keepAlive && !open)) return null;
+  const [canHover, setCanHover] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+    const query = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const sync = () => setCanHover(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  // Touch devices never reveal this clip; keeping it mounted decodes a hidden MP4 indefinitely.
+  if (!mounted || !canHover || (!keepAlive && !open)) return null;
 
   const width = Math.min(560, window.innerWidth - 32);
   const height = width * (720 / 1280);

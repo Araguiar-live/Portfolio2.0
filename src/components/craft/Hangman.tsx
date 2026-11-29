@@ -204,10 +204,32 @@ export function Hangman({ embedded = false }: HangmanProps) {
 
     let rafId = 0;
     let running = true;
+    let onScreen = true;
     let last = performance.now();
 
+    const resume = () => {
+      if (!running || !onScreen || document.hidden || rafId) return;
+      last = performance.now();
+      rafId = requestAnimationFrame(frame);
+    };
+    const pause = () => {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = Boolean(entry?.isIntersecting);
+      if (onScreen) resume();
+      else pause();
+    });
+    io.observe(svg);
+    const onVisibility = () => (document.hidden ? pause() : resume());
+    document.addEventListener("visibilitychange", onVisibility);
+
     const frame = (now: number) => {
-      if (!running) return;
+      if (!running || !onScreen) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
 
@@ -232,6 +254,8 @@ export function Hangman({ embedded = false }: HangmanProps) {
     return () => {
       running = false;
       cancelAnimationFrame(rafId);
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       motion.removeEventListener("change", syncMotion);
       unbindBob();
       unbindLogo();

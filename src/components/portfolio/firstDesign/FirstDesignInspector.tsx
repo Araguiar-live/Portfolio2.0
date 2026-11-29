@@ -189,15 +189,22 @@ function WireframePhone({
   );
 
   if (interactive && onClick) {
+    // Not a <button>: the artboard contains buttons, and nested buttons break SSR hydration.
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={onClick}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          onClick();
+        }}
         className="shrink-0 cursor-pointer rounded-[58px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b1b1b]"
         aria-label={ariaLabel}
       >
         {phone}
-      </button>
+      </div>
     );
   }
 

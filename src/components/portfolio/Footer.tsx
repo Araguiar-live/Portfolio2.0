@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import footerLogo from "@/assets/portfolio/footer/logo.svg";
 import arrowUpRight from "@/assets/portfolio/footer/arrow-up-right.svg";
 import mobileGradient from "@/assets/portfolio/footer/gradient-pattern-mobile.svg";
@@ -283,9 +283,12 @@ function FooterNavLink({
  */
 function JengaPattern() {
   const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { margin: "120px" });
 
   const splay = (x: number, y: number, delay: number) => {
     if (reduceMotion) return {};
+    if (!inView) return { animate: { x: 0, y: 0, rotate: 0 }, transition: { duration: 0 } };
     return {
       animate: {
         x: [0, x, 0],
@@ -303,6 +306,7 @@ function JengaPattern() {
 
   return (
     <div
+      ref={ref}
       className="flex h-[155px] w-[153.393px] items-start gap-[1.15px] overflow-visible"
       data-name="Jenga Pattern"
     >

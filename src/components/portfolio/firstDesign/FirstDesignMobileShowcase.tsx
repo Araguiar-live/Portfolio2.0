@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { FirstDesignMobileInspectorOverlay } from "@/components/portfolio/firstDesign/FirstDesignMobileInspectorOverlay";
 import { INSPECTOR_FRAMES } from "@/components/portfolio/firstDesign/inspectorTypes";
 import { ProductiveDesignFileFrame } from "@/components/portfolio/firstDesign/ProductiveDesignFileFrame";
@@ -7,23 +7,32 @@ import { ProductiveWireframePhone } from "@/components/portfolio/firstDesign/Pro
 
 const MOBILE_STRIP_ORDER = [0, 1, 2, 3, 4, 5] as const;
 
+function activateOnKey(event: KeyboardEvent, activate: () => void) {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  activate();
+}
+
 function MobileBrowseStrip({ onOpenFrame }: { onOpenFrame: (index: number) => void }) {
   return (
     <ProductiveDesignFileFrame strip>
       {MOBILE_STRIP_ORDER.map((index) => {
         const frame = INSPECTOR_FRAMES[index];
         return (
-          <button
+          // Not a <button>: the artboard contains buttons, and nested buttons break SSR hydration.
+          <div
             key={frame.id}
-            type="button"
+            role="button"
+            tabIndex={0}
             onClick={() => onOpenFrame(index)}
+            onKeyDown={(event) => activateOnKey(event, () => onOpenFrame(index))}
             className="productive-mobile-showcase__phone productive-mobile-showcase__phone--tap ml-0 shrink-0 cursor-pointer rounded-[58px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
             aria-label={`Inspect ${frame.label}`}
           >
             <ProductiveWireframePhone className="ml-0 pointer-events-none">
               <ProductiveFrameScreen frameId={frame.id} compact standalone />
             </ProductiveWireframePhone>
-          </button>
+          </div>
         );
       })}
     </ProductiveDesignFileFrame>

@@ -18,6 +18,9 @@ const MOBILE_MAX_W = 768;
 /** Below this width the grid switches to ~64px tiles instead of a fixed 14 columns. */
 const MOBILE_GRID_MAX_W = 640;
 const MOBILE_TILE_STEP = 66;
+/** iOS Safari kills tabs on GPU memory; phones get a lighter backing store and ~30fps idle loop. */
+const MOBILE_CANVAS_DPR = 1.5;
+const MOBILE_FRAME_MS = 32;
 
 /** Cursor influence radii (px). */
 const PUSH_RADIUS = 240;
@@ -47,6 +50,28 @@ function gridGeometry(width: number, height: number) {
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
+/** `roundRect` throws on negative radii and is missing before iOS 16. */
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  const r = clamp(radius, 0, Math.min(w, h) / 2);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 /**
  * Full-viewport dark hero (araguiar.design): canvas tile grid that parts around the cursor,
  * drifting glow blobs, a liquid lens and frosted glass. The toggle hands off to `#work`.
@@ -54,6 +79,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
 function lockMobileHeroViewport(host: HTMLElement | null) {
   if (!host) return;
   if (window.innerWidth >= MOBILE_MAX_W) {
+    delete host.dataset.heroLockW;
     document.documentElement.style.removeProperty("--hero-mobile-vh");
     host.style.removeProperty("height");
     host.style.removeProperty("min-height");
@@ -66,6 +92,10 @@ function lockMobileHeroViewport(host: HTMLElement | null) {
     }
     return;
   }
+  // Safari's toolbar collapse changes only the height; re-locking then shoves every section below.
+  const lockW = String(window.innerWidth);
+  if (host.dataset.heroLockW === lockW) return;
+  host.dataset.heroLockW = lockW;
   const vvh = Math.round(window.visualViewport?.height ?? window.innerHeight);
   document.documentElement.style.setProperty("--hero-mobile-vh", `${vvh}px`);
   host.style.setProperty("height", `${vvh}px`, "important");
@@ -134,6 +164,9 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     let height = 0;
     let isMobile = window.innerWidth < MOBILE_MAX_W;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvasDpr = () => (isMobile ? Math.min(dpr, MOBILE_CANVAS_DPR) : dpr);
+    let backingKey = "";
+    let lastDrawAt = 0;
     const pointer = pointerRef.current;
     let lensX = 0;
     let lensY = 0;
@@ -166,12 +199,13 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
     const buildSprite = (radius: number) => {
       const size = Math.ceil((radius + 84) * 2);
+      const scale = canvasDpr();
       const sprite = document.createElement("canvas");
-      sprite.width = Math.max(1, Math.ceil(size * dpr));
-      sprite.height = Math.max(1, Math.ceil(size * dpr));
+      sprite.width = Math.max(1, Math.ceil(size * scale));
+      sprite.height = Math.max(1, Math.ceil(size * scale));
       const sctx = sprite.getContext("2d");
       if (!sctx) return;
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.setTransform(scale, 0, 0, scale, 0, 0);
       sctx.filter = "blur(28px)";
       const c = size / 2;
       const g = sctx.createRadialGradient(c, c, 0, c, c, radius);
@@ -379,8 +413,15 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     };
 
     const render = () => {
+      if (width <= 0 || height <= 0) {
+        running = false;
+        return;
+      }
       const scroll = scrollProgressRef.current;
       const interactive = pointer.active;
+      const now = performance.now();
+      const step = lastDrawAt ? clamp((now - lastDrawAt) / 16.67, 0, 4) : 1;
+      lastDrawAt = now;
 
       if (interactive) {
         lensX += (pointer.x - lensX) * 0.11;
@@ -394,7 +435,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, width, height);
-      time += 0.014;
+      time += 0.014 * step;
 
       const mobilePulse = isMobile ? 0.04 + Math.sin(time) * 0.03 : 0;
       if (cells.length === 0) buildCells();
@@ -525,14 +566,14 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         const y = cell.y + off.y;
         ctx.fillStyle = `rgba(255,255,255,${0.1 + off.glow * 0.08})`;
         ctx.beginPath();
-        ctx.roundRect(x, y, cell.w, cell.h, cornerRadius);
+        roundRectPath(ctx, x, y, cell.w, cell.h, cornerRadius);
         ctx.fill();
-        if (off.glow > 0.05) {
+        if (off.glow > 0.05 && cell.w > 1 && cell.h > 1) {
           ctx.save();
           ctx.strokeStyle = `rgba(180, 210, 255, ${off.glow * 0.22})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(x + 0.5, y + 0.5, cell.w - 1, cell.h - 1, cornerRadius);
+          roundRectPath(ctx, x + 0.5, y + 0.5, cell.w - 1, cell.h - 1, cornerRadius);
           ctx.stroke();
           ctx.restore();
         }
@@ -599,17 +640,30 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
       if (visible && shouldContinue()) {
         running = true;
-        frame = requestAnimationFrame(render);
+        frame = requestAnimationFrame(tick);
       } else {
         running = false;
       }
+    };
+
+    /** Idle mobile pulse only needs ~30fps; touch-driven frames stay at full rate. */
+    const tick = (now: number) => {
+      if (!visible) {
+        running = false;
+        return;
+      }
+      if (isMobile && !pointer.active && now - lastDrawAt < MOBILE_FRAME_MS) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      render();
     };
 
     const wake = () => {
       if (!visible || running) return;
       running = true;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(render);
+      frame = requestAnimationFrame(tick);
     };
 
     const sleep = () => {
@@ -621,13 +675,23 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     const resize = () => {
       isMobile = window.innerWidth < MOBILE_MAX_W;
       lockMobileHeroViewport(host);
-      width = host.clientWidth;
-      height = host.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      const nextW = host.clientWidth;
+      const nextH = host.clientHeight;
+      const scale = canvasDpr();
+      // visualViewport fires on every Safari scroll; reassigning canvas.width reallocates the GPU buffer.
+      const nextKey = `${nextW}|${nextH}|${scale}`;
+      if (nextKey === backingKey) {
+        hostRect = host.getBoundingClientRect();
+        return;
+      }
+      backingKey = nextKey;
+      width = nextW;
+      height = nextH;
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       resetBlobs();
       updateScroll();
       buildCells();
