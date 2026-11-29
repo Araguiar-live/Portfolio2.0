@@ -346,11 +346,10 @@ export function SignalTuneDrawer({
                 Profiles with clear signals get 3x more meaningful connections
               </p>
 
-              <div className="flex w-full items-center gap-2 px-1 pb-1">
-                <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[rgba(247,246,242,0.16)] [.crcle-phone--light_&]:bg-[rgba(2,3,29,0.12)]">
-                  <div className="absolute inset-y-0 left-0 w-[32%] rounded-full bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
-                  <span className="absolute left-[32%] top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#02031d] shadow-[0_0_0_2px_#f7f6f2] [.crcle-phone--light_&]:bg-[#f7f6f2] [.crcle-phone--light_&]:shadow-[0_0_0_2px_#020426]" />
-                </div>
+              {/* Figma 257:77122 — 16px white pill track, 8px knob near its end, bars at right */}
+              <div className="flex h-6 w-full shrink-0 items-center rounded-full border border-[rgba(247,246,242,0.2)] bg-[rgba(247,246,242,0.1)] px-1 [.crcle-phone--light_&]:border-[rgba(2,3,29,0.1)] [.crcle-phone--light_&]:bg-[rgba(2,3,29,0.05)]">
+                <div className="h-4 w-[148.5px] shrink-0 rounded-full bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
+                <div className="flex-1" />
                 <SignalBarsMini compact />
               </div>
             </div>
@@ -415,11 +414,12 @@ function Section({
 
 function SignalBarsMini({ compact = false }: { compact?: boolean }) {
   if (compact) {
+    // Figma 257:77123 — centered bars, 3.6 / 3.84 / 3.6px wide, 7.2 / 12 / 7.2px tall, 1.92px gap
     return (
-      <div className="flex shrink-0 items-end gap-[1.9px]" aria-hidden>
-        <span className="h-[7px] w-[3.5px] rounded-[3px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
-        <span className="h-3 w-[3.8px] rounded-[3px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
-        <span className="h-[7px] w-[3.5px] rounded-[3px] bg-[rgba(247,246,242,0.28)] [.crcle-phone--light_&]:bg-[rgba(2,4,38,0.2)]" />
+      <div className="flex shrink-0 items-center gap-[1.92px]" aria-hidden>
+        <span className="h-[7.2px] w-[3.6px] rounded-[3.13px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
+        <span className="h-3 w-[3.84px] rounded-[3.13px] bg-[#f7f6f2] [.crcle-phone--light_&]:bg-[#020426]" />
+        <span className="h-[7.2px] w-[3.6px] rounded-[3.13px] bg-[rgba(247,246,242,0.28)] [.crcle-phone--light_&]:bg-[rgba(2,4,38,0.2)]" />
       </div>
     );
   }

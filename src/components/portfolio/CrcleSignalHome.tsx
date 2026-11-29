@@ -164,9 +164,12 @@ export function CrcleSignalHome({
       if (!root) return null;
       const box = el.getBoundingClientRect();
       const frame = root.getBoundingClientRect();
+      // Inside the CSS-zoomed phone, rects can be reported in viewport px while the
+      // cursor's left/top are local px. Derive that scale from the frame itself.
+      const scale = root.offsetWidth > 0 ? frame.width / root.offsetWidth : 1;
       return {
-        x: box.left - frame.left + box.width / 2,
-        y: box.top - frame.top + box.height / 2,
+        x: (box.left - frame.left + box.width / 2) / scale,
+        y: (box.top - frame.top + box.height / 2) / scale,
       };
     };
 
