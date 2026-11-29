@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { RadarIntent } from "@/components/portfolio/CrcleRadar";
 import batteryIcon from "@/assets/crcle/battery.svg";
 import cellularIcon from "@/assets/crcle/cellular.svg";
@@ -75,7 +76,8 @@ export function CrcleSignalHome({
   const [locationDone, setLocationDone] = useState(false);
   const caseStudyChrome = useCrcleCaseStudyChrome();
   /* Figma 322:118233 — Signal Features overlay on light Daily 3 (full work page only). */
-  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome);
+  const isMobile = useIsMobile();
+  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome && !isMobile);
   const [isLightMode, toggleLight] = useCrclePhoneLight();
   const caseStudyAppearance = useCrcleCaseStudyAppearance(isLightMode);
   /** Untitled 24:10888 — Intent Settings overlay over the Daily 3 photo */
@@ -410,7 +412,7 @@ export function CrcleSignalHome({
             </div>
           </div>
 
-          <div className="relative mt-[25px] flex min-h-0 w-full flex-1 flex-col items-center gap-2.5 px-3 pb-24">
+          <div className="relative mt-[25px] flex min-h-0 w-full flex-1 flex-col items-center gap-1 px-3 pb-24 md:gap-2.5">
             <div
               className={`relative flex min-h-0 w-full flex-1 flex-col overflow-hidden p-3 transition-colors duration-300 ${
                 screen === "photo"
