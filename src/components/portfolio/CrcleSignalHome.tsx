@@ -1071,7 +1071,7 @@ function IntentSettingsOverlay({
               >
                 Define what you&apos;re seeking
               </p>
-              <div className="grid w-full grid-cols-2 gap-3">
+              <div className="grid w-full grid-cols-2 gap-2">
                 {TUNE_INTENTS.map((item) => {
                   const active = draft === item.id;
                   return (
