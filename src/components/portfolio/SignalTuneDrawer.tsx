@@ -169,7 +169,7 @@ export function SignalTuneDrawer({
                 title="Interests"
                 meta={`${interests.length}/7 SELECTED`}
               >
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                   {INTERESTS.map(({ id, label, icon: Icon }) => {
                     const selected = interests.includes(id);
                     return (

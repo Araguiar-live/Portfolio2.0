@@ -829,7 +829,7 @@ export function CrcleRadar({
               ) : null}
 
               <div
-                className={`relative flex h-[138px] w-full items-end justify-center gap-3 overflow-hidden rounded-[36px] p-4 ${
+                className={`relative flex h-[138px] w-full items-end justify-center overflow-hidden rounded-[32px] p-4 ${
                   hideSwipeSheet ? "pointer-events-none invisible" : ""
                 } border border-[rgba(247,246,242,0.4)]`}
               >
@@ -854,7 +854,7 @@ export function CrcleRadar({
                 type="button"
                 aria-label="Previous category"
                 onClick={goPrev}
-                className="relative z-[1] mb-2 flex size-8 shrink-0 items-center justify-center"
+                className="relative z-[1] mb-2 flex size-6 shrink-0 items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING}
@@ -902,7 +902,7 @@ export function CrcleRadar({
                 type="button"
                 aria-label="Next category"
                 onClick={goNext}
-                className="relative z-[1] mb-2 flex size-8 shrink-0 items-center justify-center"
+                className="relative z-[1] mb-2 flex size-6 shrink-0 items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING}
@@ -1217,14 +1217,14 @@ function CategoryPills({
     return (
       <motion.div
         data-demo-target="category-pills"
-        className="flex w-full items-center gap-1 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1"
+        className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1"
         initial="hidden"
         animate="show"
         variants={staggerContainer}
       >
         <motion.div
           variants={staggerPill}
-          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
+          className="flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
         >
           <IconImg src={mapPinIcon} className="size-2.5" />
           <span className="text-[13px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
@@ -1233,7 +1233,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex-1 flex h-8 items-center justify-center rounded-[120px] bg-[#02031d] px-3.5 py-1.5"
+          className="flex h-8 items-center justify-center rounded-[120px] bg-[#02031d] px-3.5 py-1.5"
         >
           <span className="text-[13px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
             {user.age} Yrs
