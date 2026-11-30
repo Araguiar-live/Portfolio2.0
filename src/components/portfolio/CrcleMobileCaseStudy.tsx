@@ -97,7 +97,7 @@ export function CrcleMobileCaseStudy({
         </section>
 
         <div className="flex min-w-0 items-start gap-2 flex-row">
-          <div className="crcle-mobile-prototype-host min-w-0 w-full aspect-[16/10] h-auto">
+          <div className="crcle-mobile-prototype-host min-w-0 w-full h-auto">
             <CrcleCaseStudyChromeProvider>
               <MobilePrototypeFrame activeTab={activeTab} />
             </CrcleCaseStudyChromeProvider>
