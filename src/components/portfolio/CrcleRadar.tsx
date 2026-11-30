@@ -829,7 +829,7 @@ export function CrcleRadar({
               ) : null}
 
               <div
-                className={`relative flex h-[138px] w-full items-end justify-center overflow-hidden rounded-[36px] p-4 ${
+                className={`relative flex h-[138px] w-full items-end justify-center gap-3 overflow-hidden rounded-[36px] p-4 ${
                   hideSwipeSheet ? "pointer-events-none invisible" : ""
                 } border border-[rgba(247,246,242,0.4)]`}
               >
@@ -1217,14 +1217,14 @@ function CategoryPills({
     return (
       <motion.div
         data-demo-target="category-pills"
-        className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1"
+        className="flex w-full items-center gap-1 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1"
         initial="hidden"
         animate="show"
         variants={staggerContainer}
       >
         <motion.div
           variants={staggerPill}
-          className="flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
+          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
         >
           <IconImg src={mapPinIcon} className="size-2.5" />
           <span className="text-[13px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
@@ -1233,7 +1233,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex h-8 items-center justify-center rounded-[120px] bg-[#02031d] px-3.5 py-1.5"
+          className="flex-1 flex h-8 items-center justify-center rounded-[120px] bg-[#02031d] px-3.5 py-1.5"
         >
           <span className="text-[13px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
             {user.age} Yrs
@@ -1247,14 +1247,14 @@ function CategoryPills({
     return (
       <motion.div
         data-demo-target="category-pills"
-        className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
+        className="flex w-full items-center gap-1 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
         initial="hidden"
         animate="show"
         variants={staggerContainer}
       >
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
+          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
         >
           <IconImg src={lightbulbIcon} className="size-3.5" />
           <span className="text-[11px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
@@ -1263,7 +1263,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
+          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
         >
           <IconImg src={brainIcon} className="h-3 w-3.5" />
           <span className="text-[11px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
@@ -1285,7 +1285,7 @@ function CategoryPills({
       >
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[76px] items-center justify-center gap-1 rounded-[120px] bg-[#02031d] px-2 py-1.5"
+          className="flex h-8 items-center justify-center gap-1 rounded-[120px] bg-[#02031d] px-3 py-1.5"
         >
           <IconImg src={unlockIcon} className="size-4 brightness-0 invert" />
           <span className="text-[11px] leading-[1.4] text-white" style={{ fontFamily: FONT }}>
@@ -1294,7 +1294,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[76px] items-center justify-center rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
+          className="flex h-8 items-center justify-center rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
         >
           <span className="text-[11px] leading-[1.4] text-white" style={{ fontFamily: FONT }}>
             {user.orientation}
@@ -1307,21 +1307,21 @@ function CategoryPills({
   return (
     <motion.div
       data-demo-target="category-pills"
-      className="flex items-center rounded-[120px] bg-[rgba(247,246,242,0.4)] py-1.5 pl-4 pr-1.5"
+      className="flex w-full items-center rounded-[120px] bg-[rgba(247,246,242,0.4)] py-1.5 pl-4 pr-1.5"
       initial="hidden"
       animate="show"
       variants={staggerContainer}
     >
       <motion.span
         variants={staggerPill}
-        className="min-w-0 truncate text-[13px] leading-[1.4] text-[#020426]"
+        className="flex-1 min-w-0 truncate text-[13px] leading-[1.4] text-[#020426]"
         style={{ fontFamily: FONT }}
       >
         {user.role}
       </motion.span>
       <motion.span
         variants={staggerPill}
-        className="ml-3 shrink-0 rounded-[120px] bg-[#020426] px-2 py-1 text-[13px] leading-[1.4] text-[#f7f6f2]"
+        className="ml-1 shrink-0 rounded-[120px] bg-[#020426] px-2 py-1 text-[13px] leading-[1.4] text-[#f7f6f2]"
         style={{ fontFamily: FONT }}
       >
         {user.roleTag}

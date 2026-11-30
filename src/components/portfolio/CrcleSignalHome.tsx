@@ -552,7 +552,7 @@ export function CrcleSignalHome({
                         isLightMode ? "bg-[#dddcdb]" : "bg-transparent"
                       }`}
                     >
-                      <div className="flex w-full flex-col items-center gap-5 px-4 pb-3 pt-6">
+                      <div className="flex w-full flex-col items-center gap-5 px-4 pb-0 pt-6">
                         <p
                           className={`w-full text-center text-[16px] font-medium leading-[1.4] transition-colors duration-300 ${
                             isLightMode ? "text-[#020426]" : "text-[#f7f6f2]"

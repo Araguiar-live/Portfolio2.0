@@ -96,8 +96,8 @@ export function CrcleMobileCaseStudy({
           <h3 className="mt-2 text-[22px] font-medium leading-[1.2] tracking-[-0.02em] text-[#111111]">{copy.headline}</h3>
         </section>
 
-        <div className="flex min-w-0 items-start gap-2">
-          <div className="crcle-mobile-prototype-host min-w-0 w-[60%] max-w-[60%] shrink-0 basis-[60%]">
+        <div className="flex min-w-0 items-start gap-2 flex-row">
+          <div className="crcle-mobile-prototype-host min-w-0 w-full aspect-[16/10] h-auto">
             <CrcleCaseStudyChromeProvider>
               <MobilePrototypeFrame activeTab={activeTab} />
             </CrcleCaseStudyChromeProvider>

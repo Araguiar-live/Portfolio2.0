@@ -685,7 +685,7 @@ export function SignalCard({
           </span>
         </div>
 
-        <div className="flex w-full flex-col gap-3">
+        <div className="flex w-full flex-col gap-1">
           <p
             className="crcle-signal-card-prompt w-full text-[16px] font-semibold leading-[1.4]"
             style={{ fontFamily: FONT }}
