@@ -55,6 +55,7 @@ import { useCrcleDevInspectLayer } from "@/components/portfolio/useCrcleDevInspe
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
 import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { resetCrclePhoneDarkForWorkEntry, useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import { CrclePhoneOverlay, CrclePrimaryDock } from "@/components/portfolio/CrcleChrome";
 import { useCrcleBroadcast } from "@/components/portfolio/crcleBroadcast";
 
@@ -312,21 +313,16 @@ export function CrcleRadar({
     const place = (el: HTMLElement, xBias = 0.5) => {
       const root = rootOf();
       if (!root) return null;
-      const box = el.getBoundingClientRect();
-      const frame = root.getBoundingClientRect();
-      return {
-        x: box.left - frame.left + box.width * xBias,
-        y: box.top - frame.top + box.height / 2,
-      };
+      return crcleLocalPoint(root, el, xBias);
     };
 
     const press = async (el: HTMLElement) => {
       const point = place(el);
       if (!point || !alive()) return false;
-      setTouch({ ...point, pressing: false });
-      await wait(420);
+      /* Follow the target while it settles (chips/sheets spring in) before pressing. */
+      await followCursor(() => place(el), 420, (p) => setTouch({ ...p, pressing: false }), alive);
       if (!alive()) return false;
-      setTouch({ ...point, pressing: true });
+      setTouch({ ...(place(el) ?? point), pressing: true });
       await wait(160);
       if (!alive()) return false;
       setTouch({ ...point, pressing: false });
@@ -344,11 +340,11 @@ export function CrcleRadar({
         const pills = find("[data-demo-target='category-pills']");
         const root = rootOf();
         if (pills && root) {
-          const box = pills.getBoundingClientRect();
-          const frame = root.getBoundingClientRect();
-          const y = box.top - frame.top + box.height / 2;
-          const start = box.left - frame.left + box.width * 0.82;
-          const end = box.left - frame.left + box.width * 0.18;
+          const startPoint = crcleLocalPoint(root, pills, 0.82);
+          const endPoint = crcleLocalPoint(root, pills, 0.18);
+          const y = startPoint.y;
+          const start = startPoint.x;
+          const end = endPoint.x;
           setTouch({ x: start, y, pressing: false });
           await wait(320);
           if (!alive()) return;

@@ -36,6 +36,7 @@ import wifiIcon from "@/assets/crcle/wifi.svg";
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
 import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import {
   CrcleBackButton,
   CrcleMoreButton,
@@ -164,12 +165,7 @@ export function CrcleSignalHome({
     const place = (el: HTMLElement) => {
       const root = rootOf();
       if (!root) return null;
-      const box = el.getBoundingClientRect();
-      const frame = root.getBoundingClientRect();
-      return {
-        x: box.left - frame.left + box.width / 2,
-        y: box.top - frame.top + box.height / 2,
-      };
+      return crcleLocalPoint(root, el);
     };
 
     const reveal = async (el: HTMLElement) => {
@@ -189,10 +185,10 @@ export function CrcleSignalHome({
       if (!alive()) return false;
       const point = place(el);
       if (!point) return false;
-      setTouch({ ...point, pressing: false });
-      await wait(420);
+      /* Follow the target while it settles (chips/sheets spring in) before pressing. */
+      await followCursor(() => place(el), 420, (p) => setTouch({ ...p, pressing: false }), alive);
       if (!alive()) return false;
-      setTouch({ ...point, pressing: true });
+      setTouch({ ...(place(el) ?? point), pressing: true });
       await wait(160);
       if (!alive()) return false;
       setTouch({ ...point, pressing: false });

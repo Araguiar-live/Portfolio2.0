@@ -82,6 +82,7 @@ import { useCrcleCaseStudyChrome } from "@/components/portfolio/CrcleCaseStudyCh
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
 import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import { CrcleMoreButton, CrclePhoneOverlay, CrclePrimaryDock } from "@/components/portfolio/CrcleChrome";
 import {
   useCrcleBroadcast,
@@ -335,16 +336,16 @@ export function CrcleProfile({
       reveal(el);
       await wait(360);
       if (!alive() || !screenRef.current) return false;
-      const er = el.getBoundingClientRect();
-      const rr = screenRef.current.getBoundingClientRect();
-      setTouch({
-        x: er.left - rr.left + er.width / 2,
-        y: er.top - rr.top + er.height / 2,
-        pressing: false,
-      });
-      await wait(560);
-      if (!alive()) return false;
-      setTouch((current) => (current ? { ...current, pressing: true } : current));
+      /* Follow the target while it settles (sheets/chips spring in) before pressing. */
+      await followCursor(
+        () => (screenRef.current ? crcleLocalPoint(screenRef.current, el) : null),
+        560,
+        (p) => setTouch({ ...p, pressing: false }),
+        alive,
+      );
+      if (!alive() || !screenRef.current) return false;
+      /* Re-measure: the target may have moved (sheet/label settle) since the cursor arrived. */
+      setTouch({ ...crcleLocalPoint(screenRef.current, el), pressing: true });
       await wait(170);
       if (!alive()) return false;
       setTouch((current) => (current ? { ...current, pressing: false } : current));

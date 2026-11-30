@@ -51,6 +51,7 @@ import {
   type NearbySheetStep,
 } from "@/components/portfolio/InTheAreaPanel";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { followCursor } from "@/lib/crcle-demo-point";
 import {
   CrcleBackButton,
   CrcleMoreButton,
@@ -553,9 +554,23 @@ export function CrcleMessaging({
         y: rect.top + rect.height / 2,
         pressing: false,
       });
-      await wait(420);
+      /* Follow the target while it settles (sheets/chips spring in) before pressing. */
+      await followCursor(
+        () => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        },
+        420,
+        (p) => setTouch({ ...p, pressing: false }),
+        alive,
+      );
       if (!alive()) return false;
-      setTouch((current) => (current ? { ...current, pressing: true } : current));
+      const settled = el.getBoundingClientRect();
+      setTouch({
+        x: settled.left + settled.width / 2,
+        y: settled.top + settled.height / 2,
+        pressing: true,
+      });
       await wait(160);
       if (!alive()) return false;
       setTouch((current) => (current ? { ...current, pressing: false } : current));
