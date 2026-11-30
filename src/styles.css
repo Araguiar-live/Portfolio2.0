@@ -465,6 +465,8 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     flex: 0 0 auto;
     width: 100%;
     max-width: 100%;
+    /* Fallback first: if cqw/dvh are unsupported (older iOS), the min() below is dropped and this keeps the tile from collapsing. */
+    height: 454.35px;
     height: min(454.35px, 72dvh, calc(100cqw * 510.12457 / 224.876));
     padding: 14px 16px 15px;
     overflow-x: hidden;
