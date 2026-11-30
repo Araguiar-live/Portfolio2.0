@@ -1247,14 +1247,14 @@ function CategoryPills({
     return (
       <motion.div
         data-demo-target="category-pills"
-        className="flex w-full items-center gap-1 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
+        className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
         initial="hidden"
         animate="show"
         variants={staggerContainer}
       >
         <motion.div
           variants={staggerPill}
-          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
+          className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
         >
           <IconImg src={lightbulbIcon} className="size-3.5" />
           <span className="text-[11px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>
@@ -1263,7 +1263,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex-1 flex h-8 items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
+          className="flex h-8 w-[72px] items-center justify-center gap-1 rounded-[120px] border border-[#f7f6f2] px-2 py-1"
         >
           <IconImg src={brainIcon} className="h-3 w-3.5" />
           <span className="text-[11px] leading-[1.4] text-[#f7f6f2]" style={{ fontFamily: FONT }}>

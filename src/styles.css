@@ -542,15 +542,12 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     overflow: hidden;
   }
 
-  /* Fit entire demo in the tile (phone + toolbar) — 5% inset so nothing scrolls. */
+  /* Fit entire demo in the tile — proportional transform scale is set in CrclePhoneFrame (no CSS zoom). */
   .crcle-mobile-prototype-preview.crcle-phone-stage
     .relative:has([data-device="iphone-crcle-402x874"])
     > [data-device="iphone-crcle-402x874"] {
     flex-shrink: 0;
     margin-inline: auto !important;
-    /* zoom: calc( */
-      min(calc(100cqw / 402px), calc(100cqh / 874px)) * 0.95
-    );
   }
 
   .crcle-mobile-prototype-preview .crcle-primary-dock,
@@ -1412,16 +1409,6 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     transform: translateX(-50%) scale(0.5);
     transform-origin: top center;
     margin-bottom: calc(var(--folder-mobile-total-h) * -0.5);
-  }
-
-  /* @supports (zoom: 0.5) { */
-    .portfolio-mobile-folder-scaled {
-      /* zoom: 0.5; */
-      left: auto;
-      transform: none;
-      margin-inline: auto;
-      margin-bottom: 0;
-    }
   }
 
   .portfolio-mobile-folder-scaled .ai-playground-folder-inner {

@@ -1,5 +1,13 @@
 import { motion } from "framer-motion";
-import { useCallback, type PointerEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Moon, Sun } from "lucide-react";
 import { useCrcleCaseStudyAppearanceContext } from "@/components/portfolio/CrcleCaseStudyChrome";
 import { useMobileWorkDevInspect } from "@/components/portfolio/MobileWorkDevInspect";
@@ -62,6 +70,39 @@ export function CrcleThemeToggle({
   );
 }
 
+const PHONE_W = 402;
+const PHONE_H = 874;
+
+/**
+ * Proportional fit for the mobile case-study tile: scales the whole 402×874 device
+ * (transform, never CSS zoom) to fit its container at 95%. Desktop stays at 1.
+ */
+function useMobileTileFitScale(ref: RefObject<HTMLDivElement | null>) {
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const phone = ref.current;
+    const fitBox = phone?.parentElement;
+    if (!phone || !fitBox || !phone.closest(".crcle-mobile-prototype-preview")) {
+      setScale(1);
+      return;
+    }
+    const update = () => {
+      const next = Math.min(
+        1,
+        Math.min(fitBox.clientWidth / PHONE_W, fitBox.clientHeight / PHONE_H) * 0.95,
+      );
+      setScale(next > 0 ? next : 1);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(fitBox);
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return scale;
+}
+
 /**
  * Figma CRCLE artboard 257:62672 — 402×874 display.
  */
@@ -82,6 +123,8 @@ export function CrclePhoneFrame({
 }) {
   const chrome = useCrcleCaseStudyAppearanceContext();
   const mobileDev = useMobileWorkDevInspect();
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const fitScale = useMobileTileFitScale(phoneRef);
 
   const onCaseStudyPrototypePointerUp = useCallback(
     (event: PointerEvent<HTMLElement>) => {
@@ -96,8 +139,12 @@ export function CrclePhoneFrame({
 
   return (
     <div
+      ref={phoneRef}
       className={`relative ml-auto h-[874px] w-[402px] shrink-0 overflow-hidden rounded-[58px] ${className}`}
-      style={{ clipPath: "inset(0 round 58px)" }}
+      style={{
+        clipPath: "inset(0 round 58px)",
+        ...(fitScale !== 1 ? { transform: `scale(${fitScale})`, transformOrigin: "center center" } : {}),
+      }}
       data-device="iphone-crcle-402x874"
       {...(caseStudyDemoSurface ? { "data-crcle-demo-surface": "" } : {})}
     >
