@@ -29,6 +29,7 @@ import {
 import { CrcleMobileCaseStudy } from "@/components/portfolio/CrcleMobileCaseStudy";
 import { FirstDesignMobileCaseStudy } from "@/components/portfolio/firstDesign/FirstDesignMobileCaseStudy";
 import { OdicciMobileCaseStudy } from "@/components/portfolio/OdicciMobileCaseStudy";
+import { PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { resetCrclePhoneDarkForWorkEntry } from "@/lib/crcle-phone-theme";
 import { isPhoneViewport } from "@/lib/viewport";
@@ -662,10 +663,12 @@ export const ProjectAccordion = forwardRef<HTMLDivElement, Props>(function Proje
                     : "grid w-full min-w-0 grid-cols-1 items-start gap-8 overflow-x-clip lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-8"}>
                     {project.slug === "first-design" ? (
                       firstDesignMobileFloating ? (
-                        <FirstDesignMobileCaseStudy
-                          copy={editorialCopy(project, activeTab, tabContent)}
-                          tabLabel={tabContent.tabLabel ?? "Productive"}
-                        />
+                        <PrototypeErrorBoundary name="first-design-mobile" resetKey={activeTab}>
+                          <FirstDesignMobileCaseStudy
+                            copy={editorialCopy(project, activeTab, tabContent)}
+                            tabLabel={tabContent.tabLabel ?? "Productive"}
+                          />
+                        </PrototypeErrorBoundary>
                       ) : (
                         <div className="flex min-h-0 min-w-0 flex-col gap-6">
                           <EditorialNarrative copy={editorialCopy(project, activeTab, tabContent)} dense />
@@ -673,27 +676,31 @@ export const ProjectAccordion = forwardRef<HTMLDivElement, Props>(function Proje
                         </div>
                       )
                     ) : odicciMobileFloating ? (
-                        <OdicciMobileCaseStudy
-                          copy={editorialCopy(project, activeTab, tabContent)}
-                          tabContent={tabContent}
-                          tabHelpers={{
-                            onNextTab: () => {
-                              const i = tabs.indexOf(activeTab);
-                              setActiveTab(tabs[(i + 1) % tabs.length]);
-                            },
-                            onPrevTab: () => {
-                              const i = tabs.indexOf(activeTab);
-                              setActiveTab(tabs[(i - 1 + tabs.length) % tabs.length]);
-                            },
-                            goToTab: (tab) => setActiveTab(tab as Tab),
-                          }}
-                        />
+                        <PrototypeErrorBoundary name="odicci-mobile" resetKey={activeTab}>
+                          <OdicciMobileCaseStudy
+                            copy={editorialCopy(project, activeTab, tabContent)}
+                            tabContent={tabContent}
+                            tabHelpers={{
+                              onNextTab: () => {
+                                const i = tabs.indexOf(activeTab);
+                                setActiveTab(tabs[(i + 1) % tabs.length]);
+                              },
+                              onPrevTab: () => {
+                                const i = tabs.indexOf(activeTab);
+                                setActiveTab(tabs[(i - 1 + tabs.length) % tabs.length]);
+                              },
+                              goToTab: (tab) => setActiveTab(tab as Tab),
+                            }}
+                          />
+                        </PrototypeErrorBoundary>
                     ) : isEditorial(project.slug) && floating && project.slug === "crcle" ? (
                       crcleMobileFloating ? (
-                        <CrcleMobileCaseStudy
-                          copy={editorialCopy(project, activeTab, tabContent)}
-                          activeTab={activeTab}
-                        />
+                        <PrototypeErrorBoundary name="crcle-mobile" resetKey={activeTab}>
+                          <CrcleMobileCaseStudy
+                            copy={editorialCopy(project, activeTab, tabContent)}
+                            activeTab={activeTab}
+                          />
+                        </PrototypeErrorBoundary>
                       ) : (
                         <div className="flex h-full min-h-0 min-w-0 flex-col gap-8">
                           <div className={`${crcleGlassCard} min-h-0 flex-1`}>
@@ -741,7 +748,8 @@ export const ProjectAccordion = forwardRef<HTMLDivElement, Props>(function Proje
                         ? "mx-auto flex w-full min-w-0 max-w-full items-start justify-center [&_[data-device=iphone-crcle-402x874]]:mx-auto"
                         : "ml-auto flex w-full min-w-0 max-w-full items-start justify-end overflow-visible"}>
                         {tabContent.customBody ? (
-                          <Suspense fallback={<div className="min-h-[420px] w-full" />}>
+                          <PrototypeErrorBoundary name={`${project.slug}-body`} resetKey={activeTab}>
+                          <Suspense fallback={<PrototypeLoadingState className="min-h-[420px] w-full" />}>
                             {typeof tabContent.customBody === "function"
                               ? tabContent.customBody({
                                   onNextTab: () => {
@@ -756,6 +764,7 @@ export const ProjectAccordion = forwardRef<HTMLDivElement, Props>(function Proje
                                 })
                               : tabContent.customBody}
                           </Suspense>
+                          </PrototypeErrorBoundary>
                         ) : (
                           <MockupGradientRing className="aspect-[4/5] h-[874px] max-h-[874px] w-auto max-w-full overflow-hidden rounded-3xl">
                             <div className="absolute inset-[1px] z-[1] flex items-center justify-center overflow-hidden rounded-[23px]">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { OdicciDemoChrome } from "@/components/portfolio/OdicciDemoChrome";
 import { useOdicciDemo } from "@/components/portfolio/useOdicciDemo";
 import { AnimatePresence, motion } from "framer-motion";
@@ -274,7 +274,7 @@ export function OdicciTemplateLibrary() {
     >
       <div
         data-odicci-template-library=""
-        className="relative flex size-full flex-col overflow-hidden bg-white text-[#1a1d21]"
+        className="@container relative flex size-full flex-col overflow-hidden bg-white text-[#1a1d21]"
         style={{ fontFamily: FONT }}
       >
         <TemplateNavbar onCreateNew={() => setCreateOpen(true)} />
@@ -282,7 +282,7 @@ export function OdicciTemplateLibrary() {
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <OdicciAppSidebar activeId="layers" />
 
-          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden gap-4 px-0 pb-4 pt-3 md:px-4">
+          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden gap-4 px-0 pb-4 pt-3 @min-[768px]:px-4">
             {/* Left — scrollable feed; filter sticks while cards scroll */}
             <div
               data-demo-scroll="templates"
@@ -318,7 +318,7 @@ export function OdicciTemplateLibrary() {
             </div>
 
             {/* Right — sticky preview sidebar */}
-            <aside className="flex w-full shrink-0 flex-col self-start md:sticky md:top-0 md:w-[357px] max-md:px-4 max-md:pb-4">
+            <aside className="flex w-full shrink-0 flex-col self-stretch @min-[768px]:sticky @min-[768px]:top-0 @min-[768px]:w-[357px] @max-[767px]:px-4 @max-[767px]:pb-4">
               <PreviewSidebar
                 cardIndex={selectedIndex}
                 onPrev={() => selectByOffset(-1)}
@@ -337,7 +337,7 @@ export function OdicciTemplateLibrary() {
 
 function TemplateNavbar({ onCreateNew }: { onCreateNew: () => void }) {
   return (
-    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 px-4 pr-5 backdrop-blur-md md:px-0">
+    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 px-4 pr-5 backdrop-blur-md @min-[768px]:px-0">
       {/* Logo sits over the app sidebar; nav aligns with the content column (search bar) */}
       <div className="flex min-w-0 items-center">
         <div className="flex w-[72px] shrink-0 items-center justify-center">
@@ -400,7 +400,7 @@ function WelcomeBanner() {
   return (
     /* Outer radius = inner header radius + 4px */
     <section
-      className="odicci-welcome-ring relative overflow-hidden bg-white p-4 md:p-3"
+      className="odicci-welcome-ring relative overflow-hidden bg-white p-4 @min-[768px]:p-3"
       style={{ borderRadius: "calc(var(--welcome-inner-r, 16px) + 4px)" }}
     >
       {/* Header strip only — Sign Uo Flow 393:172696 / patterns 393:172038 */}
@@ -441,7 +441,7 @@ function WelcomeBanner() {
           {RECENT_EXPERIENCES.map((exp) => (
             <div
               key={exp.id}
-              className="flex w-[min(353px,78%)] shrink-0 flex-col gap-2 rounded-[20px] border border-[#e8e8e8] bg-white p-2 sm:w-[calc((100%-1.5rem)/3)] sm:min-w-0"
+              className="flex w-[min(353px,78%)] shrink-0 flex-col gap-2 rounded-[20px] border border-[#e8e8e8] bg-white p-2 @min-[640px]:w-[calc((100%-1.5rem)/3)] @min-[640px]:min-w-0"
             >
               <div className="flex items-center justify-between gap-2 px-0.5">
                 <span className="inline-flex h-6 max-w-[70%] items-center gap-1.5 truncate rounded-full bg-[#004074] px-2.5 text-[11px] font-medium text-white">
@@ -450,7 +450,7 @@ function WelcomeBanner() {
                 </span>
                 <span className="shrink-0 text-[11px] text-[#838383]">{exp.when}</span>
               </div>
-              <div className="relative h-[120px] overflow-hidden rounded-[12px] sm:h-[148px]">
+              <div className="relative h-[120px] overflow-hidden rounded-[12px] @min-[640px]:h-[148px]">
                 <img
                   alt=""
                   src={exp.image}
@@ -459,7 +459,7 @@ function WelcomeBanner() {
                 />
               </div>
               <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
-                <p className="min-w-0 truncate text-[13px] font-medium text-[#1a1d21] sm:text-[14px]">
+                <p className="min-w-0 truncate text-[13px] font-medium text-[#1a1d21] @min-[640px]:text-[14px]">
                   {exp.title}
                 </p>
                 <span
@@ -493,8 +493,8 @@ function FilterBar({
   onQueryChange: (v: string) => void;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 md:flex-row">
-      <label className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3 md:w-[273px]">
+    <div className="flex flex-col items-center gap-2 @min-[768px]:flex-row">
+      <label className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3 @min-[768px]:w-[273px]">
         <Search className="size-4 text-[#838383]" strokeWidth={1.75} />
         <input
           value={query}
@@ -636,6 +636,38 @@ function TemplateSection({
   );
 }
 
+/** Inset around the phone inside the preview stage (`p-5`). */
+const PREVIEW_STAGE_INSET_PX = 20;
+
+/**
+ * Scales the phone with `transform` (never zoom) so it grows to the largest size that fits the
+ * stage. Layout size is unchanged, so the flex centring still applies.
+ */
+function usePreviewPhoneScale() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const phone = phoneRef.current;
+    if (!stage || !phone) return;
+    const measure = () => {
+      const availW = stage.clientWidth - PREVIEW_STAGE_INSET_PX * 2;
+      const availH = stage.clientHeight - PREVIEW_STAGE_INSET_PX * 2;
+      // offsetWidth/offsetHeight are layout sizes, so they ignore the scale transform.
+      const next = Math.max(0, Math.min(availW / phone.offsetWidth, availH / phone.offsetHeight));
+      setScale((prev) => (Math.abs(prev - next) < 0.001 ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  return { stageRef, phoneRef, scale };
+}
+
 function PreviewSidebar({
   cardIndex,
   onPrev,
@@ -646,6 +678,7 @@ function PreviewSidebar({
   onNext: () => void;
 }) {
   const card = TEMPLATE_CARDS[cardIndex] ?? TEMPLATE_CARDS[0];
+  const { stageRef, phoneRef, scale } = usePreviewPhoneScale();
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-[#e8e8e8] bg-white p-4">
@@ -669,14 +702,21 @@ function PreviewSidebar({
       </div>
 
       {/* Figma 393:169425 — stage pattern image + phone */}
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl p-5 shadow-[0_4px_4px_rgba(0,0,0,0.05)]">
+      <div
+        ref={stageRef}
+        className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl p-5 shadow-[0_4px_4px_rgba(0,0,0,0.05)]"
+      >
         <img
           alt=""
           src={previewStage}
           className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover"
           draggable={false}
         />
-        <div className="relative z-[1] flex w-[248px] max-w-full flex-col items-center overflow-hidden rounded-[42px] border-[9px] border-black bg-black shadow-[inset_0_4px_4px_rgba(255,255,255,0.15)]">
+        <div
+          ref={phoneRef}
+          className="relative z-[1] flex w-[248px] max-w-full flex-col items-center overflow-hidden rounded-[42px] border-[9px] border-black bg-black shadow-[inset_0_4px_4px_rgba(255,255,255,0.15)]"
+          style={{ transform: `scale(${scale})` }}
+        >
           <div className="absolute left-1/2 top-2.5 z-[2] flex -translate-x-1/2 items-start gap-2.5">
             <span className="h-3 w-[76px] rounded-full bg-black shadow-[4px_4px_4px_rgba(255,255,255,0.1)]" />
             <span className="size-3 rounded-full bg-black shadow-[0_4px_4px_rgba(255,255,255,0.15)]" />

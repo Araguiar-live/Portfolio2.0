@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
+import { MountWhenVisible, PrototypeErrorBoundary } from "@/components/portfolio/PrototypeBoundary";
 
 const CrcleSignalHome = lazy(() =>
   import("@/components/portfolio/CrcleSignalHome").then((m) => ({ default: m.CrcleSignalHome })),
@@ -40,17 +41,22 @@ export function CrcleMobilePrototype({ activeTab }: { activeTab: string }) {
   };
 
   return (
-    <Suspense
-      fallback={
-        <div
-          className="crcle-mobile-prototype-scale__fallback mx-auto w-[77.48cqw] max-w-[192px] rounded-[17px] bg-[#eaeaeb]"
-          style={{ aspectRatio: "402 / 874" }}
-        />
-      }
-    >
-      <div className="crcle-mobile-prototype-scale mx-auto">
-        <Screen {...nav} />
-      </div>
-    </Suspense>
+    <PrototypeErrorBoundary name="crcle-prototype" resetKey={activeTab}>
+      {/* Only the active screen mounts, and only while it is on or near screen. */}
+      <MountWhenVisible fill>
+        <Suspense
+          fallback={
+            <div
+              className="crcle-mobile-prototype-scale__fallback mx-auto w-[77.48cqw] max-w-[192px] rounded-[17px] bg-[#eaeaeb]"
+              style={{ aspectRatio: "402 / 874" }}
+            />
+          }
+        >
+          <div className="crcle-mobile-prototype-scale mx-auto">
+            <Screen {...nav} />
+          </div>
+        </Suspense>
+      </MountWhenVisible>
+    </PrototypeErrorBoundary>
   );
 }

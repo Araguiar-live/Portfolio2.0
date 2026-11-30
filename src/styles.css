@@ -622,9 +622,14 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     max-width: 100%;
   }
 
-  .odicci-mobile-prototype-host .odicci-browser-frame-root .crcle-case-study-toolbar {
+  /* Same toolbar proportions as the CRCLE mobile case study (sits outside the scaled frame). */
+  .odicci-mobile-prototype-host .crcle-case-study-toolbar {
     flex-shrink: 0;
-    padding-top: 2px;
+    padding-top: 7px;
+  }
+
+  .odicci-mobile-prototype-host .crcle-case-study-toolbar__rail button {
+    padding: 4px 8px !important;
   }
 
   /* Dev inspect — single backdrop + wireframe lift; prototype + dock stay crisp. */
@@ -680,12 +685,8 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     }
   }
 
-  /* Match 1512×982 — height follows width; JS scales artboard to contain (no footer clip). */
-  .odicci-mobile-prototype-host .odicci-browser-frame-shell .relative.aspect-\[1512\/982\] {
-    width: 100%;
-    max-height: min(calc(100vw * 982 / 1512), 48vh);
-    aspect-ratio: 1512 / 982;
-  }
+  /* Mobile browser prototype: the desktop-width shell (980px) is scaled by OdicciBrowserFrame
+     with transform. No max-height cap here, so the stage keeps its 1512/982 aspect. */
 
   .productive-mobile-showcase {
     container-type: size;
@@ -705,12 +706,12 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   .productive-mobile-showcase [data-productive-design-viewport] {
     height: 100% !important;
     min-height: 0;
-    padding: 12px 10px !important;
+    padding: 12px !important;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
-    scroll-padding-inline: 10px;
+    scroll-padding-inline: 12px;
   }
 
   .productive-mobile-showcase [data-productive-design-viewport] > .relative.flex {
@@ -720,7 +721,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     justify-content: flex-start;
     align-items: center;
     gap: clamp(10px, 3cqi, 16px);
-    padding-inline: 4px;
+    padding-inline: 0 12px;
   }
 
   .productive-mobile-showcase__phone[data-device="iphone-16-pro-402x874"],

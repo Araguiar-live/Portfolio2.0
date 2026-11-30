@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { MountWhenVisible, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 import {
   CrcleCaseStudyChromeProvider,
 } from "@/components/portfolio/CrcleCaseStudyChrome";
@@ -8,6 +9,15 @@ import specPen from "@/assets/crcle/spec/pen.svg";
 import specPuzzle from "@/assets/crcle/spec/puzzle.svg";
 import specSun from "@/assets/crcle/spec/sun.svg";
 import specTarget from "@/assets/crcle/spec/target.svg";
+
+/** Scaled Odicci shell (980px wide) + 12px insets + toolbar row, for the placeholder before mount. */
+const ODICCI_SHELL_H_AT_980 = 721;
+const ODICCI_FIT_INSET_PX = 12;
+const ODICCI_TOOLBAR_ROW_PX = 59;
+function odicciPrototypeHeight(width: number) {
+  const scale = Math.max(0, (width - ODICCI_FIT_INSET_PX * 2) / 980);
+  return ODICCI_SHELL_H_AT_980 * scale + ODICCI_FIT_INSET_PX * 2 + ODICCI_TOOLBAR_ROW_PX;
+}
 
 export type OdicciMobileCopy = {
   eyebrow: string;
@@ -89,9 +99,14 @@ function OdicciMobileCaseStudyBody({
           </section>
 
           <div className="odicci-mobile-prototype-host w-full min-w-0 max-w-full">
-            <Suspense fallback={<div className="h-[min(220px,42vw)] w-full rounded-[14px] bg-zinc-100" />}>
-              {body ?? <div className="h-48 w-full rounded-[14px] bg-zinc-100" />}
-            </Suspense>
+            <PrototypeErrorBoundary name="odicci-prototype" resetKey={copy.headline}>
+              {/* Shell (scaled 980px frame) + 12px insets + toolbar row; stays put while the demo mounts. */}
+              <MountWhenVisible placeholderHeight={odicciPrototypeHeight}>
+                <Suspense fallback={<PrototypeLoadingState />}>
+                  {body ?? <div className="h-48 w-full rounded-[14px] bg-zinc-100" />}
+                </Suspense>
+              </MountWhenVisible>
+            </PrototypeErrorBoundary>
           </div>
 
           <section className="odicci-mobile-specs-card relative overflow-hidden rounded-[20px] border border-zinc-800/70 bg-[#0b0e14] px-5 py-3 shadow-[0_10px_20px_rgba(0,0,0,0.28)]">

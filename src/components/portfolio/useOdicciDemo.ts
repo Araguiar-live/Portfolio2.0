@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMobileWorkDevInspect } from "@/components/portfolio/MobileWorkDevInspect";
 import { useCaseStudyPrototypeDevHover } from "@/components/portfolio/useCaseStudyPrototypeDevHover";
+import { crcleLocalPoint, crcleScreenScale } from "@/lib/crcle-demo-point";
 
 export type OdicciTouch = { x: number; y: number; pressing: boolean };
 
@@ -43,13 +44,8 @@ async function pointAt(refs: DemoRefs, el: HTMLElement, alive: () => boolean, wa
   reveal(el, screen);
   await wait(320);
   if (!alive() || !refs.screenRef.current) return false;
-  const er = el.getBoundingClientRect();
-  const rr = refs.screenRef.current.getBoundingClientRect();
-  refs.setTouch({
-    x: er.left - rr.left + er.width / 2,
-    y: er.top - rr.top + er.height / 2,
-    pressing: false,
-  });
+  // Rect deltas are screen px; on mobile the frame is scaled, so convert to the stage's local px.
+  refs.setTouch({ ...crcleLocalPoint(refs.screenRef.current, el), pressing: false });
   await wait(480);
   if (!alive()) return false;
   refs.setTouch((current) => (current ? { ...current, pressing: true } : current));
@@ -140,9 +136,10 @@ export function useOdicciDemo() {
       const place = (ratio: number) => {
         const box = bounds();
         const rr = screen.getBoundingClientRect();
+        const scale = crcleScreenScale(screen);
         refs.setTouch({
-          x: box.left - rr.left + Math.min(box.width - 24, 28 + ratio * (box.width - 56)),
-          y: box.top - rr.top + box.height / 2,
+          x: (box.left - rr.left + Math.min(box.width - 24, 28 + ratio * (box.width - 56))) / scale,
+          y: (box.top - rr.top + box.height / 2) / scale,
           pressing: false,
         });
       };
