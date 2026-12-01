@@ -352,6 +352,16 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
       0 1px 0 rgba(255, 255, 255, 0.85) inset;
   }
 
+  /*
+   * Frost: will-change: opacity on an ancestor makes it a backdrop root, so the glass blur only sees
+   * the dock itself and the case-study text behind it stays sharp. Turn it off here; !important is
+   * needed because Framer Motion sets will-change inline on the dock host.
+   */
+  .work-project-page .work-project-dock-host,
+  .work-project-page .work-project-dock-glass {
+    will-change: auto !important;
+  }
+
   .work-project-page .work-project-dock-glass::before {
     opacity: 0.65;
   }
@@ -630,6 +640,18 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
 
   .odicci-mobile-prototype-host .crcle-case-study-toolbar__rail button {
     padding: 4px 8px !important;
+  }
+
+  /*
+   * Mobile Safari: the 40–100px backdrop blurs on the Odicci atmosphere layers are the main GPU and
+   * memory cost, and they repeatedly crash the tab. Cap the large radii inside the mobile prototype.
+   * Small radii (2–22px) are left alone.
+   */
+  .odicci-mobile-prototype-host .backdrop-blur-\[40px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[60px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[70px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[100px\] {
+    --tw-backdrop-blur: blur(24px);
   }
 
   /* Dev inspect — single backdrop + wireframe lift; prototype + dock stay crisp. */

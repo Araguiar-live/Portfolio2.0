@@ -7,10 +7,20 @@ const AMBIENT_ALPHA = 0.08;
 const GLOW_ALPHA = 0.35;
 const GLOW_RADIUS_PX = 280;
 
-const dots = (alpha: number) =>
+export type DotGridTone = "dark" | "light";
+
+const TONE: Record<DotGridTone, { bg: string; rgb: string; alpha: number }> = {
+  // Dev Mode / wireframe stage: white dots on #1b1b1b.
+  dark: { bg: "bg-[#1b1b1b]", rgb: "255, 255, 255", alpha: AMBIENT_ALPHA },
+  // Loading overlays: dark dots on the light page grey.
+  // Light needs more ink: the frost layer on top washes the dots out.
+  light: { bg: "bg-[#eef0f3]", rgb: "24, 24, 27", alpha: 0.3 },
+};
+
+const dots = (alpha: number, rgb: string) =>
   [
-    `radial-gradient(circle, rgba(255, 255, 255, ${alpha}) ${DOT_RADIUS}px, transparent ${DOT_RADIUS}px)`,
-    `radial-gradient(circle, rgba(255, 255, 255, ${alpha}) ${DOT_RADIUS}px, transparent ${DOT_RADIUS}px)`,
+    `radial-gradient(circle, rgba(${rgb}, ${alpha}) ${DOT_RADIUS}px, transparent ${DOT_RADIUS}px)`,
+    `radial-gradient(circle, rgba(${rgb}, ${alpha}) ${DOT_RADIUS}px, transparent ${DOT_RADIUS}px)`,
   ].join(", ");
 
 const GRID_STYLE = {
@@ -21,14 +31,27 @@ const GRID_STYLE = {
 const GLOW_MASK = `radial-gradient(circle ${GLOW_RADIUS_PX}px at var(--mouse-x, -9999px) var(--mouse-y, -9999px), black 0%, transparent 80%)`;
 
 /**
- * Figma 2238:175039 — staggered 24px dot grid on #1b1b1b, with a cursor proximity glow.
- * Tracks the pointer on the parent element; mask position is written straight to CSS vars.
+ * Figma 2238:175039 — staggered 24px dot grid, with a cursor proximity glow.
+ * Shared by the Dev Mode overlay, the wireframe stage, and the mobile loading overlay.
+ *
+ * `static` skips the glow (no pointer listeners, no mask layer). Use it where the grid is only
+ * decoration, such as the loading overlay on mobile.
  */
-export function DesignFileDotGrid({ className }: { className?: string }) {
+export function DesignFileDotGrid({
+  className,
+  tone = "dark",
+  static: staticOnly = false,
+}: {
+  className?: string;
+  tone?: DotGridTone;
+  static?: boolean;
+}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+  const { bg, rgb, alpha } = TONE[tone];
 
   useEffect(() => {
+    if (staticOnly) return;
     const root = rootRef.current;
     const glow = glowRef.current;
     const target = root?.parentElement;
@@ -61,21 +84,25 @@ export function DesignFileDotGrid({ className }: { className?: string }) {
       target.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [staticOnly]);
+
+  if (staticOnly) {
+    return (
+      <div aria-hidden className={cn("pointer-events-none absolute inset-0", bg, className)}>
+        <div className="absolute inset-0" style={{ ...GRID_STYLE, backgroundImage: dots(alpha, rgb) }} />
+      </div>
+    );
+  }
 
   return (
-    <div
-      ref={rootRef}
-      aria-hidden
-      className={cn("pointer-events-none absolute inset-0 bg-[#1b1b1b]", className)}
-    >
-      <div className="absolute inset-0" style={{ ...GRID_STYLE, backgroundImage: dots(AMBIENT_ALPHA) }} />
+    <div ref={rootRef} aria-hidden className={cn("pointer-events-none absolute inset-0", bg, className)}>
+      <div className="absolute inset-0" style={{ ...GRID_STYLE, backgroundImage: dots(alpha, rgb) }} />
       <div
         ref={glowRef}
         className="absolute inset-0 opacity-0 transition-opacity duration-300"
         style={{
           ...GRID_STYLE,
-          backgroundImage: dots(GLOW_ALPHA),
+          backgroundImage: dots(GLOW_ALPHA, rgb),
           maskImage: GLOW_MASK,
           WebkitMaskImage: GLOW_MASK,
         }}

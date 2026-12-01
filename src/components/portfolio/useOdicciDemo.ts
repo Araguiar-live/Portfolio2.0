@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { useMobileWorkDevInspect } from "@/components/portfolio/MobileWorkDevInspect";
+import { useOdicciMobileLayout } from "@/components/portfolio/OdicciMobileLayout";
 import { useCaseStudyPrototypeDevHover } from "@/components/portfolio/useCaseStudyPrototypeDevHover";
 import { crcleLocalPoint, crcleScreenScale } from "@/lib/crcle-demo-point";
 
@@ -64,7 +65,9 @@ function setNativeValue(el: HTMLInputElement, value: string) {
 export function useOdicciDemo() {
   const screenRef = useRef<HTMLDivElement>(null);
   const mobileDevInspect = useMobileWorkDevInspect();
-  const [paused, setPaused] = useState(false);
+  const mobileLayout = useOdicciMobileLayout();
+  // Mobile: the demo loops wait for an explicit Play tap instead of running on load.
+  const [paused, setPaused] = useState(() => mobileLayout?.embed ?? false);
   const [codeOn, setCodeOn] = useState(false);
   const prototypeDevHover = useCaseStudyPrototypeDevHover(setCodeOn);
   const [run, setRun] = useState(0);

@@ -337,7 +337,7 @@ export function OdicciTemplateLibrary() {
 
 function TemplateNavbar({ onCreateNew }: { onCreateNew: () => void }) {
   return (
-    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 px-4 pr-5 backdrop-blur-md @min-[768px]:px-0">
+    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 pl-4 pr-4 backdrop-blur-md @min-[768px]:pl-0 @min-[768px]:pr-[22px]">
       {/* Logo sits over the app sidebar; nav aligns with the content column (search bar) */}
       <div className="flex min-w-0 items-center">
         <div className="flex w-[72px] shrink-0 items-center justify-center">

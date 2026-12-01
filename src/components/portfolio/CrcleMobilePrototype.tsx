@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from "react";
-import { MountWhenVisible, PrototypeErrorBoundary } from "@/components/portfolio/PrototypeBoundary";
+import { MountWhenVisible, PROTOTYPE_TIMEOUT_MS, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 
 const CrcleSignalHome = lazy(() =>
   import("@/components/portfolio/CrcleSignalHome").then((m) => ({ default: m.CrcleSignalHome })),
@@ -47,9 +47,11 @@ export function CrcleMobilePrototype({ activeTab }: { activeTab: string }) {
         <Suspense
           fallback={
             <div
-              className="crcle-mobile-prototype-scale__fallback mx-auto w-[77.48cqw] max-w-[192px] rounded-[17px] bg-[#eaeaeb]"
+              className="crcle-mobile-prototype-scale__fallback mx-auto w-[77.48cqw] max-w-[192px]"
               style={{ aspectRatio: "402 / 874" }}
-            />
+            >
+              <PrototypeLoadingState timeoutMs={PROTOTYPE_TIMEOUT_MS} />
+            </div>
           }
         >
           <div className="crcle-mobile-prototype-scale mx-auto">

@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { MountWhenVisible, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
+import { MountWhenVisible, PROTOTYPE_TIMEOUT_MS, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 import {
   CrcleCaseStudyChromeProvider,
 } from "@/components/portfolio/CrcleCaseStudyChrome";
@@ -101,8 +101,9 @@ function OdicciMobileCaseStudyBody({
           <div className="odicci-mobile-prototype-host w-full min-w-0 max-w-full">
             <PrototypeErrorBoundary name="odicci-prototype" resetKey={copy.headline}>
               {/* Shell (scaled 980px frame) + 12px insets + toolbar row; stays put while the demo mounts. */}
-              <MountWhenVisible placeholderHeight={odicciPrototypeHeight}>
-                <Suspense fallback={<PrototypeLoadingState />}>
+              {/* Keyed by tab: switching tabs re-runs the loading overlay for the new screen. */}
+              <MountWhenVisible key={copy.headline} placeholderHeight={odicciPrototypeHeight}>
+                <Suspense fallback={<PrototypeLoadingState timeoutMs={PROTOTYPE_TIMEOUT_MS} />}>
                   {body ?? <div className="h-48 w-full rounded-[14px] bg-zinc-100" />}
                 </Suspense>
               </MountWhenVisible>

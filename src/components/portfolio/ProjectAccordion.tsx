@@ -29,7 +29,7 @@ import {
 import { CrcleMobileCaseStudy } from "@/components/portfolio/CrcleMobileCaseStudy";
 import { FirstDesignMobileCaseStudy } from "@/components/portfolio/firstDesign/FirstDesignMobileCaseStudy";
 import { OdicciMobileCaseStudy } from "@/components/portfolio/OdicciMobileCaseStudy";
-import { PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
+import { PROTOTYPE_TIMEOUT_MS, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { resetCrclePhoneDarkForWorkEntry } from "@/lib/crcle-phone-theme";
 import { isPhoneViewport } from "@/lib/viewport";
@@ -749,7 +749,7 @@ export const ProjectAccordion = forwardRef<HTMLDivElement, Props>(function Proje
                         : "ml-auto flex w-full min-w-0 max-w-full items-start justify-end overflow-visible"}>
                         {tabContent.customBody ? (
                           <PrototypeErrorBoundary name={`${project.slug}-body`} resetKey={activeTab}>
-                          <Suspense fallback={<PrototypeLoadingState className="min-h-[420px] w-full" />}>
+                          <Suspense fallback={<PrototypeLoadingState className="min-h-[420px] w-full" timeoutMs={PROTOTYPE_TIMEOUT_MS} />}>
                             {typeof tabContent.customBody === "function"
                               ? tabContent.customBody({
                                   onNextTab: () => {
