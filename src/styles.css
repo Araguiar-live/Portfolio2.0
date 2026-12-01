@@ -3235,6 +3235,180 @@ html.dark .thought-body-gradient {
 .crcle-phone--light .crcle-edit-sheet .crcle-edit-done span {
   color: #ffffff;
 }
+/* Edit Work sheet — light mode, Figma 3266:69602 (rgb values from the design code).
+   Frame 402×463: solid #F7F6F2 header, body rgba(247,246,242,0.8) with 16px top/sides and 40px bottom. */
+.crcle-phone--light .crcle-edit-sheet.crcle-work-sheet {
+  aspect-ratio: 402 / 463;
+  background: rgba(247, 246, 242, 0.8) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-frame {
+  height: 463px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-header {
+  background: #f7f6f2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-title {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-icon--dark {
+  display: none;
+}
+.crcle-work-sheet .crcle-work-icon--light {
+  display: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-icon--light {
+  display: block;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-done {
+  background: rgba(2, 3, 29, 0.2);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-done .crcle-work-done-text {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-body {
+  height: 401px;
+  padding: 16px 16px 40px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-label {
+  color: rgba(2, 3, 29, 0.8);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-card .crcle-work-label {
+  color: #02031d;
+}
+/* Inputs: bordered container rgba(2,3,29,0.07) with inner text area rgba(247,246,242,0.2). */
+.crcle-phone--light .crcle-work-sheet .crcle-work-field {
+  border: 1px solid #e6e5e2;
+  border-radius: 12px;
+  padding-block: 14px;
+  background:
+    linear-gradient(rgba(247, 246, 242, 0.2), rgba(247, 246, 242, 0.2)) padding-box,
+    rgba(2, 3, 29, 0.07) padding-box;
+  color: #02031d;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field--company {
+  border-color: #e2e1df;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field--role {
+  border-color: rgba(2, 3, 29, 0.02);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field::placeholder {
+  color: rgba(2, 2, 23, 0.5);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-at {
+  color: #02031d;
+  font-size: 16px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-card {
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(2, 3, 29, 0.07);
+  border: 1px solid #e6e5e2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-heading {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-mark {
+  background-color: #02031d;
+  border-radius: 19.125px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-actions {
+  gap: 16px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-upload {
+  flex: none;
+  width: 242px;
+  border: 0;
+  background: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-upload-text {
+  color: #f7f6f2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-remove {
+  flex: 1 1 0%;
+  justify-content: center;
+  text-align: center;
+  color: #02031d;
+}
+
+/* Edit Education History — light mode, Figma 3271:69875 (402×669).
+   Root transparent; header rgba(247,246,242,0.8) with 12px blur; body rgba(247,246,242,0.8) with 18px blur. */
+.crcle-phone--light .crcle-edit-sheet.crcle-edu-sheet {
+  aspect-ratio: 402 / 669;
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-frame {
+  height: 669px;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-header {
+  background: rgba(247, 246, 242, 0.8);
+  border-color: rgba(255, 255, 255, 0.3);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-header p {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-body {
+  background: rgba(247, 246, 242, 0.8);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edit-done {
+  background: rgba(2, 3, 29, 0.15);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edit-done span {
+  color: #02031d;
+}
+.crcle-edu-icon--light {
+  display: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-icon--dark {
+  display: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-icon--light {
+  display: block;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-card {
+  border-radius: 16px;
+  background: rgba(2, 3, 29, 0.15);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-form {
+  gap: 32px;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-fields {
+  gap: 12px;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[11px]"]:not([class*="text-[#99a1af]"]),
+.crcle-phone--light .crcle-edu-sheet [class*="text-[13px]"],
+.crcle-phone--light .crcle-edu-sheet [class*="text-[16px]"] {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[#99a1af]"] {
+  color: #99a1af;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[12px]"] {
+  color: rgba(0, 0, 0, 0.6);
+}
+/* Inputs share the body's glass: rgba(247,246,242,0.8) fill with 18px blur. */
+.crcle-phone--light .crcle-edu-sheet input {
+  background: rgba(247, 246, 242, 0.8);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet input::placeholder {
+  color: #6a6a71;
+}
+
 /* Untitled 12:15612 / CRCLE 355:305165 — KYC verify identity drawer body */
 .crcle-sheet-frost--kyc {
   background: rgba(247, 246, 242, 0.8);

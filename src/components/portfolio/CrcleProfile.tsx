@@ -18,7 +18,9 @@ import datingLoveSeatMarkIcon from "@/assets/crcle/profile/dating-love-seat-figm
 import datingSendIcon from "@/assets/crcle/profile/dating-send.svg";
 import eduDragHandleIcon from "@/assets/crcle/profile/drag-handle-edu.svg";
 import eduGraduationIcon from "@/assets/crcle/profile/edu-graduation.svg";
+import eduGraduationLightIcon from "@/assets/crcle/profile/edu-graduation-light.svg";
 import eduPlusIcon from "@/assets/crcle/profile/edu-plus.svg";
+import eduPlusLightIcon from "@/assets/crcle/profile/edu-plus-light.svg";
 import emptyHeartIcon from "@/assets/crcle/profile/empty-heart.svg";
 import emptyLocationIcon from "@/assets/crcle/profile/empty-location.svg";
 import emptyPlusIcon from "@/assets/crcle/profile/empty-plus.svg";
@@ -65,13 +67,15 @@ import socialLinkedinIcon from "@/assets/crcle/profile/social-linkedin.svg";
 import statsDecoIcon from "@/assets/crcle/profile/stats-deco.svg";
 import strengthFillIcon from "@/assets/crcle/profile/strength-fill.svg";
 import strengthTrackIcon from "@/assets/crcle/profile/strength-track.svg";
-import trashIcon from "@/assets/crcle/profile/trash.svg";
+import trashIcon from "@/assets/crcle/profile/trash-muted.svg";
 import trendingUpIcon from "@/assets/crcle/profile/trending-up.svg";
 import vincentPortrait from "@/assets/crcle/profile/vincent-portrait.png";
-import workBriefcaseIcon from "@/assets/crcle/profile/work-briefcase.svg";
 import workLogoPreviewIcon from "@/assets/crcle/profile/work-logo-preview.svg";
+import editWorkBuildingIcon from "@/assets/crcle/profile/edit-work-building.svg";
+import editWorkBuildingLightIcon from "@/assets/crcle/profile/edit-work-building-light.svg";
+import editWorkMarkIcon from "@/assets/crcle/profile/edit-work-mark.svg";
+import editWorkHandleIcon from "@/assets/crcle/profile/edit-work-handle.svg";
 import workMarkIcon from "@/assets/crcle/profile/work-mark.svg";
-import logoRadioDotIcon from "@/assets/crcle/profile/logo-radio-dot.svg";
 import shareIcon from "@/assets/crcle/share.svg";
 import shareInnerIcon from "@/assets/crcle/share-inner.svg";
 import wifiIcon from "@/assets/crcle/wifi.svg";
@@ -2264,13 +2268,6 @@ function WorkEditSheet({
     });
   };
 
-  const applyPreset = () => {
-    setCompany(WORK_PRESET.company);
-    setRole(WORK_PRESET.role);
-    setWebsite(WORK_PRESET.website);
-    setLogoUploaded(true);
-  };
-
   const clearLogo = () => setLogoUploaded(false);
 
   return (
@@ -2280,27 +2277,39 @@ function WorkEditSheet({
       aria-label="Edit Work"
       onClick={onClose}
     >
+      {/* Figma: Edit Work sheet (node 3263:69550) */}
       <div
-        className="crcle-edit-sheet relative flex max-h-[86%] w-full flex-col overflow-hidden rounded-t-[16px] border border-[rgba(255,255,255,0.3)] border-b-0 bg-[rgba(1,2,17,0.8)]"
+        className="crcle-edit-sheet crcle-work-sheet relative w-full overflow-hidden rounded-t-[16px] bg-[rgba(1,1,13,0.8)] [aspect-ratio:402/457]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header — matches EducationHistorySheet / Figma 55:25680 fields */}
-        <div className="relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(255,255,255,0.3)] px-[17px] pt-px">
+        {/* Frame 402×457 (Figma 402×449 + 8px bottom padding), scaled to the 392px phone screen (392/402). */}
+        <div
+          className="crcle-work-frame absolute left-0 top-0 flex h-[457px] w-[402px] origin-top-left flex-col"
+          style={{ transform: "scale(0.975124)" }}
+        >
+        {/* Header */}
+        <div className="crcle-work-header relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(229,231,235,0.4)] pb-px pl-4 pr-4">
           <img
             alt=""
-            src={eduDragHandleIcon}
+            src={editWorkHandleIcon}
             className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
             draggable={false}
           />
           <div className="flex items-center gap-2">
             <img
               alt=""
-              src={workBriefcaseIcon}
-              className="size-5 object-contain"
+              src={editWorkBuildingIcon}
+              className="crcle-work-icon crcle-work-icon--dark size-6 shrink-0 object-contain"
+              draggable={false}
+            />
+            <img
+              alt=""
+              src={editWorkBuildingLightIcon}
+              className="crcle-work-icon crcle-work-icon--light size-6 shrink-0 object-contain"
               draggable={false}
             />
             <p
-              className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
+              className="crcle-work-title whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
               style={{ fontFamily: FONT }}
             >
               Edit Work
@@ -2311,10 +2320,10 @@ function WorkEditSheet({
             data-demo-target="sheet-close"
             data-inspect-id="sheet-close"
             onClick={handleDone}
-            className="crcle-edit-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
+            className="crcle-edit-done crcle-work-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.3)]"
           >
             <span
-              className="text-[14px] leading-[21px] text-[#e6e6e9]"
+              className="crcle-work-done-text text-[14px] leading-[21px] text-[#e6e6e9]"
               style={{ fontFamily: FONT }}
             >
               Done
@@ -2323,42 +2332,53 @@ function WorkEditSheet({
         </div>
 
         {/* Body */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-3 pb-6">
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
-            <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            >
-              COMPANY NAME
-            </span>
-            <input
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder="Enter company name"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            />
-          </label>
+        {/* Body 395px: 12px inset, content 337px, 46px bottom */}
+        <div className="crcle-work-body flex h-[395px] min-h-0 shrink-0 flex-col gap-4 overflow-y-auto p-3 pb-[46px]">
+          <div className="flex w-full items-start gap-2">
+            <label className="flex min-w-0 flex-1 flex-col gap-1">
+              <span
+                className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                COMPANY NAME
+              </span>
+              <input
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Crcle"
+                className="crcle-work-field crcle-work-field--company w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                style={{ fontFamily: FONT }}
+              />
+            </label>
 
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
             <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+              className="crcle-work-at mt-[19px] flex h-[46px] shrink-0 items-center text-[13px] leading-none text-[#b1b1bc]"
               style={{ fontFamily: FONT }}
+              aria-hidden
             >
-              ROLE/TITLE
+              @
             </span>
-            <input
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              placeholder="Enter job role"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            />
-          </label>
 
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1">
+              <span
+                className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                ROLE/TITLE
+              </span>
+              <input
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="Product Designer"
+                className="crcle-work-field crcle-work-field--role w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                style={{ fontFamily: FONT }}
+              />
+            </label>
+          </div>
+
+          <label className="flex w-full flex-col gap-1">
             <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+              className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
               style={{ fontFamily: FONT }}
             >
               COMPANY WEBSITE (OPTIONAL)
@@ -2366,109 +2386,81 @@ function WorkEditSheet({
             <input
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
-              placeholder="E.g Odicci.com"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+              placeholder="Www.Crcle.com"
+              className="crcle-work-field crcle-work-field--website w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
               style={{ fontFamily: FONT }}
             />
           </label>
 
-          <div className="flex w-full flex-col gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
-            <div className="flex w-full items-start gap-2">
-              <span
-                className="min-w-0 flex-1 text-[11px] leading-[1.4] text-[#b1b1bc]"
-                style={{ fontFamily: FONT }}
-              >
-                LOGO PREVIEW
-              </span>
-              <button
-                type="button"
-                aria-label="Clear logo"
-                onClick={clearLogo}
-                className="flex size-4 shrink-0 items-center justify-center"
-              >
-                <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
-              </button>
-            </div>
+          {/* Logo preview card */}
+          <div className="crcle-work-card flex w-full flex-col gap-2 rounded-[18px] bg-[rgba(253,252,251,0.2)] p-3">
+            <span
+              className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+              style={{ fontFamily: FONT }}
+            >
+              LOGO PREVIEW
+            </span>
 
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-4">
-                <div className="flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#010211]">
-                  {logoUploaded ? (
-                    <img
-                      alt=""
-                      src={workMarkIcon}
-                      className="size-6 object-contain"
-                      draggable={false}
-                    />
-                  ) : (
-                    <img
-                      alt=""
-                      src={workLogoPreviewIcon}
-                      className="h-[17px] w-4 object-contain opacity-70"
-                      draggable={false}
-                    />
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLogoUploaded(true)}
-                  className="rounded-[24px] border border-[rgba(247,246,242,0.35)] bg-[rgba(247,246,242,0.12)] px-3 py-1.5"
-                >
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#f7f6f2]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    Upload logo image
-                  </span>
-                </button>
-              </div>
-              {logoUploaded ? (
-                <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex w-full items-start gap-4">
+              <div className="crcle-work-mark flex size-[86px] shrink-0 items-center justify-center rounded-[19px] bg-[#02031d]">
+                {logoUploaded ? (
                   <img
                     alt=""
-                    src={logoRadioDotIcon}
-                    className="size-5 object-contain"
+                    src={editWorkMarkIcon}
+                    className="h-[41px] w-[39px] object-contain"
                     draggable={false}
                   />
+                ) : (
+                  <img
+                    alt=""
+                    src={workLogoPreviewIcon}
+                    className="h-[17px] w-4 object-contain opacity-70"
+                    draggable={false}
+                  />
+                )}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2 py-1">
+                <p
+                  className="crcle-work-heading text-[24px] font-medium leading-[1.2] text-[#f7f6f2]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Make you your mark.
+                </p>
+                {logoUploaded ? (
                   <span
-                    className="text-[11px] leading-[1.4] text-[#f7f6f2]"
+                    className="text-[11px] leading-[1.2] text-[#0fc950]"
                     style={{ fontFamily: FONT }}
                   >
-                    Logo uploaded
+                    Ready to publish
                   </span>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={clearLogo}
-              className="flex w-full items-center justify-center rounded-[30px] border border-[#ffb0b0] px-2.5 py-1"
-            >
-              <span
-                className="text-[13px] leading-[1.4] text-[#bf0000]"
+            <div className="crcle-work-actions flex w-full items-center gap-6">
+              <button
+                type="button"
+                onClick={() => setLogoUploaded(true)}
+                className="crcle-work-upload flex min-w-0 flex-1 items-center justify-center rounded-[24px] border border-[#deddda] bg-[#f7f6f2] px-3 py-1.5"
+              >
+                <span
+                  className="crcle-work-upload-text text-[16px] leading-[1.4] whitespace-nowrap text-[#030426]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Upload logo image
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={clearLogo}
+                className="crcle-work-remove shrink-0 text-[16px] leading-[1.4] text-[#f7f6f2]"
                 style={{ fontFamily: FONT }}
               >
                 Remove
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={applyPreset}
-            className="self-start rounded-[20px] border border-[rgba(247,246,242,0.35)] bg-[rgba(247,246,242,0.2)] px-3 py-1.5 text-[11px] leading-[1.4] text-[#f7f6f2] transition hover:bg-[rgba(247,246,242,0.28)]"
-            style={{ fontFamily: FONT }}
-          >
-            Use Startup preset
-          </button>
-
-          <p
-            className="w-full rounded-[14px] bg-[rgba(247,246,242,0.2)] px-3 py-2 text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
-            style={{ fontFamily: FONT }}
-          >
-            This helps find common ground and start conversations
-          </p>
+        </div>
         </div>
       </div>
     </CrclePhoneOverlay>
@@ -2535,233 +2527,248 @@ function EducationHistorySheet({
       onClick={onClose}
     >
       <div
-        className="crcle-edit-sheet relative flex max-h-[86%] w-full flex-col overflow-hidden rounded-t-[16px] border border-[rgba(255,255,255,0.3)] border-b-0 bg-[rgba(1,2,17,0.8)]"
+        className="crcle-edit-sheet crcle-edu-sheet relative w-full overflow-hidden rounded-t-[16px] [aspect-ratio:402/645]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header — Figma 866:243243 */}
-        <div className="relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(255,255,255,0.3)] px-[17px] pt-px">
-          <img
-            alt=""
-            src={eduDragHandleIcon}
-            className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
-            draggable={false}
-          />
-          <div className="flex items-center gap-2">
+        {/* Figma 866:242242 — 402×645 frame, scaled to the 392px phone screen */}
+        <div
+          className="crcle-edu-frame absolute left-0 top-0 flex h-[645px] w-[402px] origin-top-left flex-col"
+          style={{ transform: "scale(0.975124)" }}
+        >
+          {/* Header — Figma 866:243243 */}
+          <div className="crcle-edu-header backdrop-blur-[12px] relative flex h-[62px] shrink-0 items-center justify-between rounded-t-[16px] border-l border-r border-t border-solid border-[rgba(255,255,255,0.3)] bg-[rgba(1,2,17,0.8)] pl-4 pr-4 pt-px">
+            <div className="flex items-center gap-2">
+              <img
+                alt=""
+                src={eduGraduationIcon}
+                className="crcle-edu-icon crcle-edu-icon--dark size-5 object-contain"
+                draggable={false}
+                />
+              <img
+                alt=""
+                src={eduGraduationLightIcon}
+                className="crcle-edu-icon crcle-edu-icon--light size-5 object-contain"
+                draggable={false}
+                />
+              <p
+                className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                Edit Education History
+              </p>
+            </div>
             <img
               alt=""
-              src={eduGraduationIcon}
-              className="size-5 object-contain"
+              src={eduDragHandleIcon}
+              className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
               draggable={false}
             />
-            <p
-              className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
-              style={{ fontFamily: FONT }}
+            <button
+              type="button"
+              onClick={handleDone}
+              data-demo-target="sheet-close"
+              className="crcle-edit-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
             >
-              Edit Education History
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleDone}
-            data-demo-target="sheet-close"
-            className="crcle-edit-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
-          >
-            <span
-              className="text-[14px] leading-[21px] text-[#e6e6e9]"
-              style={{ fontFamily: FONT }}
-            >
-              Done
-            </span>
-          </button>
-        </div>
-
-        {/* Body — Figma 866:243253 */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-3 pb-6">
-          <div className="flex flex-col gap-2">
-            {entries.map((entry, index) => (
-              <div
-                key={`${entry.school}-${index}`}
-                className="flex w-full items-start justify-end gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-2"
+              <span
+                className="text-[14px] leading-[21px] text-[#e6e6e9]"
+                style={{ fontFamily: FONT }}
               >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">
-                    <img
-                      alt=""
-                      src={loughboroughCrest}
-                      className="size-6 object-contain"
-                      draggable={false}
-                    />
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col items-start leading-[1.4]">
-                    <p
-                      className="w-full text-[16px] font-semibold text-white"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.school}
-                    </p>
-                    <p
-                      className="w-full text-[11px] text-[#f7f6f2]"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.degree}
-                    </p>
-                    <p
-                      className="w-full text-[11px] text-[#99a1af]"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.years}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Remove education"
-                  onClick={() => setEntries((prev) => prev.filter((_, i) => i !== index))}
-                  className="mt-0.5 flex size-4 shrink-0 items-center justify-center"
-                >
-                  <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
-                </button>
-              </div>
-            ))}
+                Done
+              </span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddEducation}
-            className="flex items-center gap-2 self-start"
-          >
-            <img alt="" src={eduPlusIcon} className="size-4 object-contain" draggable={false} />
-            <span
-              className="text-[13px] leading-[1.4] text-[#f7f6f2]"
-              style={{ fontFamily: FONT }}
-            >
-              Add Education
-            </span>
-          </button>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <label className="flex w-full flex-col gap-1">
-                <span
-                  className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                  style={{ fontFamily: FONT }}
+          {/* Body — Figma 866:243253 */}
+          <div className="crcle-edu-body backdrop-blur-[18px] flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto bg-[rgba(1,2,17,0.8)] px-4 pb-[26px] pt-4">
+            {/* Saved education — Figma 866:243254 */}
+            <div className="flex w-full flex-col gap-4">
+              {entries.map((entry, index) => (
+                <div
+                  key={`${entry.school}-${index}`}
+                  className="crcle-edu-card flex w-full items-start justify-end gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-2"
                 >
-                  UNIVERSITY
-                </span>
-                <input
-                  value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
-                  placeholder="Enter university"
-                  className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                  style={{ fontFamily: FONT }}
-                />
-              </label>
-
-              <div className="flex gap-2">
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">
+                      <img
+                        alt=""
+                        src={loughboroughCrest}
+                        className="size-6 object-contain"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col items-start leading-[1.4]">
+                      <p
+                        className="w-full text-[16px] font-semibold text-white"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.school}
+                      </p>
+                      <p
+                        className="w-full text-[11px] text-[#f7f6f2]"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.degree}
+                      </p>
+                      <p
+                        className="w-full text-[11px] text-[#99a1af]"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.years}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove education"
+                    onClick={() => setEntries((prev) => prev.filter((_, i) => i !== index))}
+                    className="flex size-4 shrink-0 items-center justify-center"
                   >
-                    DEGREE
-                  </span>
-                  <input
-                    value={degree}
-                    onChange={(e) => setDegree(e.target.value)}
-                    placeholder="E.g. BSc"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    FIELD OF STUDY
-                  </span>
-                  <input
-                    value={fieldOfStudy}
-                    onChange={(e) => setFieldOfStudy(e.target.value)}
-                    placeholder="E.g. Industrial Design"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-              </div>
-
-              <div className="flex gap-2">
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    START YEAR*
-                  </span>
-                  <input
-                    value={startYear}
-                    onChange={(e) => setStartYear(e.target.value)}
-                    placeholder="E.g. 2019"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    END YEAR*
-                  </span>
-                  <input
-                    value={endYear}
-                    onChange={(e) => setEndYear(e.target.value)}
-                    placeholder="E.g. 2022"
-                    disabled={currentlyStudying}
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc] disabled:opacity-40"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-              </div>
+                    <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
+                  </button>
+                </div>
+              ))}
             </div>
 
             <button
               type="button"
-              onClick={() =>
-                setCurrentlyStudying((v) => {
-                  const next = !v;
-                  if (next) setEndYear("");
-                  return next;
-                })
-              }
-              className="flex h-4 w-[322px] max-w-full items-center gap-1"
-              aria-pressed={currentlyStudying}
+              onClick={handleAddEducation}
+              className="flex items-center gap-2 self-start"
             >
-              <span
-                className={`flex size-4 shrink-0 items-center justify-center rounded border border-solid ${
-                  currentlyStudying
-                    ? "border-[#f7f6f2] bg-[rgba(247,246,242,0.2)]"
-                    : "border-[#b1b1bc] bg-transparent"
-                }`}
-              >
-                {currentlyStudying ? (
-                  <span className="size-2 rounded-[1px] bg-[#f7f6f2]" />
-                ) : null}
-              </span>
+              <img alt="" src={eduPlusIcon} className="crcle-edu-icon crcle-edu-icon--dark size-4 object-contain" draggable={false} />
+              <img alt="" src={eduPlusLightIcon} className="crcle-edu-icon crcle-edu-icon--light size-4 object-contain" draggable={false} />
               <span
                 className="text-[13px] leading-[1.4] text-[#f7f6f2]"
                 style={{ fontFamily: FONT }}
               >
-                I currently study here
+                Add Education
               </span>
             </button>
 
-            <p
-              className="w-full text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
-              style={{ fontFamily: FONT }}
-            >
-              Students see other students first - great for campus connections
-            </p>
+            {/* Form — Figma 866:243289 */}
+            <div className="crcle-edu-form flex w-full flex-col gap-6">
+              <div className="crcle-edu-fields flex w-full flex-col gap-2">
+                <label className="flex w-full flex-col gap-1">
+                  <span
+                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                    style={{ fontFamily: FONT }}
+                  >
+                    UNIVERSITY
+                  </span>
+                  <input
+                    value={university}
+                    onChange={(e) => setUniversity(e.target.value)}
+                    placeholder="Enter university"
+                    className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                    style={{ fontFamily: FONT }}
+                  />
+                </label>
+
+                <div className="flex w-full gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      DEGREE
+                    </span>
+                    <input
+                      value={degree}
+                      onChange={(e) => setDegree(e.target.value)}
+                      placeholder="E.g. BSc"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      FIELD OF STUDY
+                    </span>
+                    <input
+                      value={fieldOfStudy}
+                      onChange={(e) => setFieldOfStudy(e.target.value)}
+                      placeholder="E.g. Industrial Design"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                </div>
+
+                <div className="flex w-full gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      START YEAR*
+                    </span>
+                    <input
+                      value={startYear}
+                      onChange={(e) => setStartYear(e.target.value)}
+                      placeholder="E.g. 2019"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      END YEAR*
+                    </span>
+                    <input
+                      value={endYear}
+                      onChange={(e) => setEndYear(e.target.value)}
+                      placeholder="E.g. 2022"
+                      disabled={currentlyStudying}
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc] disabled:opacity-40"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentlyStudying((v) => {
+                    const next = !v;
+                    if (next) setEndYear("");
+                    return next;
+                  })
+                }
+                className="flex h-4 max-w-full items-center gap-3 self-start"
+                aria-pressed={currentlyStudying}
+              >
+                <span
+                  className={`flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-solid ${
+                    currentlyStudying
+                      ? "border-[#f7f6f2] bg-[rgba(247,246,242,0.2)]"
+                      : "border-[#b1b1bc] bg-transparent"
+                  }`}
+                >
+                  {currentlyStudying ? (
+                    <span className="size-2 rounded-[1px] bg-[#f7f6f2]" />
+                  ) : null}
+                </span>
+                <span
+                  className="text-[13px] leading-[1.4] text-[#f7f6f2]"
+                  style={{ fontFamily: FONT }}
+                >
+                  I currently study here
+                </span>
+              </button>
+
+              <p
+                className="w-full text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
+                style={{ fontFamily: FONT }}
+              >
+                Students see other students first - great for campus connections
+              </p>
+            </div>
           </div>
         </div>
       </div>
