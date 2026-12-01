@@ -2579,7 +2579,7 @@ function EducationHistorySheet({
           </div>
 
           {/* Body — Figma 866:243253 */}
-          <div className="crcle-edu-body backdrop-blur-[18px] flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto bg-[rgba(1,2,17,0.8)] px-4 pb-[26px] pt-4">
+          <div className="crcle-edu-body backdrop-blur-[18px] flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto bg-[rgba(1,2,17,0.8)] px-4 pb-[14px] pt-4">
             {/* Saved education — Figma 866:243254 */}
             <div className="flex w-full flex-col gap-4">
               {entries.map((entry, index) => (

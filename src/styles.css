@@ -3349,10 +3349,10 @@ html.dark .thought-body-gradient {
   height: 669px;
 }
 .crcle-phone--light .crcle-edu-sheet .crcle-edu-header {
-  background: rgba(247, 246, 242, 0.8);
-  border-color: rgba(255, 255, 255, 0.3);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: #f7f6f2;
+  border-color: rgba(229, 231, 235, 0.4);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .crcle-phone--light .crcle-edu-sheet .crcle-edu-header p {
   color: #02031d;
@@ -3398,11 +3398,17 @@ html.dark .thought-body-gradient {
 .crcle-phone--light .crcle-edu-sheet [class*="text-[12px]"] {
   color: rgba(0, 0, 0, 0.6);
 }
-/* Inputs share the body's glass: rgba(247,246,242,0.8) fill with 18px blur. */
+/* Inputs match the light Edit Work drawer's input container:
+   1px #E6E5E2 border, 12px radius, rgba(247,246,242,0.2) layer over rgba(2,3,29,0.07). */
 .crcle-phone--light .crcle-edu-sheet input {
-  background: rgba(247, 246, 242, 0.8);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  border: 1px solid #e6e5e2;
+  border-radius: 12px;
+  padding-block: 14px;
+  background:
+    linear-gradient(rgba(247, 246, 242, 0.2), rgba(247, 246, 242, 0.2)) padding-box,
+    rgba(2, 3, 29, 0.07) padding-box;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   color: #02031d;
 }
 .crcle-phone--light .crcle-edu-sheet input::placeholder {
