@@ -8,6 +8,8 @@ export function useCaseStudyDevInspect(): {
   codeOn: boolean;
   setCodeOn: Dispatch<SetStateAction<boolean>>;
   prototypeDevHover: ReturnType<typeof useCaseStudyPrototypeDevHover>;
+  armDevInspect: () => void;
+  disarmDevInspect: () => void;
 } {
   const dev = useMobileWorkDevInspect();
   const caseStudy = useCrcleCaseStudyChrome();
