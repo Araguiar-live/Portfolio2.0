@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { MountWhenVisible, PROTOTYPE_TIMEOUT_MS, PrototypeErrorBoundary, PrototypeLoadingState } from "@/components/portfolio/PrototypeBoundary";
 import {
   CrcleCaseStudyChromeProvider,
@@ -68,6 +68,29 @@ function MobileEditorialSpecs({ copy }: { copy: OdicciMobileCopy }) {
   );
 }
 
+/**
+ * Holds the next prototype back for two animation frames. Mounted under a key per tab, so the
+ * previous prototype has already unmounted (its layers and listeners are gone) before this gate
+ * opens, and the browser gets two frames to release its compositor memory first.
+ */
+function PrototypeTransitionGate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, []);
+
+  return ready ? <>{children}</> : null;
+}
+
 /** Mobile ODICCI — title card, landscape preview, demo rail, specs (Figma 3149:13181). */
 type TabHelpers = {
   onNextTab: () => void;
@@ -103,9 +126,11 @@ function OdicciMobileCaseStudyBody({
               {/* Shell (scaled 980px frame) + 12px insets + toolbar row; stays put while the demo mounts. */}
               {/* Keyed by tab: switching tabs re-runs the loading overlay for the new screen. */}
               <MountWhenVisible key={copy.headline} placeholderHeight={odicciPrototypeHeight}>
-                <Suspense fallback={<PrototypeLoadingState timeoutMs={PROTOTYPE_TIMEOUT_MS} />}>
-                  {body ?? <div className="h-48 w-full rounded-[14px] bg-zinc-100" />}
-                </Suspense>
+                <PrototypeTransitionGate>
+                  <Suspense fallback={<PrototypeLoadingState timeoutMs={PROTOTYPE_TIMEOUT_MS} />}>
+                    {body ?? <div className="h-48 w-full rounded-[14px] bg-zinc-100" />}
+                  </Suspense>
+                </PrototypeTransitionGate>
               </MountWhenVisible>
             </PrototypeErrorBoundary>
           </div>

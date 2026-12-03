@@ -89,6 +89,13 @@ export function useOdicciDemo() {
     return () => syncCodeOn(false);
   }, [syncCodeOn]);
 
+  // Unmount: bump the generation so any in-flight demo loop stops at its next check.
+  useEffect(() => {
+    return () => {
+      gen.current += 1;
+    };
+  }, []);
+
   const arm = (): OdicciDemoContext => {
     const token = ++gen.current;
     const alive = () => gen.current === token && !pausedRef.current;
