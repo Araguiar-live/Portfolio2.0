@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import arrowChevronIcon from "@/assets/crcle/arrow-chevron.svg";
 import arrowForwardIcon from "@/assets/crcle/arrow-forward.svg";
 import arrowLeftIcon from "@/assets/crcle/arrow-left.svg";
@@ -47,8 +47,15 @@ import laptopStrokeIcon from "@/assets/crcle/signal/laptop-stroke.svg";
 import lightbulbIcon from "@/assets/crcle/signal/lightbulb.svg";
 import unlockIcon from "@/assets/crcle/unlock.svg";
 import wifiIcon from "@/assets/crcle/wifi.svg";
+import { DemoToolbar } from "@/components/portfolio/CrcleDemoToolbar";
+import { PhoneDevInspection } from "@/components/portfolio/inspect/PhoneDevInspection";
+import { useCaseStudyDevInspect } from "@/components/portfolio/useCaseStudyDevInspect";
+import { useCrcleCaseStudyChrome } from "@/components/portfolio/CrcleCaseStudyChrome";
+import { useCrcleDevInspectLayer } from "@/components/portfolio/useCrcleDevInspectLayer";
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
-import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
+import { resetCrclePhoneDarkForWorkEntry, useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import { CrclePhoneOverlay, CrclePrimaryDock } from "@/components/portfolio/CrcleChrome";
 import { useCrcleBroadcast } from "@/components/portfolio/crcleBroadcast";
 
@@ -186,6 +193,15 @@ const USERS: RecommendedUser[] = [
   },
 ];
 
+const INITIAL_RADAR: RadarState = {
+  recommendedUsers: USERS,
+  activeCardIndex: 0,
+  activeCategory: "signal",
+  isIntentOverlayOpen: false,
+  selectedIntent: null,
+  pushPhase: "idle",
+};
+
 const CATEGORY_ICON: Record<RadarCategory, string | "waves"> = {
   signal: "waves",
   purpose: fireInnerIcon,
@@ -202,22 +218,25 @@ export function CrcleRadar({
   onGoToSignalHome?: () => void;
   onGoToProfile?: () => void;
 } = {}) {
-  const [broadcastMood] = useCrcleBroadcast();
-  const isNoc = broadcastMood === "night_owl";
+  const [, setBroadcastMood] = useCrcleBroadcast();
+  const caseStudyChrome = useCrcleCaseStudyChrome();
+  /* Portfolio Radar always shows standard dark discovery — NOC lives on Profile, not this tab. */
+  const isNoc = false;
   const [isLightMode, toggleLight] = useCrclePhoneLight();
-  /* Figma 322:118007 — Radar onboarding over live Radar */
-  const [onboardingOpen, setOnboardingOpen] = useState(true);
+  /* Figma 322:118007 — Radar onboarding over live Radar (full work page only). */
+  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome);
   const [caughtUp, setCaughtUp] = useState(false);
-  const [state, setState] = useState<RadarState>({
-    recommendedUsers: USERS,
-    activeCardIndex: 0,
-    activeCategory: "signal",
-    isIntentOverlayOpen: false,
-    selectedIntent: null,
-    pushPhase: "idle",
-  });
+  const [state, setState] = useState<RadarState>(INITIAL_RADAR);
   const [direction, setDirection] = useState(0);
+  const [demoPaused, setDemoPaused] = useState(false);
+  const { codeOn, setCodeOn, armDevInspect } = useCaseStudyDevInspect();
+  const [demoRun, setDemoRun] = useState(0);
+  const [touch, setTouch] = useState<{ x: number; y: number; pressing: boolean } | null>(null);
   const pushTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const demoGen = useRef(0);
+  const demoPausedRef = useRef(false);
+  demoPausedRef.current = demoPaused;
 
   const dismissOnboarding = useCallback(() => {
     setOnboardingOpen(false);
@@ -227,8 +246,10 @@ export function CrcleRadar({
   const categoryIndex = CATEGORY_ORDER.indexOf(state.activeCategory);
   const isPushBusy = state.pushPhase !== "idle";
   const showSignalModal = state.pushPhase === "modal";
+  const hideSwipeSheet = caughtUp || showSignalModal || state.isIntentOverlayOpen;
   /* NOC frame is always dark (Figma 957:31045) */
   const light = isLightMode && !isNoc;
+  const caseStudyAppearance = useCrcleCaseStudyAppearance(light);
 
   const clearPushTimers = useCallback(() => {
     pushTimers.current.forEach(clearTimeout);
@@ -236,6 +257,200 @@ export function CrcleRadar({
   }, []);
 
   useEffect(() => () => clearPushTimers(), [clearPushTimers]);
+
+  /* Desktop /work default tab — dark Radar before the phone frame paints. */
+  useLayoutEffect(() => {
+    if (!caseStudyChrome) resetCrclePhoneDarkForWorkEntry();
+  }, [caseStudyChrome]);
+
+  useLayoutEffect(() => {
+    setBroadcastMood("open_day");
+  }, [setBroadcastMood]);
+
+  const pauseDemo = () => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+  };
+
+  const enterDevInspect = useCallback(() => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+    setOnboardingOpen(false);
+    clearPushTimers();
+    setState((s) => ({
+      ...s,
+      isIntentOverlayOpen: false,
+      pushPhase: "idle",
+    }));
+  }, [clearPushTimers]);
+
+  useCrcleDevInspectLayer(enterDevInspect);
+
+  const replayDemo = () => {
+    clearPushTimers();
+    demoGen.current += 1;
+    setCodeOn(false);
+    setCaughtUp(false);
+    setOnboardingOpen(false);
+    setState(INITIAL_RADAR);
+    setDirection(0);
+    setBroadcastMood("open_day");
+    setDemoPaused(false);
+    setDemoRun((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (demoPaused || codeOn) return;
+    const gen = ++demoGen.current;
+    let cancelled = false;
+    const alive = () => !cancelled && gen === demoGen.current;
+    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const rootOf = () => screenRef.current;
+    const find = (selector: string) => rootOf()?.querySelector<HTMLElement>(selector) ?? null;
+
+    const place = (el: HTMLElement, xBias = 0.5) => {
+      const root = rootOf();
+      if (!root) return null;
+      return crcleLocalPoint(root, el, xBias);
+    };
+
+    const press = async (el: HTMLElement) => {
+      const point = place(el);
+      if (!point || !alive()) return false;
+      /* Follow the target while it settles (chips/sheets spring in) before pressing. */
+      await followCursor(() => place(el), 420, (p) => setTouch({ ...p, pressing: false }), alive);
+      if (!alive()) return false;
+      setTouch({ ...(place(el) ?? point), pressing: true });
+      await wait(160);
+      if (!alive()) return false;
+      setTouch({ ...point, pressing: false });
+      return true;
+    };
+
+    const run = async () => {
+      await wait(420);
+      if (!alive()) return;
+      const onboard = find('[data-demo-target="radar-continue"]');
+      if (onboard && (await press(onboard))) setOnboardingOpen(false);
+      await wait(520);
+
+      for (let step = 0; step < 2 && alive(); step += 1) {
+        const pills = find("[data-demo-target='category-pills']");
+        const root = rootOf();
+        if (pills && root) {
+          const startPoint = crcleLocalPoint(root, pills, 0.82);
+          const endPoint = crcleLocalPoint(root, pills, 0.18);
+          const y = startPoint.y;
+          const start = startPoint.x;
+          const end = endPoint.x;
+          setTouch({ x: start, y, pressing: false });
+          await wait(320);
+          if (!alive()) return;
+          setTouch({ x: end, y, pressing: true });
+          await wait(260);
+        }
+        if (!alive()) return;
+        setDirection(1);
+        setState((current) => {
+          const index = CATEGORY_ORDER.indexOf(current.activeCategory);
+          return {
+            ...current,
+            activeCategory: CATEGORY_ORDER[(index + 1) % CATEGORY_ORDER.length],
+            isIntentOverlayOpen: false,
+            selectedIntent: null,
+            pushPhase: "idle",
+          };
+        });
+        setTouch((current) => (current ? { ...current, pressing: false } : current));
+        await wait(680);
+      }
+
+      if (!alive()) return;
+      const plus = find('[aria-label="Intercept signal"]');
+      if (plus && (await press(plus))) {
+        setState((current) => ({
+          ...current,
+          isIntentOverlayOpen: true,
+          selectedIntent: null,
+          pushPhase: "idle",
+        }));
+      }
+      await wait(560);
+      if (!alive()) return;
+      const social = find('[data-demo-target="intent-chip-dock"] [aria-label="social"]');
+      if (social && (await press(social))) {
+        setState((current) => ({ ...current, selectedIntent: "social" }));
+      }
+      await wait(520);
+      if (!alive()) return;
+      const pushConfirm = find('[data-demo-target="intent-push-confirm"]');
+      if (pushConfirm && (await press(pushConfirm))) {
+        setState((current) => ({
+          ...current,
+          isIntentOverlayOpen: false,
+          pushPhase: "loading",
+        }));
+        await wait(PUSH_LOAD_MS);
+        if (!alive()) return;
+        setState((current) =>
+          current.pushPhase === "loading" ? { ...current, pushPhase: "success" } : current,
+        );
+        await wait(PUSH_SUCCESS_HOLD_MS);
+        if (!alive()) return;
+        setState((current) =>
+          current.pushPhase === "success" ? { ...current, pushPhase: "modal" } : current,
+        );
+        await wait(1400);
+        if (!alive()) return;
+        const sentClose = find('[data-demo-target="signal-sent-close"]');
+        if (sentClose && (await press(sentClose))) {
+          setState((current) => ({
+            ...current,
+            pushPhase: "idle",
+            selectedIntent: null,
+          }));
+        }
+      }
+      await wait(480);
+
+      for (let step = 0; step < 2 && alive(); step += 1) {
+        const nextUser = find('[aria-label="Next recommendation"]');
+        if (nextUser) await press(nextUser);
+        if (!alive()) return;
+        setState((current) => {
+          const next = current.activeCardIndex + 1;
+          if (next >= current.recommendedUsers.length) return current;
+          return {
+            ...current,
+            activeCardIndex: next,
+            activeCategory: "signal",
+            isIntentOverlayOpen: false,
+            selectedIntent: null,
+            pushPhase: "idle",
+          };
+        });
+        await wait(780);
+      }
+
+      if (!alive()) return;
+      await wait(700);
+      if (!alive()) return;
+      setCaughtUp(false);
+      setDirection(0);
+      setState(INITIAL_RADAR);
+      setBroadcastMood("open_day");
+      await wait(480);
+      if (alive()) void run();
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      setTouch(null);
+    };
+  }, [codeOn, demoPaused, demoRun]);
 
   const goTo = useCallback(
     (nextIndex: number, dir: number) => {
@@ -337,21 +552,50 @@ export function CrcleRadar({
   };
 
   return (
-    <div className="relative ml-auto flex w-fit flex-col items-center">
-      <CrcleThemeToggle light={light} onToggle={toggleLight} disabled={isNoc} />
-
-      <CrclePhoneFrame light={light}>
+    <div className="relative mx-auto flex w-fit flex-col items-center">
+      <DemoToolbar
+        className="mb-3"
+        compact
+        playing={!demoPaused && !codeOn}
+        codeOn={codeOn}
+        onPlay={replayDemo}
+        onDesign={() => {
+          setCodeOn(false);
+          pauseDemo();
+        }}
+        onCode={() => {
+          armDevInspect();
+          pauseDemo();
+        }}
+      />
+      <div className="relative">
+      <CrclePhoneFrame
+        light={light}
+        overlay={caseStudyAppearance.phoneOverlay}
+        caseStudyDemoSurface={caseStudyAppearance.caseStudy}
+      >
         {/* Dark Figma 257:87258 / Light cream — toggled via crcle-phone--light.
             NOC Night Owl: Figma 957:31045 teal gradient + embossed dots. */}
         <div
+          ref={screenRef}
+          onPointerDownCapture={() => {
+            if (demoPausedRef.current || codeOn) return;
+            pauseDemo();
+          }}
           className={`relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-[53px] transition-colors duration-300 ${
             isNoc ? "crcle-noc-radar" : "bg-[var(--crcle-bg-deep)]"
           }`}
         >
           {isNoc ? <NocDotField /> : null}
-          <StatusBar />
-          <div className="relative z-[1] mt-[5px] flex shrink-0 justify-center pb-1">
-            <IconImg src={crcleLogo} className="crcle-theme-icon h-[13px] w-[38px]" />
+          <div
+            data-crcle-case-study-settings-surface
+            data-crcle-case-study-settings-trigger
+            className="relative z-[2] shrink-0"
+          >
+            <StatusBar />
+            <div className="relative mt-[5px] flex shrink-0 justify-center pb-1">
+              <IconImg src={crcleLogo} className="crcle-theme-icon h-[13px] w-[38px]" />
+            </div>
           </div>
 
           <div className="relative z-[1] flex h-10 shrink-0 items-center px-3">
@@ -417,6 +661,7 @@ export function CrcleRadar({
                 Clip + card must share the same height/radius or bottom corners look cropped wrong.
                 24px under the header arrow; bottom edge (and sheet overlap) stays fixed. */}
             <div
+              data-crcle-demo-interactive
               className={`relative mt-6 mb-[-138px] h-[558px] w-full overflow-hidden rounded-[36px] ${
                 state.isIntentOverlayOpen || showSignalModal ? "z-30" : "z-0"
               }`}
@@ -580,26 +825,16 @@ export function CrcleRadar({
               ) : null}
 
               <div
-                className={`relative flex h-[138px] w-full items-end justify-center overflow-hidden rounded-[36px] p-4 ${
-                  caughtUp ? "pointer-events-none invisible" : ""
-                } ${
-                  isNoc
-                    ? "border border-white/10"
-                    : "border border-[rgba(247,246,242,0.4)]"
-                }`}
+                className={`relative flex h-[138px] w-full items-end justify-center overflow-hidden rounded-[32px] p-4 ${
+                  hideSwipeSheet ? "pointer-events-none invisible" : ""
+                } border border-[rgba(247,246,242,0.4)]`}
               >
                 <div
                   aria-hidden
-                  className={`pointer-events-none absolute inset-0 rounded-[inherit] ${
-                    isNoc ? "bg-black/40" : "bg-[rgba(2,3,29,0.2)]"
-                  }`}
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[rgba(2,3,29,0.2)]"
                   style={{
-                    WebkitBackdropFilter: isNoc
-                      ? "blur(24px) saturate(160%)"
-                      : "blur(12px) saturate(160%)",
-                    backdropFilter: isNoc
-                      ? "blur(24px) saturate(160%)"
-                      : "blur(12px) saturate(160%)",
+                    WebkitBackdropFilter: "blur(12px) saturate(160%)",
+                    backdropFilter: "blur(12px) saturate(160%)",
                   }}
                 />
               <div className="absolute left-1/2 top-[7px] z-[1] h-0 w-[58px] -translate-x-1/2">
@@ -615,7 +850,7 @@ export function CrcleRadar({
                 type="button"
                 aria-label="Previous category"
                 onClick={goPrev}
-                className="relative z-[1] mb-2 flex size-8 shrink-0 items-center justify-center"
+                className="relative z-[1] mb-2 flex size-6 shrink-0 items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING}
@@ -629,11 +864,11 @@ export function CrcleRadar({
               </motion.button>
 
               <motion.div
-                className="relative z-[1] mr-[-24px] ml-[-24px] flex h-full min-w-0 flex-1 touch-pan-y flex-col"
+                className="relative z-[1] mr-[-24px] ml-[-24px] flex h-full min-h-0 min-w-0 flex-1 touch-pan-y flex-col"
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.25}
-                dragTransition={SPRING as never}
+                dragTransition={SPRING}
                 onDragEnd={onSwipeDragEnd}
               >
                 <AnimatePresence mode="wait" custom={direction} initial={false}>
@@ -663,7 +898,7 @@ export function CrcleRadar({
                 type="button"
                 aria-label="Next category"
                 onClick={goNext}
-                className="relative z-[1] mb-2 flex size-8 shrink-0 items-center justify-center"
+                className="relative z-[1] mb-2 flex size-6 shrink-0 items-center justify-center"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.92 }}
                 transition={SPRING}
@@ -733,8 +968,41 @@ export function CrcleRadar({
               <RadarOnboarding onClose={dismissOnboarding} onContinue={dismissOnboarding} />
             )}
           </AnimatePresence>
+          {touch && !demoPaused && !codeOn ? (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute z-[79] size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(120,120,120,0.35)] animate-ping"
+                style={{ left: touch.x, top: touch.y }}
+              />
+              <motion.div
+                aria-hidden
+                className="crcle-touch-glass pointer-events-none absolute z-[80] rounded-full"
+                initial={false}
+                animate={{
+                  left: touch.x - (touch.pressing ? 11 : 14),
+                  top: touch.y - (touch.pressing ? 11 : 14),
+                  width: touch.pressing ? 22 : 28,
+                  height: touch.pressing ? 22 : 28,
+                }}
+                transition={{ type: "spring", stiffness: 280, damping: 24, mass: 0.6 }}
+              />
+            </>
+          ) : null}
+          <PhoneDevInspection active={codeOn} screenRef={screenRef} />
         </div>
       </CrclePhoneFrame>
+      {caseStudyAppearance.showThemeToggle ? (
+        <CrcleThemeToggle
+          light={light}
+          onToggle={toggleLight}
+          onOpenAppearance={caseStudyAppearance.openAppearance}
+          appearanceTrigger={caseStudyAppearance.appearanceTrigger}
+          disabled={isNoc}
+          className={caseStudyAppearance.themeToggleClassName}
+        />
+      ) : null}
+      </div>
     </div>
   );
 }
@@ -821,6 +1089,7 @@ function RadarOnboarding({
           </p>
           <button
             type="button"
+            data-demo-target="radar-continue"
             onClick={onContinue}
             className="flex w-[91px] flex-col items-center gap-[5px] rounded-xl transition hover:bg-white/5"
           >
@@ -943,6 +1212,7 @@ function CategoryPills({
   if (category === "signal") {
     return (
       <motion.div
+        data-demo-target="category-pills"
         className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1"
         initial="hidden"
         animate="show"
@@ -972,6 +1242,7 @@ function CategoryPills({
   if (category === "purpose") {
     return (
       <motion.div
+        data-demo-target="category-pills"
         className="flex items-center gap-2 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
         initial="hidden"
         animate="show"
@@ -1002,6 +1273,7 @@ function CategoryPills({
   if (category === "love") {
     return (
       <motion.div
+        data-demo-target="category-pills"
         className="flex items-center gap-3 rounded-[120px] bg-[rgba(247,246,242,0.1)] p-1.5"
         initial="hidden"
         animate="show"
@@ -1009,7 +1281,7 @@ function CategoryPills({
       >
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[76px] items-center justify-center gap-1 rounded-[120px] bg-[#02031d] px-2 py-1.5"
+          className="flex h-8 items-center justify-center gap-1 rounded-[120px] bg-[#02031d] px-3 py-1.5"
         >
           <IconImg src={unlockIcon} className="size-4 brightness-0 invert" />
           <span className="text-[11px] leading-[1.4] text-white" style={{ fontFamily: FONT }}>
@@ -1018,7 +1290,7 @@ function CategoryPills({
         </motion.div>
         <motion.div
           variants={staggerPill}
-          className="flex h-8 w-[76px] items-center justify-center rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
+          className="flex h-8 items-center justify-center rounded-[120px] border border-[#f7f6f2] px-3 py-1.5"
         >
           <span className="text-[11px] leading-[1.4] text-white" style={{ fontFamily: FONT }}>
             {user.orientation}
@@ -1030,21 +1302,22 @@ function CategoryPills({
 
   return (
     <motion.div
-      className="flex items-center rounded-[120px] bg-[rgba(247,246,242,0.4)] py-1.5 pl-4 pr-1.5"
+      data-demo-target="category-pills"
+      className="flex w-full items-center rounded-[120px] bg-[rgba(247,246,242,0.4)] py-1.5 pl-4 pr-1.5"
       initial="hidden"
       animate="show"
       variants={staggerContainer}
     >
       <motion.span
         variants={staggerPill}
-        className="min-w-0 truncate text-[13px] leading-[1.4] text-[#020426]"
+        className="flex-1 min-w-0 truncate text-[13px] leading-[1.4] text-[#020426]"
         style={{ fontFamily: FONT }}
       >
         {user.role}
       </motion.span>
       <motion.span
         variants={staggerPill}
-        className="ml-3 shrink-0 rounded-[120px] bg-[#020426] px-2 py-1 text-[13px] leading-[1.4] text-[#f7f6f2]"
+        className="ml-1 shrink-0 rounded-[120px] bg-[#020426] px-2 py-1 text-[13px] leading-[1.4] text-[#f7f6f2]"
         style={{ fontFamily: FONT }}
       >
         {user.roleTag}
@@ -1150,6 +1423,7 @@ function IntentPushOverlay({
 
         <button
           type="button"
+          data-demo-target="intent-push-confirm"
           aria-label="Push signal"
           disabled={!selectedIntent}
           onClick={onConfirm}
@@ -1209,6 +1483,7 @@ function IntentChipDock({
 
   return (
     <div
+      data-demo-target="intent-chip-dock"
       onMouseLeave={() => setHovered(null)}
       className="grid grid-cols-2"
       style={{ gap: CHIP_GAP }}
@@ -1505,6 +1780,7 @@ function SignalSentSuccessModal({
       <div className="relative z-[1] flex w-full items-center justify-end">
         <button
           type="button"
+          data-demo-target="signal-sent-close"
           aria-label="Close"
           onClick={onClose}
           className="flex size-6 items-center justify-center rounded-full bg-white/10"

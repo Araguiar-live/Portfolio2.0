@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AnimatePresence, animate, motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { RadarIntent } from "@/components/portfolio/CrcleRadar";
 import batteryIcon from "@/assets/crcle/battery.svg";
 import cellularIcon from "@/assets/crcle/cellular.svg";
@@ -33,13 +34,20 @@ import signalRingInner from "@/assets/crcle/signal-home/signal-ring-inner.svg";
 import signalRingOuter from "@/assets/crcle/signal-home/signal-ring-outer.svg";
 import wifiIcon from "@/assets/crcle/wifi.svg";
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
+import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import {
   CrcleBackButton,
   CrcleMoreButton,
   CrclePhoneOverlay,
   CrclePrimaryDock,
 } from "@/components/portfolio/CrcleChrome";
+import { DemoToolbar } from "@/components/portfolio/CrcleDemoToolbar";
+import { PhoneDevInspection } from "@/components/portfolio/inspect/PhoneDevInspection";
+import { useCaseStudyDevInspect } from "@/components/portfolio/useCaseStudyDevInspect";
+import { useCrcleCaseStudyChrome } from "@/components/portfolio/CrcleCaseStudyChrome";
+import { useCrcleDevInspectLayer } from "@/components/portfolio/useCrcleDevInspectLayer";
 import { SignalTuneDrawer } from "@/components/portfolio/SignalTuneDrawer";
 
 /**
@@ -67,15 +75,26 @@ export function CrcleSignalHome({
   const [homeDone, setHomeDone] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
   const [locationDone, setLocationDone] = useState(false);
-  /* Figma 322:118233 — Signal Features overlay on light Daily 3 */
-  const [onboardingOpen, setOnboardingOpen] = useState(true);
+  const caseStudyChrome = useCrcleCaseStudyChrome();
+  /* Figma 322:118233 — Signal Features overlay on light Daily 3 (full work page only). */
+  const isMobile = useIsMobile();
+  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome && !isMobile);
   const [isLightMode, toggleLight] = useCrclePhoneLight();
+  const caseStudyAppearance = useCrcleCaseStudyAppearance(isLightMode);
   /** Untitled 24:10888 — Intent Settings overlay over the Daily 3 photo */
   const [intentOpen, setIntentOpen] = useState(false);
   const [selectedIntent, setSelectedIntent] = useState<RadarIntent | null>(null);
   /** Pulse master ignition — profile live in the network */
   const [pulseOpen, setPulseOpen] = useState(false);
   const [pulseLive, setPulseLive] = useState(false);
+  const [demoPaused, setDemoPaused] = useState(false);
+  const { codeOn, setCodeOn, armDevInspect } = useCaseStudyDevInspect();
+  const [demoRun, setDemoRun] = useState(0);
+  const [touch, setTouch] = useState<{ x: number; y: number; pressing: boolean } | null>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const demoGen = useRef(0);
+  const demoPausedRef = useRef(false);
+  demoPausedRef.current = demoPaused;
   const intentDone = selectedIntent !== null;
   const filledCount = Number(homeDone) + Number(locationDone) + Number(intentDone);
   const remaining = 3 - filledCount;
@@ -94,12 +113,223 @@ export function CrcleSignalHome({
     if (tuned) setIntentOpen(false);
   }, [tuned]);
 
-  return (
-    <div className="relative ml-auto flex w-fit flex-col items-center">
-      <CrcleThemeToggle light={isLightMode} onToggle={toggleLight} />
+  const resetSignal = useCallback(() => {
+    setScreen("empty");
+    setHomeDone(false);
+    setLocationDone(false);
+    setLocationOpen(false);
+    setTuneOpen(false);
+    setIntentOpen(false);
+    setSelectedIntent(null);
+    setPulseOpen(false);
+    setPulseLive(false);
+  }, []);
 
-      <CrclePhoneFrame light={isLightMode}>
-        <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#010211] transition-colors duration-300 [.crcle-phone--light_&]:bg-[var(--crcle-bg)]">
+  const pauseDemo = () => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+  };
+
+  const enterDevInspect = useCallback(() => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+    setOnboardingOpen(false);
+    setIntentOpen(false);
+    setPulseOpen(false);
+    setTuneOpen(false);
+    setLocationOpen(false);
+  }, []);
+
+  useCrcleDevInspectLayer(enterDevInspect);
+
+  const replayDemo = () => {
+    demoGen.current += 1;
+    setCodeOn(false);
+    setOnboardingOpen(false);
+    resetSignal();
+    setDemoPaused(false);
+    setDemoRun((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (demoPaused || codeOn) return;
+    const gen = ++demoGen.current;
+    let cancelled = false;
+    const alive = () => !cancelled && gen === demoGen.current;
+    const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    const rootOf = () => screenRef.current;
+    const find = (selector: string) => rootOf()?.querySelector<HTMLElement>(selector) ?? null;
+
+    const place = (el: HTMLElement) => {
+      const root = rootOf();
+      if (!root) return null;
+      return crcleLocalPoint(root, el);
+    };
+
+    const reveal = async (el: HTMLElement) => {
+      const scroller = el.closest(".overflow-y-auto");
+      if (!(scroller instanceof HTMLElement)) return;
+      const box = el.getBoundingClientRect();
+      const frame = scroller.getBoundingClientRect();
+      const delta = box.top - frame.top - (frame.height - box.height) / 2;
+      if (Math.abs(delta) > 16) {
+        scroller.scrollTop += delta;
+        await wait(260);
+      }
+    };
+
+    const press = async (el: HTMLElement) => {
+      await reveal(el);
+      if (!alive()) return false;
+      const point = place(el);
+      if (!point) return false;
+      /* Follow the target while it settles (chips/sheets spring in) before pressing. */
+      await followCursor(() => place(el), 420, (p) => setTouch({ ...p, pressing: false }), alive);
+      if (!alive()) return false;
+      setTouch({ ...(place(el) ?? point), pressing: true });
+      await wait(160);
+      if (!alive()) return false;
+      setTouch({ ...point, pressing: false });
+      el.click();
+      return true;
+    };
+
+    const waitFor = async (selector: string) => {
+      const start = performance.now();
+      while (alive() && performance.now() - start < 2800) {
+        const el = find(selector);
+        if (el) return el;
+        await wait(80);
+      }
+      return null;
+    };
+
+    const waitForText = async (text: string, scope?: ParentNode | null) => {
+      const start = performance.now();
+      while (alive() && performance.now() - start < 2800) {
+        const root = scope ?? rootOf();
+        const el = root
+          ? [...root.querySelectorAll("button")].find(
+              (button) => (button.textContent || "").replace(/\s+/g, " ").trim() === text,
+            )
+          : null;
+        if (el) return el;
+        await wait(80);
+      }
+      return null;
+    };
+
+    const run = async () => {
+      await wait(480);
+      if (!alive()) return;
+      const onboard = find('[data-demo-target="signal-continue"]');
+      if (onboard) await press(onboard);
+      await wait(560);
+      if (!alive()) return;
+
+      const upload = await waitFor('[aria-label="Tap to upload photo"]');
+      if (upload) await press(upload);
+      await wait(620);
+      if (!alive()) return;
+
+      const location = await waitFor('[aria-label="Location"]');
+      if (location) await press(location);
+      await wait(480);
+      if (!alive()) return;
+      const current = await waitForText("Use current location");
+      if (current) await press(current);
+      await wait(360);
+      if (!alive()) return;
+      const locationSave = await waitFor('[aria-label="Save location"]');
+      if (locationSave) await press(locationSave);
+      await wait(620);
+      if (!alive()) return;
+
+      const intent = await waitFor('[aria-label="Intent"]');
+      if (intent) await press(intent);
+      await wait(480);
+      if (!alive()) return;
+      const romantic = await waitFor('[aria-label="The Romantic"]');
+      if (romantic) await press(romantic);
+      await wait(420);
+      if (!alive()) return;
+      const intentSave = await waitForText("Save Intent");
+      if (intentSave) await press(intentSave);
+      await wait(620);
+      if (!alive()) return;
+
+      const home = await waitFor('[aria-label="Home"]');
+      if (home) await press(home);
+      await wait(520);
+      if (!alive()) return;
+      const profile = find('[aria-label="Fine-tune your signal"]');
+      const creative = await waitForText("Creative", profile);
+      if (creative) await press(creative);
+      await wait(280);
+      if (!alive()) return;
+      const both = await waitForText("Both", profile);
+      if (both) await press(both);
+      await wait(280);
+      if (!alive()) return;
+      const gender = profile?.querySelector<HTMLElement>('[aria-label^="Gender:"]') ?? null;
+      if (gender) await press(gender);
+      await wait(360);
+      if (!alive()) return;
+      const profileSave = await waitFor('[aria-label="Save profile"]');
+      if (profileSave) await press(profileSave);
+      await wait(720);
+      if (!alive()) return;
+
+      const pulse = await waitFor('[aria-label="Pulse"][aria-pressed="true"]');
+      if (pulse) await press(pulse);
+      await wait(1700);
+      if (!alive()) return;
+
+      resetSignal();
+      await wait(640);
+      if (alive()) void run();
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      setTouch(null);
+    };
+  }, [codeOn, demoPaused, demoRun, resetSignal]);
+
+  return (
+    <div className="relative mx-auto flex w-fit flex-col items-center">
+      <DemoToolbar
+        className="mb-3"
+        compact
+        playing={!demoPaused && !codeOn}
+        codeOn={codeOn}
+        onPlay={replayDemo}
+        onDesign={() => {
+          setCodeOn(false);
+          pauseDemo();
+        }}
+        onCode={() => {
+          armDevInspect();
+          pauseDemo();
+        }}
+      />
+      <div className="relative">
+      <CrclePhoneFrame
+        light={isLightMode}
+        overlay={caseStudyAppearance.phoneOverlay}
+        caseStudyDemoSurface={caseStudyAppearance.caseStudy}
+      >
+        <div
+          ref={screenRef}
+          onPointerDownCapture={() => {
+            if (demoPausedRef.current || codeOn) return;
+            pauseDemo();
+          }}
+          className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#010211] transition-colors duration-300 [.crcle-phone--light_&]:bg-[var(--crcle-bg)]"
+        >
           <SignalTuneDrawer
             open={tuneOpen}
             onClose={() => setTuneOpen(false)}
@@ -133,9 +363,15 @@ export function CrcleSignalHome({
               />
             ) : null}
           </AnimatePresence>
-          <StatusBar />
-          <div className="mt-[5px] flex shrink-0 justify-center pb-1">
-            <IconImg src={crcleLogo} className="crcle-theme-icon h-[13px] w-[38px]" />
+          <div
+            data-crcle-case-study-settings-surface
+            data-crcle-case-study-settings-trigger
+            className="relative z-[2] shrink-0"
+          >
+            <StatusBar />
+            <div className="mt-[5px] flex shrink-0 justify-center pb-1">
+              <IconImg src={crcleLogo} className="crcle-theme-icon h-[13px] w-[38px]" />
+            </div>
           </div>
 
           <div className="flex w-full shrink-0 flex-col items-center gap-px px-3">
@@ -172,7 +408,7 @@ export function CrcleSignalHome({
             </div>
           </div>
 
-          <div className="relative mt-[25px] flex min-h-0 w-full flex-1 flex-col items-center gap-2.5 px-3 pb-24">
+          <div className="relative mt-[25px] flex min-h-0 w-full flex-1 flex-col items-center gap-1 px-3 pb-24 md:gap-2.5">
             <div
               className={`relative flex min-h-0 w-full flex-1 flex-col overflow-hidden p-3 transition-colors duration-300 ${
                 screen === "photo"
@@ -312,7 +548,7 @@ export function CrcleSignalHome({
                         isLightMode ? "bg-[#dddcdb]" : "bg-transparent"
                       }`}
                     >
-                      <div className="flex w-full flex-col items-center gap-5 px-4 pb-3 pt-6">
+                      <div className="flex w-full flex-col items-center gap-5 px-4 pb-0 pt-6">
                         <p
                           className={`w-full text-center text-[16px] font-medium leading-[1.4] transition-colors duration-300 ${
                             isLightMode ? "text-[#020426]" : "text-[#f7f6f2]"
@@ -479,8 +715,40 @@ export function CrcleSignalHome({
               <SignalOnboarding onClose={dismissOnboarding} onContinue={dismissOnboarding} />
             ) : null}
           </AnimatePresence>
+          {touch && !demoPaused && !codeOn ? (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute z-[79] size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(120,120,120,0.35)] animate-ping"
+                style={{ left: touch.x, top: touch.y }}
+              />
+              <motion.div
+                aria-hidden
+                className="crcle-touch-glass pointer-events-none absolute z-[80] rounded-full"
+                initial={false}
+                animate={{
+                  left: touch.x - (touch.pressing ? 11 : 14),
+                  top: touch.y - (touch.pressing ? 11 : 14),
+                  width: touch.pressing ? 22 : 28,
+                  height: touch.pressing ? 22 : 28,
+                }}
+                transition={{ type: "spring", stiffness: 280, damping: 24, mass: 0.6 }}
+              />
+            </>
+          ) : null}
+          <PhoneDevInspection active={codeOn} screenRef={screenRef} />
         </div>
       </CrclePhoneFrame>
+      {caseStudyAppearance.showThemeToggle ? (
+        <CrcleThemeToggle
+          light={isLightMode}
+          onToggle={toggleLight}
+          onOpenAppearance={caseStudyAppearance.openAppearance}
+          appearanceTrigger={caseStudyAppearance.appearanceTrigger}
+          className={caseStudyAppearance.themeToggleClassName}
+        />
+      ) : null}
+      </div>
     </div>
   );
 }
@@ -551,6 +819,7 @@ function SignalOnboarding({
           </p>
           <button
             type="button"
+            data-demo-target="signal-continue"
             onClick={onContinue}
             className="flex w-[91px] flex-col items-center gap-[5px] rounded-xl transition hover:bg-white/5"
           >
@@ -1152,6 +1421,7 @@ function LocationRequiredModal({
               <div className="flex w-full flex-col items-center">
                 <button
                   type="button"
+                  aria-label="Save location"
                   onClick={onSave}
                   className="rounded-full bg-[#020426] px-[52px] py-2"
                 >
@@ -1267,6 +1537,9 @@ function buildSignalKeyframes(barIndex: number) {
   return { heights, times, duration: total };
 }
 
+/** Built once so the animation gets stable keyframe arrays across renders. */
+const SIGNAL_KEYFRAMES = [0, 1, 2].map(buildSignalKeyframes);
+
 function SignalBars({
   tone = "neutral",
   activeBars = 0,
@@ -1278,10 +1551,27 @@ function SignalBars({
   isLight?: boolean;
   pulsing?: boolean;
 }) {
+  // Drive the bars with the imperative `animate` rather than <motion.span>:
+  // inside the project accordion's <AnimatePresence initial={false}>, framer
+  // skips repeating keyframe loops on motion components, which froze the bars.
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  useEffect(() => {
+    const controls = SIGNAL_KEYFRAMES.map(({ heights, times, duration }, i) => {
+      const el = barRefs.current[i];
+      if (!el) return null;
+      return animate(el, { height: heights }, {
+        duration,
+        repeat: Infinity,
+        ease: "easeInOut",
+        times,
+      });
+    });
+    return () => controls.forEach((control) => control?.stop());
+  }, [tone, activeBars, isLight, pulsing]);
+
   const bars = (
     <div className="relative z-[1] flex h-[30.6px] items-center gap-[4.9px]" aria-hidden>
       {SIGNAL_WIDTHS.map((width, i) => {
-        const { heights, times, duration } = buildSignalKeyframes(i);
         const lit = i < activeBars;
         const barClass = lit
           ? "bg-[#0fc950]"
@@ -1291,18 +1581,13 @@ function SignalBars({
               ? "bg-black/20"
               : "bg-[rgba(247,246,242,0.3)]";
         return (
-          <motion.span
+          <span
             key={`${tone}-${activeBars}-${isLight}-${i}`}
-            className={`block shrink-0 rounded-[8px] ${barClass}`}
-            style={{ width }}
-            initial={{ height: heights[0] }}
-            animate={{ height: heights }}
-            transition={{
-              duration,
-              repeat: Infinity,
-              ease: "easeInOut",
-              times,
+            ref={(el) => {
+              barRefs.current[i] = el;
             }}
+            className={`block shrink-0 rounded-[8px] ${barClass}`}
+            style={{ width, height: SIGNAL_KEYFRAMES[i].heights[0] }}
           />
         );
       })}

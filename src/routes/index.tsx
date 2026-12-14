@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { motion, useAnimationControls, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { motion, useAnimationControls, useInView, useReducedMotion } from "framer-motion";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import girlPleaseLogo from "@/assets/girl-please.svg";
 import designToggleKnob from "@/assets/portfolio/design-toggle-knob.svg";
 import { ProjectBentoStack, type Project } from "@/components/portfolio/ProjectAccordion";
@@ -8,38 +8,97 @@ import { Dock } from "@/components/portfolio/Dock";
 import { ProjectDock } from "@/components/portfolio/ProjectDock";
 import { Marquee } from "@/components/portfolio/Marquee";
 import { Footer } from "@/components/portfolio/Footer";
-import { OdicciWorkspacePicker } from "@/components/portfolio/OdicciWorkspacePicker";
-import { OdicciColourPalette } from "@/components/portfolio/OdicciColourPalette";
-import { OdicciSignUp } from "@/components/portfolio/OdicciSignUp";
-import { OdicciTemplateLibrary } from "@/components/portfolio/OdicciTemplateLibrary";
 import { Sidebar, SIDEBAR_PANEL_ID } from "@/components/portfolio/Sidebar";
-import { CrcleMessaging } from "@/components/portfolio/CrcleMessaging";
-import { CrcleProfile } from "@/components/portfolio/CrcleProfile";
-import { CrcleRadar } from "@/components/portfolio/CrcleRadar";
-import { CrcleSignalHome } from "@/components/portfolio/CrcleSignalHome";
-import { FoodForThought } from "@/components/portfolio/FoodForThought";
 import { WireframeStage } from "@/components/portfolio/SiteWireframe";
-import { FirstDesignInspector } from "@/components/portfolio/firstDesign/FirstDesignInspector";
+
+const CrcleSignalHome = lazy(() =>
+  import("@/components/portfolio/CrcleSignalHome").then((m) => ({ default: m.CrcleSignalHome })),
+);
+const CrcleRadar = lazy(() =>
+  import("@/components/portfolio/CrcleRadar").then((m) => ({ default: m.CrcleRadar })),
+);
+const CrcleMessaging = lazy(() =>
+  import("@/components/portfolio/CrcleMessaging").then((m) => ({ default: m.CrcleMessaging })),
+);
+const CrcleProfile = lazy(() =>
+  import("@/components/portfolio/CrcleProfile").then((m) => ({ default: m.CrcleProfile })),
+);
+const FirstDesignInspector = lazy(() =>
+  import("@/components/portfolio/firstDesign/FirstDesignInspector").then((m) => ({
+    default: m.FirstDesignInspector,
+  })),
+);
+const OdicciWorkspacePicker = lazy(() =>
+  import("@/components/portfolio/OdicciWorkspacePicker").then((m) => ({
+    default: m.OdicciWorkspacePicker,
+  })),
+);
+const OdicciColourPalette = lazy(() =>
+  import("@/components/portfolio/OdicciColourPalette").then((m) => ({
+    default: m.OdicciColourPalette,
+  })),
+);
+const OdicciSignUp = lazy(() =>
+  import("@/components/portfolio/OdicciSignUp").then((m) => ({ default: m.OdicciSignUp })),
+);
+const OdicciTemplateLibrary = lazy(() =>
+  import("@/components/portfolio/OdicciTemplateLibrary").then((m) => ({
+    default: m.OdicciTemplateLibrary,
+  })),
+);
+const FoodForThought = lazy(() =>
+  import("@/components/portfolio/FoodForThought").then((m) => ({ default: m.FoodForThought })),
+);
 import { InteractiveHero } from "@/components/portfolio/InteractiveHero";
 import { SpatialDotBadge } from "@/components/portfolio/SpatialDotBadge";
+import { AiPlaygroundFolder } from "@/components/portfolio/AiPlaygroundFolder";
+import { MiniPlaygroundFolder } from "@/components/portfolio/MiniPlaygroundFolder";
+import {
+  MobileProjectFolderOverlay,
+  type MobileFolderOrigin,
+} from "@/components/portfolio/MobileProjectFolderOverlay";
 import { CalculatorCard, PeekMouse } from "@/components/portfolio/WorkDecorations";
 import { useWorkCommit } from "@/hooks/useWorkCommit";
+import { resetCrclePhoneDarkForWorkEntry } from "@/lib/crcle-phone-theme";
 import { spatialChromeVisible } from "@/lib/spatialStyles";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { isPhoneViewport } from "@/lib/viewport";
 import crcleHoverStill from "@/assets/portfolio/hover/crcle-in-the-area.jpg";
 import crcleHoverVideo from "@/assets/portfolio/hover/crcle-world-hover.mp4";
 import crcleHoverPoster from "@/assets/portfolio/hover/crcle-world-poster.jpg";
-import crcleHoverMark from "@/assets/portfolio/hover/crcle-mark.svg";
 import bendingSpoonsHoverStill from "@/assets/portfolio/hover/bending-spoons-desk.jpg";
 import odicciHoverStill from "@/assets/portfolio/hover/odicci-laptop.jpg";
-import odicciHoverMark from "@/assets/portfolio/hover/odicci-mark.svg";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** Warm the case-study chunks during idle time so opening a project does not pop in empty. */
+function usePrefetchCaseStudies() {
+  useEffect(() => {
+    const load = () => {
+      void import("@/components/portfolio/CrcleSignalHome");
+      void import("@/components/portfolio/CrcleRadar");
+      void import("@/components/portfolio/CrcleMessaging");
+      void import("@/components/portfolio/CrcleProfile");
+      void import("@/components/portfolio/firstDesign/FirstDesignInspector");
+      void import("@/components/portfolio/OdicciWorkspacePicker");
+      void import("@/components/portfolio/OdicciColourPalette");
+      void import("@/components/portfolio/OdicciSignUp");
+      void import("@/components/portfolio/OdicciTemplateLibrary");
+      void import("@/components/portfolio/FoodForThought");
+    };
+    const idle = window.requestIdleCallback;
+    const id = idle ? idle(load, { timeout: 1500 }) : window.setTimeout(load, 300);
+    return () => {
+      if (idle) window.cancelIdleCallback(id as number);
+      else window.clearTimeout(id as number);
+    };
+  }, []);
+}
+
 // Master project registry. Drop real content into `content` per tab later.
-const PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     id: "01",
     slug: "crcle",
@@ -52,8 +111,6 @@ const PROJECTS: Project[] = [
       alt: "CRCLE In The Area on iPhone",
       width: 1400,
       height: 1050,
-      glassLogo: true,
-      logo: { src: crcleHoverMark, width: 248, height: 255 },
     },
     linkHoverPreview: {
       type: "video",
@@ -63,7 +120,6 @@ const PROJECTS: Project[] = [
       width: 1280,
       height: 720,
       playbackRate: 1.5,
-      chrome: false,
     },
     content: {
       "Create Workspace\u00a0": {
@@ -158,22 +214,20 @@ const PROJECTS: Project[] = [
       alt: "Productive on iPhone, on a wooden desk in sunlight",
       width: 1400,
       height: 1050,
-      glassLogo: true,
-      playColor: "#e29929",
     },
     content: {
       "Template Library": {
         tabLabel: "Productive",
-        label: "First Design — Design system inspector",
-        subtitle: "A 24-hour sprint with Bending Spoons mentors",
+        label: "First Design — Productive",
+        subtitle: "Expanding Productive's value proposition",
         overview:
-          "First Design paired me with nineteen other contestants and mentors from Bending Spoons for a single day on Productive—an existing focus app—not a blank brief. We inherited real flows, constraints, and research, then had to show how the product could feel sharper and more enjoyable without breaking what already worked.",
+          "During a 24-hour First Design sprint with Bending Spoons mentors, I explored how Productive could evolve beyond a standalone focus timer into a stickier daily habit and self-growth companion—drawing inspiration from how Flo pairs daily logging with content and community.",
         challenge:
-          "Productive already had users and telemetry. The sprint brief came with data on where people dropped off, which session types stuck, and where the experience felt dutiful instead of motivating. The job was to respect that evidence while pushing the loop—onboarding, session pick, active timer—toward something people would actually want to reopen.",
+          "Productive functioned as a single-purpose timer with limited emotional hooks or reasons to return between focus sessions.",
         approach:
-          "I treated the file like a living design system: wireframe the core loop in context, spec the hero onboarding CTA and session picker, and use the in-canvas inspector so judges could read intent without leaving the canvas. Ideas skewed toward delight—clearer hierarchy, warmer onboarding, less friction into deep work—always checked against the metrics and notes we were given.",
+          "Value-proposition concepts: Flo-style mood logging, curated self-help articles, accountability partners, and anonymous secret chats.",
         outcome:
-          "A pannable four-frame file with one shippable onboarding path and coming-soon slots for the rest of the loop, plus an interactive preview drawer for dev-style annotations. The sprint output is a direction for a more fun, data-informed Productive—not a full rebuild in twenty-four hours.",
+          "Delivered a multi-feature product direction showing how emotional check-ins, content, and peer support drive daily retention.",
         customBody: <FirstDesignInspector />,
       },
     },
@@ -189,8 +243,6 @@ const PROJECTS: Project[] = [
       alt: "Odicci on a laptop",
       width: 1600,
       height: 1066,
-      playColor: "#E9582C",
-      logo: { src: odicciHoverMark, width: 248, height: 259 },
     },
     content: {
       "Create Workspace\u00a0": {
@@ -248,45 +300,181 @@ const PROJECTS: Project[] = [
   },
 ];
 
-// Dock buttons map 1:1 to projects above.
-const DOCK_ITEMS = [
-  { label: "Cr", slug: "crcle" },
-  { label: "Fd", slug: "first-design" },
-  { label: "Od", slug: "odicci" },
+// Dock buttons map 1:1 to the project rows, numbered in that order.
+export const DOCK_ITEMS = [
+  { label: "01", slug: "crcle" },
+  { label: "02", slug: "first-design" },
+  { label: "03", slug: "odicci" },
 ];
 
+const HEADLINE_LINES = [
+  {
+    words: ["Hi.."],
+    className:
+      "block max-md:relative max-md:left-[42px] max-sm:relative max-sm:left-[42px]",
+  },
+  {
+    words: ["I", "do", "Design."],
+    className: "block max-md:mt-0.5 max-md:text-[32px] max-md:leading-[38px] max-sm:mt-0.5",
+  },
+] as const;
+
+/** Words land one after another with a spring, then replay the next time the headline appears. */
+function BouncyHeadline() {
+  const reduceMotion = useReducedMotion();
+  const ref = useRef<HTMLHeadingElement>(null);
+  const inView = useInView(ref, { amount: 0.6 });
+  let order = 0;
+
+  return (
+    <h1
+      ref={ref}
+      aria-label="Hi.. I do Design."
+      className="text-center text-[40px] font-medium leading-[48px] tracking-[-1.5px] text-[#111] max-md:text-[34px] max-md:leading-[41px] sm:text-[48px] sm:leading-[56px]"
+    >
+      {HEADLINE_LINES.map((line) => (
+        <span key={line.words[0]} className={line.className}>
+          {line.words.map((word, index) => {
+            const delay = order * 0.32;
+            order += 1;
+            return (
+              <motion.span
+                key={word}
+                className={
+                  index === line.words.length - 1
+                    ? "inline-block origin-bottom"
+                    : "mr-[0.28em] inline-block origin-bottom"
+                }
+                initial={false}
+                animate={
+                  reduceMotion || inView
+                    ? { opacity: 1, y: 0, scale: 1, rotate: 0 }
+                    : { opacity: 0, y: 28, scale: 0.45, rotate: -8 }
+                }
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        type: "spring",
+                        stiffness: 640,
+                        damping: 11,
+                        mass: 0.48,
+                        delay: inView ? delay : 0,
+                      }
+                }
+              >
+                {word}
+              </motion.span>
+            );
+          })}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+/**
+ * Calculator + SpatialDotBadge — desktop frame deco; mobile stage-bottom in wireframe-stage-deco.
+ */
+function WorkStageDecorations() {
+  return (
+    <>
+      <div className="portfolio-deco-calculator portfolio-deco-calculator--frame pointer-events-none absolute bottom-6 right-6 z-[5] hidden origin-bottom-right md:block">
+        <div className="portfolio-deco-spin pointer-events-auto absolute right-0 z-0">
+          <SpatialDotBadge />
+        </div>
+        <div className="portfolio-deco-calculator-surface relative z-[2]">
+          <CalculatorCard />
+        </div>
+      </div>
+      <MobileWorkCalculatorDeco />
+    </>
+  );
+}
+
+/** Mobile: pinned to wireframe-stage bottom (marquee seam) via WorkStageDecorations. */
+function MobileWorkCalculatorDeco() {
+  return (
+    <div
+      className="portfolio-deco-calculator portfolio-deco-calculator--mobile pointer-events-none absolute bottom-0 right-0 top-auto z-[5] hidden w-[min(48vw,220px)] max-md:block"
+      aria-hidden
+    >
+      <div className="portfolio-deco-spin portfolio-deco-spin--mobile pointer-events-auto absolute z-0">
+        <SpatialDotBadge />
+      </div>
+      <div className="mobile-calculator-frost relative z-[2]">
+        <CalculatorCard />
+      </div>
+    </div>
+  );
+}
+
+/** Mobile closed #work — peek mouse anchored bottom-left (desktop folder has this beside the stack). */
+function MobileWorkMouseDeco() {
+  return (
+    <div
+      className="portfolio-deco-mouse portfolio-deco-mouse--mobile pointer-events-none absolute z-[6] hidden max-md:block"
+      aria-hidden
+    >
+      <PeekMouse />
+    </div>
+  );
+}
+
 function Index() {
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  usePrefetchCaseStudies();
+  const isMobile = useIsMobile();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [designOn, setDesignOn] = useState(false);
   const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const [nudgeSignal, setNudgeSignal] = useState(0);
-  const isExpanded = openSlug !== null;
+  const [mobileFolderOpen, setMobileFolderOpen] = useState(false);
+  const [mobileFolderOrigin, setMobileFolderOrigin] = useState<MobileFolderOrigin | null>(null);
+  const navigate = useNavigate();
+  const isExpanded = false;
   const { workCommitted, commitToWork, chromeVisible } = useWorkCommit();
   const showChrome = workCommitted && chromeVisible;
   const chromeClass = spatialChromeVisible(workCommitted, chromeVisible);
 
-  const toggle = useCallback((slug: string) => {
-    setOpenSlug((cur) => (cur === slug ? null : slug));
+  const openProject = useCallback(
+    (slug: string) => {
+      if (isPhoneViewport()) {
+        rowRefs.current[slug]?.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.setTimeout(() => setNudgeSignal((n) => n + 1), 600);
+        return;
+      }
+      if (slug === "crcle") resetCrclePhoneDarkForWorkEntry();
+      void navigate({ to: "/work/$slug", params: { slug } });
+    },
+    [navigate],
+  );
+
+  const openMobileFolderMenu = useCallback(() => {
+    const node = document.querySelector(".mini-playground-folder .project-folder-mini-frame");
+    if (node instanceof HTMLElement) {
+      const rect = node.getBoundingClientRect();
+      setMobileFolderOrigin({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+      });
+    } else {
+      setMobileFolderOrigin(null);
+    }
+    document.documentElement.classList.add("mobile-folder-sheet-open");
+    setMobileFolderOpen(true);
   }, []);
 
-  // Dock click: open the row (if closed) and smoothly scroll to it.
-  const handleDockSelect = useCallback((slug: string) => {
-    if (isPhoneViewport()) {
-      rowRefs.current[slug]?.scrollIntoView({ behavior: "smooth", block: "center" });
-      window.setTimeout(() => setNudgeSignal((n) => n + 1), 600);
-      return;
-    }
-    setOpenSlug(slug);
-    // Wait a frame so the accordion begins expanding before we measure.
-    requestAnimationFrame(() => {
-      const el = rowRefs.current[slug];
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }, []);
+  const openMobileFolderProject = useCallback(
+    (slug: string) => {
+      void navigate({ to: "/work/$slug", params: { slug } });
+    },
+    [navigate],
+  );
 
   return (
-    <div className="portfolio-hero-grid relative min-h-[100dvh] w-full text-zinc-900 font-sans antialiased overflow-x-hidden max-md:m-0 max-md:p-0 max-md:isolate max-sm:font-[family-name:system-ui,sans-serif]">
+    <div className="portfolio-hero-grid relative min-h-[100dvh] w-full text-zinc-900 font-sans antialiased overflow-x-hidden max-md:m-0 max-md:p-0 max-md:isolate">
       <div className="portfolio-interactive-hero-shell max-md:relative max-md:z-10 max-md:shrink-0 max-md:overflow-hidden">
         <InteractiveHero onEnterWork={() => commitToWork()} />
       </div>
@@ -299,12 +487,17 @@ function Index() {
         <ProjectDock onPlus={() => setSidebarOpen(true)} />
       </div>
 
-      {/* Top-right pill — logo opens profile sidebar. Food For Thought scrolls with #work. */}
       <div
-        className={`fixed top-6 right-8 z-[110] flex origin-top-right flex-col items-end max-md:left-1/2 max-md:right-auto max-md:top-4 max-md:w-[min(350px,calc(100%-32px))] max-md:-translate-x-1/2 max-md:items-end max-md:scale-100 ${chromeClass}`}
+        aria-hidden
+        className={`portfolio-mobile-tile-row pointer-events-none absolute inset-x-0 top-0 z-0 hidden max-md:block ${chromeClass}`}
+      />
+
+      {/* Top-right cluster. The note hangs under Contact Me so the two never overlap. */}
+      <div
+        className={`fixed top-6 right-8 z-[110] flex origin-top-right flex-col items-end gap-3 max-md:left-1/2 max-md:right-auto max-md:top-4 max-md:z-[130] max-md:w-[min(350px,calc(100%-32px))] max-md:-translate-x-1/2 max-md:items-end max-md:gap-0 max-md:scale-100 ${chromeClass}`}
         aria-hidden={!showChrome}
       >
-        <div className="spatial-glass spatial-glass-hairline spatial-layer flex items-center gap-[4px] rounded-[16px] bg-black/[0.08] p-[4px] shadow-lg shadow-black/5 max-md:w-[60%] max-md:min-w-[200px] max-md:gap-1 max-md:rounded-[16px] max-md:p-1">
+        <div className="spatial-glass spatial-glass-hairline spatial-layer relative z-[1] flex items-center gap-[4px] rounded-[16px] bg-black/[0.08] p-[4px] shadow-lg shadow-black/5 max-md:w-[60%] max-md:min-w-[200px] max-md:gap-1 max-md:rounded-[16px] max-md:p-1">
           <button
             type="button"
             onClick={() => setSidebarOpen((v) => !v)}
@@ -327,35 +520,34 @@ function Index() {
             Contact Me
           </a>
         </div>
+        {showChrome ? (
+          <Suspense fallback={null}>
+            <FoodForThought className="hidden md:block" />
+          </Suspense>
+        ) : null}
       </div>
 
       {/*
         Exact Figma auto-layout (530:151045 / 552:158232):
         cells → browser plate UNDER pattern → overlay on top.
         Closed 1262×847 · Open 1262×1522 · overlay scrolls when open.
-        Content column is ~45% wider than the original 1336px cap (→ 1944)
-        so the closed accordion reads 15% larger on desktop at the same aspect.
+        Content column stays min(2400px, viewport − 32px) closed and open,
+        so a folder's left and right edges do not move when it expands.
       */}
       <section
         id="work"
-        className="relative z-10 scroll-mt-0 overflow-x-hidden max-md:relative max-md:z-[1] max-md:w-full max-md:max-w-[100vw] max-md:isolate max-md:bg-[#f3f4f6]"
+        className="relative z-10 scroll-mt-0 overflow-x-hidden max-md:relative max-md:z-[1] max-md:w-full max-md:max-w-[100vw] max-md:isolate max-md:bg-transparent"
       >
-        <WireframeStage
-          expanded={isExpanded}
-          corner={
-            workCommitted ? (
-              <FoodForThought className="max-md:origin-top-right max-md:scale-80" />
-            ) : null
-          }
-        >
+        <WireframeStage expanded={isExpanded} decorations={<WorkStageDecorations />}>
           <div
             className={
               isExpanded
-                ? "pointer-events-auto mx-auto flex w-full max-w-[1690px] flex-col items-center gap-[78px] overflow-visible px-6 pb-0 pt-10 sm:px-10"
-                : "pointer-events-auto absolute left-1/2 top-[calc(50%+18.5px)] flex h-[min(760px,86%)] w-[min(1944px,calc(100%-32px))] -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-[78px] overflow-visible max-md:relative max-md:left-auto max-md:top-auto max-md:mx-auto max-md:h-auto max-md:min-h-[100dvh] max-md:w-[min(350px,calc(100%-32px))] max-md:translate-x-0 max-md:translate-y-0 max-md:gap-8 max-md:px-1 max-md:pb-28 max-md:pt-14 max-sm:gap-[37px] max-sm:pb-32 max-sm:pt-[68px]"
+                ? "pointer-events-auto relative mx-auto flex w-[min(2400px,calc(100%-32px))] min-w-0 flex-col items-center gap-[78px] overflow-visible px-0 pb-0 pt-10 max-md:w-full max-md:max-w-[calc(100vw-32px)] max-md:px-0"
+                : "work-closed-column @container pointer-events-auto absolute flex flex-col items-center overflow-visible max-md:relative max-md:left-auto max-md:top-auto max-md:mx-auto max-md:h-auto max-md:min-h-[calc(100dvh-7.5rem)] max-md:w-full max-md:max-w-[calc(100vw-32px)] max-md:items-stretch max-md:gap-8 max-md:px-0 max-md:pb-6 max-md:pt-24 max-sm:min-h-[calc(100dvh-6.5rem)] max-sm:gap-[37px] max-sm:pb-8"
             }
           >
-            <header className="flex w-full max-w-[720px] shrink-0 flex-col items-center gap-5 text-center max-md:mt-3 max-md:gap-4 max-sm:mt-3 max-sm:gap-4">
+            <MobileWorkMouseDeco />
+            <header className="flex w-full max-w-[720px] shrink-0 flex-col items-center gap-5 text-center max-md:relative max-md:z-[1] max-md:mt-3 max-md:gap-4 max-sm:mt-3 max-sm:gap-4">
               <p className="text-[11px] font-bold uppercase tracking-[2px] text-[#76767a] max-md:text-[9px] max-md:tracking-[1.5px] max-sm:tracking-normal">
                 Selected Work • Portfolio
               </p>
@@ -363,19 +555,11 @@ function Index() {
               <div className="flex items-end justify-center gap-[15px] max-md:gap-2.5 max-sm:gap-2.5">
                 <div className="hidden w-[87px] shrink-0 pb-2.5 sm:block" aria-hidden />
 
-                <h1 className="text-center text-[40px] font-medium leading-[48px] tracking-[-1.5px] text-[#111] max-md:text-[34px] max-md:leading-[41px] max-sm:font-normal max-sm:tracking-normal sm:text-[48px] sm:leading-[56px]">
-                  {/* Mobile centres "Hi.." on the screen, not on the headline + toggle row. */}
-                  <span className="block max-md:relative max-md:left-[42px] max-sm:relative max-sm:left-[42px]">
-                    Hi..
-                  </span>
-                  <span className="block max-md:mt-0.5 max-md:text-[32px] max-md:leading-[38px] max-sm:mt-0.5">
-                    I do Design.
-                  </span>
-                </h1>
+                <BouncyHeadline />
 
                 <div
-                  className={`w-[87px] shrink-0 origin-center pb-2.5 max-md:scale-[0.77] max-sm:pb-[3px] ${chromeClass}`}
-                  aria-hidden={!showChrome}
+                  className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-2.5 max-md:scale-[0.77] max-sm:pb-[3px] ${chromeClass}`}
+                  aria-hidden={isMobile ? false : !showChrome}
                 >
                   <DesignToggle on={designOn} onToggle={() => setDesignOn((v) => !v)} />
                 </div>
@@ -383,8 +567,8 @@ function Index() {
 
               <p className="max-w-[580px] text-[14px] leading-[22px] text-[#76767a] max-md:max-w-[277px] max-md:text-[12px] max-md:leading-[19px] max-sm:max-w-[277px]">
                 <span className="sm:hidden">
-                  Small screen? Big FOMO. This portfolio is best on desktop—where the interactive
-                  prototypes come out to play.
+                  A single, fluidly scrolling page. Expand any project to step through the exploration,
+                  the iteration, and a live interactive prototype.
                 </span>
                 <span className="hidden sm:inline">
                   Multidisciplinary, self-sufficient designer. I build complex B2B platforms, design
@@ -393,49 +577,35 @@ function Index() {
               </p>
             </header>
 
-            <div className="relative w-full shrink-0 overflow-visible max-md:pt-14 max-md:pb-10">
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 z-[5] overflow-visible max-md:-top-14 max-md:bottom-0"
-              >
-                <div className="portfolio-mobile-deco-calculator absolute left-0 top-0 hidden -translate-x-1/2 -translate-y-1/2 max-md:-bottom-4 max-md:-left-3 max-md:top-auto max-md:block max-md:origin-bottom-left max-md:scale-[0.715] max-md:translate-x-0 max-md:translate-y-0 max-md:[--deco-scale:0.72] md:block">
-                  <CalculatorCard />
-                </div>
-                <div className="absolute right-4 top-4 hidden -translate-y-[70px] max-md:-right-1 max-md:top-[6px] max-md:bottom-auto max-md:block max-md:origin-top-right max-md:scale-80 max-md:translate-y-0 max-md:[--deco-scale:0.85] md:block">
-                  <PeekMouse />
-                </div>
-              </div>
-              <ProjectBentoStack
-                projects={PROJECTS}
-                openSlug={openSlug}
-                onToggle={toggle}
-                rowRefs={rowRefs}
-                nudgeSignal={nudgeSignal}
-              />
-              {/* Figma 2305:66727 — 24px under the accordion, painted behind it */}
-              <div className="pointer-events-auto relative z-0 -mt-6 flex justify-center max-md:-mt-6">
-                <div className="-translate-x-6 scale-[1.15]">
-                  <SpatialDotBadge />
-                </div>
-              </div>
-            </div>
-            {/* Phones: 15% smaller than the 1.25 dock, pinned to the stage bottom. */}
             <div
-              className={`project-dock-mobile pointer-events-auto absolute left-1 bottom-6 z-20 md:hidden ${chromeClass}`}
-              aria-hidden={!showChrome}
+              className={`portfolio-mini-folder-slot relative mx-auto w-[92%] min-w-0 max-w-[92%] shrink-0 overflow-visible max-md:absolute max-md:bottom-[max(30px,env(safe-area-inset-bottom))] max-md:left-4 max-md:z-10 max-md:w-auto max-md:max-w-none max-md:pt-0 max-md:pb-0 ${
+                isExpanded ? "" : "md:mt-[2px]"
+              }`}
             >
-              <ProjectDock onPlus={() => setSidebarOpen(true)} />
+              <div className="portfolio-mobile-folder-scale max-md:flex max-md:w-full max-md:justify-start max-md:overflow-visible md:contents">
+                <div className="w-full max-md:pl-4 max-md:pr-0 md:hidden">
+                  <MiniPlaygroundFolder onOpen={openMobileFolderMenu} />
+                </div>
+                <div className="hidden w-full md:contents">
+                  <AiPlaygroundFolder>
+                    <ProjectBentoStack
+                      projects={PROJECTS}
+                      openSlug={null}
+                      onToggle={openProject}
+                      rowRefs={rowRefs}
+                      nudgeSignal={nudgeSignal}
+                    />
+                  </AiPlaygroundFolder>
+                </div>
+              </div>
             </div>
           </div>
         </WireframeStage>
 
-        {/* Exactly 2px of #f3f4f6 between wireframe frame and marquee */}
-        <div className="relative z-20 h-[2px] w-full shrink-0 bg-[#f3f4f6]" aria-hidden />
-
         {/* Marquee + footer — continuous black plane under the bento strip */}
-        <div className="relative z-20 bg-black max-sm:bg-[var(--portfolio-bottom-surface,#0a0d11)]">
+        <div className="relative z-20 bg-black [content-visibility:auto] [contain-intrinsic-size:auto_720px] max-sm:bg-[var(--portfolio-bottom-surface,#0a0d11)]">
           <Marquee />
-          <Footer onSelectProject={handleDockSelect} onOpenSidebar={() => setSidebarOpen(true)} />
+          <Footer onSelectProject={openProject} onOpenSidebar={() => setSidebarOpen(true)} />
         </div>
       </section>
 
@@ -444,12 +614,22 @@ function Index() {
           <Dock
             className={chromeClass}
             items={DOCK_ITEMS}
-            onSelect={handleDockSelect}
-            activeSlug={openSlug}
+            onSelect={openProject}
+            activeSlug={null}
           />
         ) : null}
       </div>
       <Sidebar open={sidebarOpen} onOpenChange={setSidebarOpen} />
+      <MobileProjectFolderOverlay
+        open={mobileFolderOpen}
+        origin={mobileFolderOrigin}
+        projects={PROJECTS}
+        onClose={() => {
+          setMobileFolderOpen(false);
+          setMobileFolderOrigin(null);
+        }}
+        onSelectProject={openMobileFolderProject}
+      />
     </div>
   );
 }
@@ -561,16 +741,16 @@ function DesignToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
         className="relative w-full cursor-pointer rounded-[64px] border p-1 backdrop-blur-[4px]"
         style={{ borderColor: border, backgroundImage: gradient }}
       >
-        <motion.div animate={flipControls} className="relative block h-8 w-full">
+        <motion.div animate={flipControls} className="@container relative block h-8 w-full">
           <motion.img
             src={designToggleKnob}
             alt=""
             width={32}
             height={32}
-            className="absolute top-0 size-8 drop-shadow-sm"
+            className="absolute top-0 left-0 size-8"
             initial={false}
             animate={{
-              left: on ? "calc(100% - 32px)" : 0,
+              x: on ? "calc(100cqw - 32px)" : 0,
               rotate: on ? 180 : 0,
               scale: on ? 1.05 : 1,
             }}

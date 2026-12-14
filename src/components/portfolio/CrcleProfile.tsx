@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import batteryIcon from "@/assets/crcle/battery.svg";
 import cellularIcon from "@/assets/crcle/cellular.svg";
 import crcleLogo from "@/assets/crcle/crcle-logo.svg";
@@ -12,11 +12,15 @@ import datingCoffeeIcon from "@/assets/crcle/profile/dating-coffee.svg";
 import datingGroupWhiteIcon from "@/assets/crcle/profile/dating-group-white.svg";
 import datingHeartWhiteIcon from "@/assets/crcle/profile/dating-heart-white.svg";
 import datingLinkIcon from "@/assets/crcle/profile/dating-link.svg";
+import datingHeartOutlineIcon from "@/assets/crcle/profile/dating-heart-figma.svg";
 import datingLoveSeatIcon from "@/assets/crcle/profile/dating-love-seat.svg";
+import datingLoveSeatMarkIcon from "@/assets/crcle/profile/dating-love-seat-figma.svg";
 import datingSendIcon from "@/assets/crcle/profile/dating-send.svg";
 import eduDragHandleIcon from "@/assets/crcle/profile/drag-handle-edu.svg";
 import eduGraduationIcon from "@/assets/crcle/profile/edu-graduation.svg";
+import eduGraduationLightIcon from "@/assets/crcle/profile/edu-graduation-light.svg";
 import eduPlusIcon from "@/assets/crcle/profile/edu-plus.svg";
+import eduPlusLightIcon from "@/assets/crcle/profile/edu-plus-light.svg";
 import emptyHeartIcon from "@/assets/crcle/profile/empty-heart.svg";
 import emptyLocationIcon from "@/assets/crcle/profile/empty-location.svg";
 import emptyPlusIcon from "@/assets/crcle/profile/empty-plus.svg";
@@ -25,7 +29,8 @@ import emptyWorkIcon from "@/assets/crcle/profile/empty-work.svg";
 import eyeWeekIcon from "@/assets/crcle/profile/eye-week.svg";
 import graduationIcon from "@/assets/crcle/profile/graduation.svg";
 import heartDatingIcon from "@/assets/crcle/profile/heart-dating.svg";
-import laptopWorkIcon from "@/assets/crcle/profile/laptop-work.svg";
+import workLaptopIcon from "@/assets/crcle/profile/work-laptop-figma.svg";
+import workLaptopDarkIcon from "@/assets/crcle/profile/work-laptop-dark.svg";
 import locationMapImg from "@/assets/crcle/profile/location-map.png";
 import kycArrowRightIcon from "@/assets/crcle/kyc/arrow-right.svg";
 import kycArrowRight24Icon from "@/assets/crcle/kyc/arrow-right-24.svg";
@@ -39,7 +44,11 @@ import kycPassportIcon from "@/assets/crcle/kyc/passport.svg";
 import kycShieldIcon from "@/assets/crcle/kyc/shield.svg";
 import lockFilledIcon from "@/assets/crcle/profile/lock-filled.svg";
 import loughboroughCrest from "@/assets/crcle/profile/loughborough-crest.png";
-import mapPinPreciseIcon from "@/assets/crcle/profile/map-pin-precise.svg";
+import locationCurrentIcon from "@/assets/crcle/profile/location-current.svg";
+import locationDotIcon from "@/assets/crcle/profile/location-dot.svg";
+import locationInfoIcon from "@/assets/crcle/profile/location-info.svg";
+import locationPinIcon from "@/assets/crcle/profile/location-pin.svg";
+import locationRadiusIcon from "@/assets/crcle/profile/location-radius.svg";
 import profileMaskGreenIcon from "@/assets/crcle/profile/mask-green.svg";
 import profileMaskIcon from "@/assets/crcle/profile/mask.svg";
 import masksTheaterIcon from "@/assets/crcle/profile/masks-theater.svg";
@@ -58,18 +67,26 @@ import socialLinkedinIcon from "@/assets/crcle/profile/social-linkedin.svg";
 import statsDecoIcon from "@/assets/crcle/profile/stats-deco.svg";
 import strengthFillIcon from "@/assets/crcle/profile/strength-fill.svg";
 import strengthTrackIcon from "@/assets/crcle/profile/strength-track.svg";
-import trashIcon from "@/assets/crcle/profile/trash.svg";
+import trashIcon from "@/assets/crcle/profile/trash-muted.svg";
 import trendingUpIcon from "@/assets/crcle/profile/trending-up.svg";
 import vincentPortrait from "@/assets/crcle/profile/vincent-portrait.png";
-import workBriefcaseIcon from "@/assets/crcle/profile/work-briefcase.svg";
 import workLogoPreviewIcon from "@/assets/crcle/profile/work-logo-preview.svg";
+import editWorkBuildingIcon from "@/assets/crcle/profile/edit-work-building.svg";
+import editWorkBuildingLightIcon from "@/assets/crcle/profile/edit-work-building-light.svg";
+import editWorkMarkIcon from "@/assets/crcle/profile/edit-work-mark.svg";
+import editWorkHandleIcon from "@/assets/crcle/profile/edit-work-handle.svg";
 import workMarkIcon from "@/assets/crcle/profile/work-mark.svg";
-import logoRadioDotIcon from "@/assets/crcle/profile/logo-radio-dot.svg";
 import shareIcon from "@/assets/crcle/share.svg";
 import shareInnerIcon from "@/assets/crcle/share-inner.svg";
 import wifiIcon from "@/assets/crcle/wifi.svg";
+import { DemoToolbar } from "@/components/portfolio/CrcleDemoToolbar";
+import { PhoneDevInspection } from "@/components/portfolio/inspect/PhoneDevInspection";
+import { useCaseStudyDevInspect } from "@/components/portfolio/useCaseStudyDevInspect";
+import { useCrcleCaseStudyChrome } from "@/components/portfolio/CrcleCaseStudyChrome";
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
+import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { crcleLocalPoint, followCursor } from "@/lib/crcle-demo-point";
 import { CrcleMoreButton, CrclePhoneOverlay, CrclePrimaryDock } from "@/components/portfolio/CrcleChrome";
 import {
   useCrcleBroadcast,
@@ -84,6 +101,8 @@ export type { BroadcastState };
 
 const FONT = "Montserrat, ui-sans-serif, system-ui, sans-serif";
 const EASE = [0.22, 1, 0.36, 1] as const;
+/** Desktop/laptop: gap-4 (16px). Phone viewports (<768px): 8px via `.crcle-profile-bento-gap` in styles.css. */
+const PROFILE_WIDGET_GAP = "gap-4 crcle-profile-bento-gap";
 
 const RELATIONSHIP_OPTIONS = [
   {
@@ -248,29 +267,244 @@ export function CrcleProfile({
 } = {}) {
   const [broadcastMood, setBroadcastMood] = useCrcleBroadcast();
   const [isLightMode, toggleLight] = useCrclePhoneLight();
+  const caseStudyChrome = useCrcleCaseStudyChrome();
+  const caseStudyAppearance = useCrcleCaseStudyAppearance(isLightMode);
   const [profile, setProfile] = useState<ProfileState>(() => ({
     ...INITIAL,
     broadcast: { ...INITIAL.broadcast, activeState: broadcastMood },
   }));
   const [overlay, setOverlay] = useState<Overlay>(null);
-  const [onboardingOpen, setOnboardingOpen] = useState(true);
+  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome);
   const [identityVerified, setIdentityVerified] = useState(false);
   const dismissOnboarding = () => setOnboardingOpen(false);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [demoPaused, setDemoPaused] = useState(false);
+  const {
+    codeOn: devInspection,
+    setCodeOn: setDevInspection,
+    armDevInspect,
+  } = useCaseStudyDevInspect();
+  const [demoRun, setDemoRun] = useState(0);
+  const [touch, setTouch] = useState<{ x: number; y: number; pressing: boolean } | null>(null);
+  const demoGen = useRef(0);
+  const demoPausedRef = useRef(false);
+  const isLightModeRef = useRef(isLightMode);
+  demoPausedRef.current = demoPaused;
+  isLightModeRef.current = isLightMode;
+
+  const pauseDemo = () => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+  };
+
+  const selectDesign = () => {
+    setDevInspection(false);
+    pauseDemo();
+  };
+
+  const selectCode = () => {
+    armDevInspect();
+    pauseDemo();
+  };
+
+  const replayDemo = () => {
+    setDevInspection(false);
+    setOnboardingOpen(!caseStudyChrome);
+    setOverlay(null);
+    setDemoPaused(false);
+    setDemoRun((n) => n + 1);
+  };
+
+  useEffect(() => {
+    if (demoPaused) return;
+    const gen = ++demoGen.current;
+    let cancelled = false;
+    const alive = () => !cancelled && demoGen.current === gen && !demoPausedRef.current;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const find = (selector: string) =>
+      screenRef.current?.querySelector<HTMLElement>(selector) ?? null;
+
+    const reveal = (el: HTMLElement) => {
+      const scroller = el.closest<HTMLElement>("[data-demo-scroll]");
+      if (!scroller) return;
+      const er = el.getBoundingClientRect();
+      const sr = scroller.getBoundingClientRect();
+      if (er.top < sr.top + 12 || er.bottom > sr.bottom - 12) {
+        scroller.scrollTop += er.top - sr.top - sr.height / 2 + er.height / 2;
+      }
+    };
+
+    const pointAt = async (el: HTMLElement) => {
+      reveal(el);
+      await wait(360);
+      if (!alive() || !screenRef.current) return false;
+      /* Follow the target while it settles (sheets/chips spring in) before pressing. */
+      await followCursor(
+        () => (screenRef.current ? crcleLocalPoint(screenRef.current, el) : null),
+        560,
+        (p) => setTouch({ ...p, pressing: false }),
+        alive,
+      );
+      if (!alive() || !screenRef.current) return false;
+      /* Re-measure: the target may have moved (sheet/label settle) since the cursor arrived. */
+      setTouch({ ...crcleLocalPoint(screenRef.current, el), pressing: true });
+      await wait(170);
+      if (!alive()) return false;
+      setTouch((current) => (current ? { ...current, pressing: false } : current));
+      return true;
+    };
+
+    const run = async () => {
+      setOnboardingOpen(true);
+      setOverlay(null);
+      await wait(520);
+      while (alive()) {
+        const start = find('[data-demo-target="onboarding-done"]');
+        if (start && (await pointAt(start)) && alive()) {
+          setOnboardingOpen(false);
+          await wait(760);
+        }
+        if (!alive()) return;
+
+        if (isLightModeRef.current) {
+          const verify = find('[data-demo-target="verify"]');
+          if (verify && verify.offsetWidth > 0 && (await pointAt(verify)) && alive()) {
+            setOverlay("kyc");
+            await wait(980);
+          }
+          if (!alive()) return;
+          const closeKyc = find('[data-demo-target="kyc-close"]');
+          if (closeKyc && (await pointAt(closeKyc)) && alive()) {
+            setOverlay(null);
+            await wait(640);
+          }
+          if (!alive()) return;
+        }
+
+        const moodBtn = find('[data-demo-target="mood-toggle"]');
+        if (moodBtn && (await pointAt(moodBtn)) && alive()) {
+          setOverlay("mood");
+          await wait(700);
+        }
+        if (!alive()) return;
+        const options = [
+          ...(screenRef.current?.querySelectorAll<HTMLElement>('[data-demo-target="mood-option"]') ??
+            []),
+        ];
+        const next = options.find(
+          (button) =>
+            button.getAttribute("aria-pressed") !== "true" && button.dataset.mood !== "in_the_area",
+        );
+        if (next && (await pointAt(next)) && alive()) {
+          const id = next.dataset.mood as BroadcastState;
+          setBroadcastMood(id);
+          setProfile((current) => ({
+            ...current,
+            broadcast: { ...current.broadcast, activeState: id },
+          }));
+          setOverlay(null);
+          await wait(720);
+        }
+        if (!alive()) return;
+
+        const work = find('[data-demo-target="bento-work"]');
+        if (work && (await pointAt(work)) && alive()) {
+          setOverlay("work");
+          await wait(760);
+        }
+        if (!alive()) return;
+
+        const close = find('[data-demo-target="sheet-close"]');
+        if (close && (await pointAt(close)) && alive()) {
+          setOverlay(null);
+          await wait(640);
+        }
+        if (!alive()) return;
+
+        const relationship = find('[data-demo-target="bento-relationship"]');
+        if (relationship && (await pointAt(relationship)) && alive()) {
+          setOverlay("relationship");
+          await wait(760);
+        }
+        if (!alive()) return;
+        const closeRelationship = find('[data-demo-target="sheet-close"]');
+        if (closeRelationship && (await pointAt(closeRelationship)) && alive()) {
+          setOverlay(null);
+          await wait(640);
+        }
+        if (!alive()) return;
+
+        const education = find('[data-demo-target="bento-education"]');
+        if (education && (await pointAt(education)) && alive()) {
+          setOverlay("education");
+          await wait(760);
+        }
+        if (!alive()) return;
+        const closeEducation = find('[data-demo-target="sheet-close"]');
+        if (closeEducation && (await pointAt(closeEducation)) && alive()) {
+          setOverlay(null);
+          await wait(860);
+        }
+        const scroller = screenRef.current?.querySelector<HTMLElement>("[data-demo-scroll]");
+        if (scroller) scroller.scrollTop = 0;
+        await wait(480);
+      }
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      setTouch(null);
+    };
+  }, [demoPaused, demoRun, setBroadcastMood]);
 
   useEffect(() => {
     if (!isLightMode && overlay === "kyc") setOverlay(null);
   }, [isLightMode, overlay]);
 
+  useEffect(() => {
+    if (!devInspection) return;
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+  }, [devInspection]);
+
   const socialCount = Object.values(profile.socials).filter(Boolean).length;
 
   return (
-    <div className="relative ml-auto flex w-fit flex-col items-center">
-      <CrcleThemeToggle light={isLightMode} onToggle={toggleLight} />
-      <CrclePhoneFrame light={isLightMode}>
-        <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#010211] transition-colors duration-300 [.crcle-phone--light_&]:bg-[var(--crcle-bg)]">
+    <div className="relative mx-auto flex w-fit flex-col items-center">
+      <DemoToolbar
+        className="mb-3"
+        compact
+        playing={!demoPaused}
+        codeOn={devInspection}
+        onPlay={replayDemo}
+        onDesign={selectDesign}
+        onCode={selectCode}
+      />
+      <div className="relative">
+      <CrclePhoneFrame
+        light={isLightMode}
+        overlay={caseStudyAppearance.phoneOverlay}
+        caseStudyDemoSurface={caseStudyAppearance.caseStudy}
+      >
+        <div
+          ref={screenRef}
+          onPointerDownCapture={() => {
+            if (demoPausedRef.current) return;
+            if (!caseStudyChrome) setDevInspection(false);
+            pauseDemo();
+          }}
+          className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#010211] transition-colors duration-300 [.crcle-phone--light_&]:bg-[var(--crcle-bg)]"
+        >
           <div className="relative min-h-0 flex-1">
             {/* Absolute scroll so the dock can sample this layer for backdrop-filter */}
-            <div className="absolute inset-0 overflow-x-hidden overflow-y-auto px-3 pb-28 pt-[86px]">
+            <div
+              data-demo-scroll
+              className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain px-3 pb-16 pt-[86px]"
+            >
               <ProfileMainView
                 profile={profile}
                 socialCount={socialCount}
@@ -287,10 +521,14 @@ export function CrcleProfile({
 
             {/* Status + wordmark float over content with a soft fade — no hard cutoff */}
             <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
-              <div className="bg-gradient-to-b from-[#010211] from-40% via-[#010211]/85 to-transparent pb-8 transition-colors duration-300 [.crcle-phone--light_&]:from-[#f7f6f2] [.crcle-phone--light_&]:via-[#f7f6f2]/85">
+              <div
+                data-crcle-case-study-settings-surface
+                data-crcle-case-study-settings-trigger
+                className="pointer-events-auto bg-gradient-to-b from-[#010211] from-40% via-[#010211]/85 to-transparent pb-8 transition-colors duration-300 [.crcle-phone--light_&]:from-[#f7f6f2] [.crcle-phone--light_&]:via-[#f7f6f2]/85"
+              >
                 <StatusBar />
-                <div className="mt-[5px] flex justify-center pb-[12px]">
-                  <IconImg src={crcleLogo} className="crcle-theme-icon h-[13px] w-[38px]" />
+                <div className="-mt-[3px] flex justify-center pb-[12px]">
+                  <IconImg src={crcleLogo} className="crcle-theme-icon h-[12.61px] w-[36.86px] opacity-65" />
                 </div>
               </div>
             </div>
@@ -420,8 +658,40 @@ export function CrcleProfile({
               />
             ) : null}
           </AnimatePresence>
+          {touch && !demoPaused ? (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute z-[79] size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(120,120,120,0.35)] animate-ping"
+                style={{ left: touch.x, top: touch.y }}
+              />
+              <motion.div
+                aria-hidden
+                className="crcle-touch-glass pointer-events-none absolute z-[80] rounded-full"
+                initial={false}
+                animate={{
+                  left: touch.x - (touch.pressing ? 11 : 14),
+                  top: touch.y - (touch.pressing ? 11 : 14),
+                  width: touch.pressing ? 22 : 28,
+                  height: touch.pressing ? 22 : 28,
+                }}
+                transition={{ type: "spring", stiffness: 280, damping: 24, mass: 0.6 }}
+              />
+            </>
+          ) : null}
         </div>
       </CrclePhoneFrame>
+      {caseStudyAppearance.showThemeToggle ? (
+        <CrcleThemeToggle
+          light={isLightMode}
+          onToggle={toggleLight}
+          onOpenAppearance={caseStudyAppearance.openAppearance}
+          appearanceTrigger={caseStudyAppearance.appearanceTrigger}
+          className={caseStudyAppearance.themeToggleClassName}
+        />
+      ) : null}
+      </div>
+      <PhoneDevInspection active={devInspection} screenRef={screenRef} />
     </div>
   );
 }
@@ -487,6 +757,8 @@ function ProfileOnboarding({
               </button>
               <button
                 type="button"
+                data-demo-target="onboarding-done"
+                data-inspect-id="onboarding-done"
                 onClick={onContinue}
                 className="flex h-[49px] flex-1 items-center justify-center rounded-full bg-[#010211] text-[15px] font-normal leading-[21px] text-[#b1b1bc] transition hover:brightness-110"
                 style={{ fontFamily: FONT }}
@@ -578,6 +850,7 @@ function KycVerifySheet({
           <button
             type="button"
             aria-label="Close"
+            data-demo-target="kyc-close"
             onClick={onClose}
             className="flex shrink-0 items-center justify-center rounded-full bg-[rgba(2,3,29,0.05)] p-1"
           >
@@ -750,7 +1023,7 @@ function ProfileMainView({
     MOODS.find((m) => m.id === profile.broadcast.activeState) ?? MOODS[0];
   const moodChipIcon = isIncognito ? profileMaskGreenIcon : activeMood.icon;
   const moodChipLabel = isIncognito ? "Incognito Mode" : activeMood.label;
-  const [locationEnabled, setLocationEnabled] = useState(false);
+  const [locationEnabled, setLocationEnabled] = useState(true);
   const lookingForWork = widgets.work?.location?.toLowerCase().includes("looking") ?? false;
   const relationshipMeta =
     RELATIONSHIP_OPTIONS.find((o) => o.id === widgets.relationship) ?? RELATIONSHIP_OPTIONS[1];
@@ -763,7 +1036,7 @@ function ProfileMainView({
   const isEmptyWidgets = !hasEducation && !hasWork && !hasRelationship && !hasLocation;
 
   return (
-    <div className="flex flex-col gap-4 pb-4">
+    <div className="mt-2 flex flex-col gap-4 pb-4">
       {/* Identity — Figma 851:225654 / Untitled 12:10596 */}
       <div className="flex w-full items-end justify-between gap-2 px-0">
         <div className="flex min-w-0 flex-col items-start justify-center">
@@ -783,6 +1056,7 @@ function ProfileMainView({
             ) : (
               <button
                 type="button"
+                data-demo-target="verify"
                 onClick={onOpenKyc}
                 className="hidden h-[22px] shrink-0 items-center rounded-[36px] border border-[rgba(2,4,38,0.28)] px-2.5 text-[11px] leading-[1.4] text-[#030426] transition hover:bg-[rgba(2,4,38,0.06)] [.crcle-phone--light_&]:flex"
                 style={{ fontFamily: FONT }}
@@ -803,7 +1077,7 @@ function ProfileMainView({
         <button
           type="button"
           onClick={onOpenMood}
-          className="flex items-center gap-1 self-stretch rounded-[24px] border border-[rgba(15,201,80,0.2)] bg-gradient-to-r from-white/[0.03] to-[rgba(15,201,80,0.12)] px-4 py-2"
+          className="crcle-signal-live-gloss flex items-center gap-1.5 self-stretch rounded-[24px] px-4 py-2"
         >
           <span className="relative flex size-2 items-center justify-center">
             <span
@@ -818,20 +1092,31 @@ function ProfileMainView({
         </button>
         <button
           type="button"
+          data-demo-target="mood-toggle"
+          data-inspect-id="mood-toggle"
           onClick={onOpenMood}
           aria-label={`Broadcast mood: ${moodChipLabel}`}
-          className="crcle-glass-btn relative flex items-center justify-center gap-1 self-stretch overflow-hidden rounded-[64px] py-1 pl-2 pr-1"
+          className="relative flex items-center justify-center gap-1 self-stretch overflow-hidden rounded-[36px] border border-[rgba(2,4,38,0.28)] bg-[rgba(247,246,242,0.2)] py-1 pl-2 pr-1"
         >
-          <IconImg
-            src={moodChipIcon}
-            className={`relative z-[1] size-6 ${isIncognito ? "" : "crcle-mood-chip-icon"}`}
-          />
+          {isIncognito ? (
+            <IconImg src={moodChipIcon} className="relative z-[1] h-[20.4px] w-[20.4px]" />
+          ) : (
+            <span
+              aria-hidden
+              className="crcle-mood-chip-icon relative z-[1] block h-[20.4px] w-[20.4px]"
+              style={{
+                WebkitMaskImage: `url("${moodChipIcon}")`,
+                maskImage: `url("${moodChipIcon}")`,
+              }}
+            />
+          )}
           <ChevronDown className="relative z-[1] size-5 text-white/50 [.crcle-phone--light_&]:text-[rgba(2,3,29,0.45)]" strokeWidth={1.5} />
         </button>
       </div>
 
+      <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
       {/* Top row: portrait + stats — Figma 851:225673 */}
-      <div className="mx-auto grid h-[255px] w-full grid-cols-2 gap-4 [.crcle-phone--light_&]:h-[251px]">
+      <div className={`mx-auto grid h-[255px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP} [.crcle-phone--light_&]:h-[251px]`}>
         <div className="relative min-w-0 flex-1 overflow-hidden rounded-[24px]">
           <img
             alt=""
@@ -927,8 +1212,8 @@ function ProfileMainView({
       {/* Widget grid — empty Figma 853:225874 / filled 851:225717 */}
       <div className="relative mx-auto w-full">
         {isEmptyWidgets ? (
-          <div className="flex flex-col gap-4">
-            <div className="grid h-[184px] w-full grid-cols-2 gap-4">
+          <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
+            <div className={`grid h-[184px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP}`}>
               <EmptyWidgetCard
                 icon={emptySchoolIcon}
                 title="School"
@@ -944,7 +1229,7 @@ function ProfileMainView({
                 onClick={onOpenWork}
               />
             </div>
-            <div className="grid h-[184px] w-full grid-cols-2 gap-4">
+            <div className={`grid h-[184px] w-full grid-cols-2 ${PROFILE_WIDGET_GAP}`}>
               <EmptyWidgetCard
                 icon={emptyHeartIcon}
                 title="Relationship"
@@ -962,41 +1247,111 @@ function ProfileMainView({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className={`flex flex-col ${PROFILE_WIDGET_GAP}`}>
             {/* Location + Work */}
-            <div className="grid grid-cols-2 items-stretch gap-4">
+            <div className={`grid grid-cols-2 items-stretch ${PROFILE_WIDGET_GAP}`}>
               <button
                 type="button"
                 onClick={onOpenLocation}
-                className="relative h-[181px] min-w-0 overflow-hidden rounded-2xl text-left"
+                className="relative flex h-[181px] min-w-0 flex-col items-center justify-center overflow-hidden rounded-2xl p-2 text-left"
               >
-                <img
-                  alt=""
-                  src={locationMapImg}
-                  className="absolute inset-0 size-full object-cover"
-                  draggable={false}
-                />
-                <div className="absolute inset-0 rounded-2xl bg-[rgba(2,4,38,0.1)]" />
-                {showLocationDetails ? (
-                  <>
-                    <span className="absolute left-[72px] top-[84px] flex items-center gap-1 rounded-bl-[4px] rounded-br-[24px] rounded-tl-xl rounded-tr-[24px] bg-[#05f] py-0.5 pl-1.5 pr-2">
-                      <span className="size-0.5 rounded-full bg-white" />
-                      <span
-                        className="text-[11px] leading-[1.4] text-[#fefefe]"
-                        style={{ fontFamily: FONT }}
-                      >
-                        {widgets.location ?? "Holland Park"}
-                      </span>
+                <span aria-hidden className="pointer-events-none absolute inset-0 rounded-2xl">
+                  <img
+                    alt=""
+                    src={locationMapImg}
+                    className="absolute inset-0 size-full rounded-2xl object-cover"
+                    draggable={false}
+                  />
+                  <span className="absolute inset-0 rounded-2xl bg-[rgba(2,4,38,0.1)]" />
+                </span>
+                <span className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-between">
+                  <span className="flex w-full items-center justify-between rounded-[24px] bg-[rgba(255,255,255,0.05)] py-1 pl-2 pr-1 backdrop-blur-[4px]">
+                    <img
+                      alt=""
+                      src={locationCurrentIcon}
+                      width={16}
+                      height={16}
+                      className="block shrink-0"
+                      draggable={false}
+                    />
+                    <span
+                      className="text-[13px] font-normal leading-[1.1] text-[#030426]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      Location
                     </span>
                     <img
                       alt=""
-                      src={mapPinPreciseIcon}
-                      className="absolute left-[72px] top-[107px] size-2.5"
+                      src={locationInfoIcon}
+                      width={15}
+                      height={15}
+                      className="block shrink-0"
                       draggable={false}
                     />
-                  </>
-                ) : null}
-                {/* Figma 866:243439 — incognito frost */}
+                  </span>
+                  {showLocationDetails ? (
+                    <img
+                      alt=""
+                      src={locationRadiusIcon}
+                      width={88}
+                      height={88}
+                      className="block shrink-0"
+                      draggable={false}
+                    />
+                  ) : (
+                    <span className="size-[88px] shrink-0" />
+                  )}
+                  <span
+                    className="flex w-full items-center justify-between rounded-[24px] py-1 pl-2 pr-1.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span
+                      className="text-[11px] font-normal leading-[1.4] text-[#030426]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      Shared location
+                    </span>
+                    <span
+                      role="switch"
+                      aria-checked={locationEnabled}
+                      aria-label="Shared location"
+                      onClick={() => setLocationEnabled((v) => !v)}
+                      className={`flex w-6 items-center rounded-[24px] p-0.5 ${
+                        locationEnabled ? "justify-end bg-[#0fc950]" : "justify-start bg-[rgba(2,4,38,0.25)]"
+                      }`}
+                    >
+                      <span className="size-2 rounded-[4px] bg-[#fefefe]" />
+                    </span>
+                  </span>
+                  {showLocationDetails ? (
+                    <span className="absolute left-[56px] top-[74px] flex flex-col items-start gap-1">
+                      <span className="flex items-center gap-1 rounded-bl-[4px] rounded-br-[24px] rounded-tl-[12px] rounded-tr-[24px] bg-[#05f] py-0.5 pl-1.5 pr-2">
+                        <img
+                          alt=""
+                          src={locationDotIcon}
+                          width={2}
+                          height={2}
+                          className="block shrink-0"
+                          draggable={false}
+                        />
+                        <span
+                          className="text-[11px] font-normal leading-[1.4] text-[#fefefe]"
+                          style={{ fontFamily: FONT }}
+                        >
+                          {widgets.location ?? "Holland Park"}
+                        </span>
+                      </span>
+                      <img
+                        alt=""
+                        src={locationPinIcon}
+                        width={10}
+                        height={10}
+                        className="block shrink-0"
+                        draggable={false}
+                      />
+                    </span>
+                  ) : null}
+                </span>
                 {frostMap ? (
                   <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-[rgba(255,255,255,0.1)] px-[35px] backdrop-blur-[4px]">
                     <div className="flex w-[110px] flex-col items-center justify-center gap-[7px]">
@@ -1019,82 +1374,36 @@ function ProfileMainView({
                     </div>
                   </div>
                 ) : null}
-                <span
-                  className="absolute left-2 top-2 z-[2] rounded-[24px] bg-[#030426] py-0.5 pl-2 pr-2.5 text-[13px] leading-[1.4] text-[#fefefe]"
-                  style={{ fontFamily: FONT }}
-                >
-                  Current Location
-                </span>
-                {isIncognito ? (
-                  <div
-                    className="absolute bottom-2 left-2 right-2 z-[2]"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setLocationEnabled((v) => !v)}
-                      className="flex w-full items-center justify-between rounded-[24px] border border-[rgba(2,4,38,0.4)] bg-transparent py-1 pl-2 pr-1.5"
-                      aria-pressed={locationEnabled}
-                    >
-                      <span
-                        className="text-[11px] leading-[1.4] text-[#030426]"
-                        style={{ fontFamily: FONT }}
-                      >
-                        Shared location
-                      </span>
-                      <span
-                        className={`flex w-6 items-center rounded-[24px] p-0.5 transition ${
-                          locationEnabled
-                            ? "justify-end bg-[#0fc950]"
-                            : "justify-start bg-[rgba(2,4,38,0.25)]"
-                        }`}
-                      >
-                        <span className="size-2 rounded bg-[#fefefe]" />
-                      </span>
-                    </button>
-                  </div>
-                ) : (
-                  <div className="absolute bottom-2 left-1 right-1 z-[2] flex items-center gap-1 rounded-[24px] bg-[rgba(253,252,251,0.35)] p-1 shadow-[0_4px_4px_rgba(0,0,0,0.05)] backdrop-blur-[10px]">
-                    <span
-                      className="flex flex-1 items-center justify-center px-2.5 py-1 text-[11px] leading-[1.4] text-[#010211]"
-                      style={{ fontFamily: FONT }}
-                    >
-                      Target City
-                    </span>
-                    <span className="flex flex-1 items-center justify-center gap-1 rounded-[20px] bg-[#02031d] p-1">
-                      <img
-                        alt=""
-                        src={mapPinPreciseIcon}
-                        className="size-2.5 brightness-0 invert"
-                        draggable={false}
-                      />
-                      <span
-                        className="text-[11px] leading-[1.4] text-white"
-                        style={{ fontFamily: FONT }}
-                      >
-                        Precise
-                      </span>
-                    </span>
-                  </div>
-                )}
               </button>
 
               {hasWork ? (
                 <button
                   type="button"
+                  data-demo-target="bento-work"
+                  data-inspect-id="bento-work"
                   onClick={onOpenWork}
-                  className="crcle-glass-btn flex min-w-0 flex-col gap-2 rounded-[20px] p-2 text-left"
+                  className="flex min-w-0 flex-col items-center gap-2 rounded-[20px] border border-[rgba(0,0,0,0.25)] bg-[rgba(254,254,254,0.3)] p-[9px] text-left shadow-[0px_4px_4px_0px_rgba(0,0,0,0.05)] [.crcle-phone--light_&]:bg-[rgba(77,78,88,0.2)]"
                 >
-                  <div className="flex w-full flex-col items-center gap-2 rounded-2xl bg-[#f7f6f2] p-2">
-                    <div className="flex w-full items-center gap-1">
+                  <div className="flex min-h-0 w-full flex-1 flex-col items-center justify-between">
+                    <div className="flex h-[18px] w-full items-center gap-1">
                       <img
                         alt=""
-                        src={laptopWorkIcon}
-                        className="size-4 object-contain"
+                        src={workLaptopDarkIcon}
+                        width={16}
+                        height={16}
+                        className="block shrink-0 [.crcle-phone--light_&]:hidden"
+                        draggable={false}
+                      />
+                      <img
+                        alt=""
+                        src={workLaptopIcon}
+                        width={16}
+                        height={16}
+                        className="hidden shrink-0 [.crcle-phone--light_&]:block"
                         draggable={false}
                       />
                       <span
-                        className="text-[12px] leading-[18px] text-[#6b7280]"
+                        className="text-[12px] font-normal leading-[18px] text-[rgba(247,246,242,0.6)] [.crcle-phone--light_&]:text-[#86868e]"
                         style={{ fontFamily: FONT }}
                       >
                         Work
@@ -1103,39 +1412,39 @@ function ProfileMainView({
                     <img
                       alt=""
                       src={workMarkIcon}
-                      className="size-12 object-contain"
+                      width={48}
+                      height={48}
+                      className="block shrink-0"
                       draggable={false}
                     />
                     <div className="text-center">
                       <p
-                        className="text-[14px] leading-[21px] text-[#020426]"
+                        className="text-[14px] font-normal leading-[21px] text-[#f7f6f2] [.crcle-phone--light_&]:text-[#020426]"
                         style={{ fontFamily: FONT }}
                       >
                         {widgets.work?.role ?? "Add role"}
                       </p>
                       <p
-                        className="text-[12px] font-light leading-[18px] text-[#6b7280]"
+                        className="text-[12px] font-light leading-[18px] text-[rgba(222,221,218,0.6)] [.crcle-phone--light_&]:text-[#6b7280]"
                         style={{ fontFamily: FONT }}
                       >
                         {widgets.work?.company ?? "Company"}
                       </p>
                     </div>
                   </div>
-                  <div className="flex w-full items-center justify-between rounded-[24px] border border-[rgba(247,246,242,0.1)] py-1 pl-2 pr-1.5 [.crcle-phone--light_&]:border-[rgba(2,4,38,0.28)]">
+                  <div className="flex w-full items-center justify-between rounded-[24px] bg-[#deddda] py-1 pl-2 pr-1.5 [.crcle-phone--light_&]:bg-[#f7f6f2]">
                     <span
-                      className="text-[11px] leading-[1.4] text-[#f7f6f2] [.crcle-phone--light_&]:text-[#949491]"
+                      className="text-[11px] font-normal leading-[1.4] text-[#02031d]"
                       style={{ fontFamily: FONT }}
                     >
                       Looking for work
                     </span>
                     <span
-                      className={`flex w-6 items-center rounded-[24px] p-0.5 ${
-                        lookingForWork
-                          ? "justify-end bg-[#0fc950]/40"
-                          : "justify-end bg-[rgba(247,246,242,0.4)]"
+                      className={`flex w-6 items-center rounded-[24px] bg-[rgba(2,3,29,0.4)] p-0.5 ${
+                        lookingForWork ? "justify-end" : "justify-start"
                       }`}
                     >
-                      <span className="size-2 rounded bg-[#fdfcfb]" />
+                      <span className="size-2 rounded-[4px] bg-[#fdfcfb]" />
                     </span>
                   </div>
                 </button>
@@ -1151,7 +1460,7 @@ function ProfileMainView({
             </div>
 
             {/* Dating + Education */}
-            <div className="grid grid-cols-2 items-start gap-4">
+            <div className={`grid grid-cols-2 items-start ${PROFILE_WIDGET_GAP}`}>
               {hasRelationship ? (
                 <DatingWidget option={relationshipMeta} onOpen={onOpenRelationship} />
               ) : (
@@ -1167,6 +1476,7 @@ function ProfileMainView({
               {hasEducation ? (
                 <button
                   type="button"
+                  data-demo-target="bento-education"
                   onClick={onOpenEducation}
                   className="flex min-w-0 flex-col rounded-[20px] border border-[rgba(247,246,242,0.4)] bg-gradient-to-b from-[rgba(1,2,17,0.6)] to-[rgba(170,194,240,0.6)] p-[9px] text-left shadow-[0_4px_4px_rgba(0,0,0,0.25)] [.crcle-phone--light_&]:border-[#f7f6f2] [.crcle-phone--light_&]:from-[rgba(0,85,255,0.3)] [.crcle-phone--light_&]:to-[rgba(170,194,240,0.3)] [.crcle-phone--light_&]:shadow-none"
                 >
@@ -1268,6 +1578,7 @@ function ProfileMainView({
           Add widget
         </span>
       </button>
+      </div>
     </div>
   );
 }
@@ -1415,6 +1726,8 @@ function MoodSwitcherModal({
                 <button
                   key={m.id}
                   type="button"
+                  data-demo-target="mood-option"
+                  data-mood={m.id}
                   aria-label={m.label}
                   aria-pressed={active}
                   disabled={isIncognito}
@@ -1517,19 +1830,29 @@ function DatingWidget({
   option: (typeof RELATIONSHIP_OPTIONS)[number];
   onOpen: () => void;
 }) {
+  const isRelationship = option.id === "In a relationship";
+  const [shareStatus, setShareStatus] = useState(true);
   const isLinkCta = option.ctaIcon === "link";
 
   return (
     <button
       type="button"
+      data-demo-target="bento-relationship"
       onClick={onOpen}
-      className="flex w-full min-w-0 flex-col gap-2 rounded-[20px] p-2 text-left"
+      className="flex w-full min-w-0 flex-col items-start gap-2 rounded-[20px] p-2 text-left"
       style={{ backgroundColor: option.cardBg }}
     >
-      <div className="flex items-center gap-1 pl-0.5 pt-0.5">
-        <img alt="" src={heartDatingIcon} className="size-4 object-contain" draggable={false} />
+      <div className="flex items-center gap-1 pl-0.5">
+        <img
+          alt=""
+          src={isRelationship ? datingHeartOutlineIcon : heartDatingIcon}
+          width={16}
+          height={16}
+          className="block shrink-0"
+          draggable={false}
+        />
         <span
-          className={`text-[13px] leading-[1.4] ${option.labelColor}`}
+          className={`text-[13px] font-normal leading-[1.4] ${option.labelColor}`}
           style={{ fontFamily: FONT }}
         >
           Dating
@@ -1541,17 +1864,28 @@ function DatingWidget({
           className="flex size-16 items-center justify-center rounded-[40px] p-2"
           style={{ backgroundColor: option.iconBg }}
         >
-          <DatingWidgetGlyph type={option.icon} />
+          {isRelationship ? (
+            <img
+              alt=""
+              src={datingLoveSeatMarkIcon}
+              width={32}
+              height={32}
+              className="block shrink-0"
+              draggable={false}
+            />
+          ) : (
+            <DatingWidgetGlyph type={option.icon} />
+          )}
         </div>
-        <div className="w-full">
+        <div className="flex w-full flex-col items-start">
           <p
-            className={`${option.titleClass} leading-[1.4] text-[#020426]`}
+            className={`${option.titleClass} mb-[-2px] w-full font-normal leading-[1.4] text-[#020426]`}
             style={{ fontFamily: FONT }}
           >
             {option.id}
           </p>
           <p
-            className="text-[13px] leading-[1.4] text-[rgba(3,4,38,0.6)]"
+            className="w-full text-[13px] font-normal leading-[1.4] text-[rgba(3,4,38,0.6)]"
             style={{ fontFamily: FONT }}
           >
             {option.widgetSubtitle}
@@ -1559,22 +1893,47 @@ function DatingWidget({
         </div>
       </div>
 
-      <div
-        className={`flex w-fit items-center gap-2.5 rounded-[24px] bg-[#030426] ${
-          isLinkCta ? "py-1 pl-2 pr-1" : "py-0.5 pl-2 pr-2.5"
-        }`}
-      >
-        <span className="text-[13px] leading-[1.4] text-[#fefefe]" style={{ fontFamily: FONT }}>
-          {option.ctaLabel}
-        </span>
-        {isLinkCta ? (
-          <span className="flex items-center rounded-[60px] bg-[rgba(247,246,242,0.4)] p-0.5">
-            <img alt="" src={datingLinkIcon} className="size-3 object-contain" draggable={false} />
+      {isRelationship ? (
+        <span
+          className="flex w-full items-center justify-between rounded-[24px] border border-[rgba(204,0,0,0.3)] bg-[rgba(204,0,0,0.2)] py-1 pl-2 pr-1.5"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <span
+            className="text-[11px] font-normal leading-[1.4] text-[#030426]"
+            style={{ fontFamily: FONT }}
+          >
+            Share status
           </span>
-        ) : (
-          <img alt="" src={datingSendIcon} className="size-3 object-contain" draggable={false} />
-        )}
-      </div>
+          <span
+            role="switch"
+            aria-checked={shareStatus}
+            aria-label="Share status"
+            onClick={() => setShareStatus((on) => !on)}
+            className={`flex w-6 items-center rounded-[24px] p-0.5 ${
+              shareStatus ? "justify-end bg-[#030426]" : "justify-start bg-[rgba(3,4,38,0.25)]"
+            }`}
+          >
+            <span className="size-2 rounded-[4px] bg-[#fdfcfb]" />
+          </span>
+        </span>
+      ) : (
+        <div
+          className={`flex w-fit items-center gap-2.5 rounded-[24px] bg-[#030426] ${
+            isLinkCta ? "py-1 pl-2 pr-1" : "py-0.5 pl-2 pr-2.5"
+          }`}
+        >
+          <span className="text-[13px] leading-[1.4] text-[#fefefe]" style={{ fontFamily: FONT }}>
+            {option.ctaLabel}
+          </span>
+          {isLinkCta ? (
+            <span className="flex items-center rounded-[60px] bg-[rgba(247,246,242,0.4)] p-0.5">
+              <img alt="" src={datingLinkIcon} className="size-3 object-contain" draggable={false} />
+            </span>
+          ) : (
+            <img alt="" src={datingSendIcon} className="size-3 object-contain" draggable={false} />
+          )}
+        </div>
+      )}
     </button>
   );
 }
@@ -1702,7 +2061,7 @@ function RelationshipStatusSheet({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[374px] overflow-hidden rounded-[24px] shadow-[0_16px_48px_rgba(0,0,0,0.35)]"
+        className="crcle-edit-sheet crcle-edit-sheet--body-glass relative w-full max-w-[374px] overflow-hidden rounded-[24px] border border-transparent shadow-[0_16px_48px_rgba(0,0,0,0.35)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div aria-hidden className="crcle-sheet-frost--dark absolute inset-0 rounded-[24px]" />
@@ -1718,7 +2077,8 @@ function RelationshipStatusSheet({
           <button
             type="button"
             onClick={() => onSave(selected)}
-            className="flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
+            data-demo-target="sheet-close"
+            className="crcle-edit-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
           >
             <span
               className="text-[14px] leading-[21px] text-[#e6e6e9]"
@@ -1730,7 +2090,7 @@ function RelationshipStatusSheet({
         </div>
 
         {/* Body — Figma 862:242958 */}
-        <div className="flex flex-col gap-4 bg-[rgba(247,246,242,0.2)] p-3">
+        <div className="crcle-sheet-panel flex flex-col gap-4 bg-[rgba(247,246,242,0.2)] p-3">
           <div className="flex flex-col gap-3">
             <p
               className="text-[11px] leading-[1.4] text-[#9ca3af]"
@@ -1908,13 +2268,6 @@ function WorkEditSheet({
     });
   };
 
-  const applyPreset = () => {
-    setCompany(WORK_PRESET.company);
-    setRole(WORK_PRESET.role);
-    setWebsite(WORK_PRESET.website);
-    setLogoUploaded(true);
-  };
-
   const clearLogo = () => setLogoUploaded(false);
 
   return (
@@ -1924,31 +2277,39 @@ function WorkEditSheet({
       aria-label="Edit Work"
       onClick={onClose}
     >
-      <motion.div
-        initial={{ y: 40 }}
-        animate={{ y: 0 }}
-        exit={{ y: 28 }}
-        transition={{ duration: 0.28, ease: EASE }}
-        className="relative flex max-h-[86%] w-full flex-col overflow-hidden rounded-t-[16px] border border-[rgba(255,255,255,0.3)] border-b-0 bg-[rgba(1,2,17,0.8)]"
+      {/* Figma: Edit Work sheet (node 3263:69550) */}
+      <div
+        className="crcle-edit-sheet crcle-work-sheet relative w-full overflow-hidden rounded-t-[16px] bg-[rgba(1,1,13,0.8)] [aspect-ratio:402/457]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header — matches EducationHistorySheet / Figma 55:25680 fields */}
-        <div className="relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(255,255,255,0.3)] px-[17px] pt-px">
+        {/* Frame 402×457 (Figma 402×449 + 8px bottom padding), scaled to the 392px phone screen (392/402). */}
+        <div
+          className="crcle-work-frame absolute left-0 top-0 flex h-[457px] w-[402px] origin-top-left flex-col"
+          style={{ transform: "scale(0.975124)" }}
+        >
+        {/* Header */}
+        <div className="crcle-work-header relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(229,231,235,0.4)] pb-px pl-4 pr-4">
           <img
             alt=""
-            src={eduDragHandleIcon}
+            src={editWorkHandleIcon}
             className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
             draggable={false}
           />
           <div className="flex items-center gap-2">
             <img
               alt=""
-              src={workBriefcaseIcon}
-              className="size-5 object-contain"
+              src={editWorkBuildingIcon}
+              className="crcle-work-icon crcle-work-icon--dark size-6 shrink-0 object-contain"
+              draggable={false}
+            />
+            <img
+              alt=""
+              src={editWorkBuildingLightIcon}
+              className="crcle-work-icon crcle-work-icon--light size-6 shrink-0 object-contain"
               draggable={false}
             />
             <p
-              className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
+              className="crcle-work-title whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
               style={{ fontFamily: FONT }}
             >
               Edit Work
@@ -1956,11 +2317,13 @@ function WorkEditSheet({
           </div>
           <button
             type="button"
+            data-demo-target="sheet-close"
+            data-inspect-id="sheet-close"
             onClick={handleDone}
-            className="flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
+            className="crcle-edit-done crcle-work-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.3)]"
           >
             <span
-              className="text-[14px] leading-[21px] text-[#e6e6e9]"
+              className="crcle-work-done-text text-[14px] leading-[21px] text-[#e6e6e9]"
               style={{ fontFamily: FONT }}
             >
               Done
@@ -1969,42 +2332,53 @@ function WorkEditSheet({
         </div>
 
         {/* Body */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-3 pb-6">
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
-            <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            >
-              COMPANY NAME
-            </span>
-            <input
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder="Enter company name"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            />
-          </label>
+        {/* Body 395px: 12px inset, content 337px, 46px bottom */}
+        <div className="crcle-work-body flex h-[395px] min-h-0 shrink-0 flex-col gap-4 overflow-y-auto p-3 pb-[46px]">
+          <div className="flex w-full items-start gap-2">
+            <label className="flex min-w-0 flex-1 flex-col gap-1">
+              <span
+                className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                COMPANY NAME
+              </span>
+              <input
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Crcle"
+                className="crcle-work-field crcle-work-field--company w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                style={{ fontFamily: FONT }}
+              />
+            </label>
 
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
             <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+              className="crcle-work-at mt-[19px] flex h-[46px] shrink-0 items-center text-[13px] leading-none text-[#b1b1bc]"
               style={{ fontFamily: FONT }}
+              aria-hidden
             >
-              ROLE/TITLE
+              @
             </span>
-            <input
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              placeholder="Enter job role"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-              style={{ fontFamily: FONT }}
-            />
-          </label>
 
-          <label className="flex w-full flex-col gap-1 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
+            <label className="flex min-w-0 flex-1 flex-col gap-1">
+              <span
+                className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                ROLE/TITLE
+              </span>
+              <input
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                placeholder="Product Designer"
+                className="crcle-work-field crcle-work-field--role w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                style={{ fontFamily: FONT }}
+              />
+            </label>
+          </div>
+
+          <label className="flex w-full flex-col gap-1">
             <span
-              className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+              className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
               style={{ fontFamily: FONT }}
             >
               COMPANY WEBSITE (OPTIONAL)
@@ -2012,111 +2386,83 @@ function WorkEditSheet({
             <input
               value={website}
               onChange={(e) => setWebsite(e.target.value)}
-              placeholder="E.g Odicci.com"
-              className="w-full rounded-[12px] bg-[#010211] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+              placeholder="Www.Crcle.com"
+              className="crcle-work-field crcle-work-field--website w-full rounded-[18px] bg-[rgba(247,246,242,0.2)] px-4 py-[14px] text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
               style={{ fontFamily: FONT }}
             />
           </label>
 
-          <div className="flex w-full flex-col gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-3">
-            <div className="flex w-full items-start gap-2">
-              <span
-                className="min-w-0 flex-1 text-[11px] leading-[1.4] text-[#b1b1bc]"
-                style={{ fontFamily: FONT }}
-              >
-                LOGO PREVIEW
-              </span>
-              <button
-                type="button"
-                aria-label="Clear logo"
-                onClick={clearLogo}
-                className="flex size-4 shrink-0 items-center justify-center"
-              >
-                <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
-              </button>
-            </div>
+          {/* Logo preview card */}
+          <div className="crcle-work-card flex w-full flex-col gap-2 rounded-[18px] bg-[rgba(253,252,251,0.2)] p-3">
+            <span
+              className="crcle-work-label text-[11px] leading-[1.4] text-[#f7f6f2]"
+              style={{ fontFamily: FONT }}
+            >
+              LOGO PREVIEW
+            </span>
 
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-4">
-                <div className="flex size-[46px] shrink-0 items-center justify-center overflow-hidden rounded-[12px] bg-[#010211]">
-                  {logoUploaded ? (
-                    <img
-                      alt=""
-                      src={workMarkIcon}
-                      className="size-6 object-contain"
-                      draggable={false}
-                    />
-                  ) : (
-                    <img
-                      alt=""
-                      src={workLogoPreviewIcon}
-                      className="h-[17px] w-4 object-contain opacity-70"
-                      draggable={false}
-                    />
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLogoUploaded(true)}
-                  className="rounded-[24px] border border-[rgba(247,246,242,0.35)] bg-[rgba(247,246,242,0.12)] px-3 py-1.5"
-                >
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#f7f6f2]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    Upload logo image
-                  </span>
-                </button>
-              </div>
-              {logoUploaded ? (
-                <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex w-full items-start gap-4">
+              <div className="crcle-work-mark flex size-[86px] shrink-0 items-center justify-center rounded-[19px] bg-[#02031d]">
+                {logoUploaded ? (
                   <img
                     alt=""
-                    src={logoRadioDotIcon}
-                    className="size-5 object-contain"
+                    src={editWorkMarkIcon}
+                    className="h-[41px] w-[39px] object-contain"
                     draggable={false}
                   />
+                ) : (
+                  <img
+                    alt=""
+                    src={workLogoPreviewIcon}
+                    className="h-[17px] w-4 object-contain opacity-70"
+                    draggable={false}
+                  />
+                )}
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-2 py-1">
+                <p
+                  className="crcle-work-heading text-[24px] font-medium leading-[1.2] text-[#f7f6f2]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Make you your mark.
+                </p>
+                {logoUploaded ? (
                   <span
-                    className="text-[11px] leading-[1.4] text-[#f7f6f2]"
+                    className="text-[11px] leading-[1.2] text-[#0fc950]"
                     style={{ fontFamily: FONT }}
                   >
-                    Logo uploaded
+                    Ready to publish
                   </span>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
 
-            <button
-              type="button"
-              onClick={clearLogo}
-              className="flex w-full items-center justify-center rounded-[30px] border border-[#ffb0b0] px-2.5 py-1"
-            >
-              <span
-                className="text-[13px] leading-[1.4] text-[#bf0000]"
+            <div className="crcle-work-actions flex w-full items-center gap-6">
+              <button
+                type="button"
+                onClick={() => setLogoUploaded(true)}
+                className="crcle-work-upload flex min-w-0 flex-1 items-center justify-center rounded-[24px] border border-[#deddda] bg-[#f7f6f2] px-3 py-1.5"
+              >
+                <span
+                  className="crcle-work-upload-text text-[16px] leading-[1.4] whitespace-nowrap text-[#030426]"
+                  style={{ fontFamily: FONT }}
+                >
+                  Upload logo image
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={clearLogo}
+                className="crcle-work-remove shrink-0 text-[16px] leading-[1.4] text-[#f7f6f2]"
                 style={{ fontFamily: FONT }}
               >
                 Remove
-              </span>
-            </button>
+              </button>
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={applyPreset}
-            className="self-start rounded-[20px] border border-[rgba(247,246,242,0.35)] bg-[rgba(247,246,242,0.2)] px-3 py-1.5 text-[11px] leading-[1.4] text-[#f7f6f2] transition hover:bg-[rgba(247,246,242,0.28)]"
-            style={{ fontFamily: FONT }}
-          >
-            Use Startup preset
-          </button>
-
-          <p
-            className="w-full rounded-[14px] bg-[rgba(247,246,242,0.2)] px-3 py-2 text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
-            style={{ fontFamily: FONT }}
-          >
-            This helps find common ground and start conversations
-          </p>
         </div>
-      </motion.div>
+        </div>
+      </div>
     </CrclePhoneOverlay>
   );
 }
@@ -2180,240 +2526,252 @@ function EducationHistorySheet({
       aria-label="Edit Education History"
       onClick={onClose}
     >
-      <motion.div
-        initial={{ y: 40 }}
-        animate={{ y: 0 }}
-        exit={{ y: 28 }}
-        transition={{ duration: 0.28, ease: EASE }}
-        className="relative flex max-h-[86%] w-full flex-col overflow-hidden rounded-t-[16px] border border-[rgba(255,255,255,0.3)] border-b-0 bg-[rgba(1,2,17,0.8)]"
+      <div
+        className="crcle-edit-sheet crcle-edu-sheet relative w-full overflow-hidden rounded-t-[16px] [aspect-ratio:402/645]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header — Figma 866:243243 */}
-        <div className="relative flex h-[62px] shrink-0 items-center justify-between border-b border-[rgba(255,255,255,0.3)] px-[17px] pt-px">
-          <img
-            alt=""
-            src={eduDragHandleIcon}
-            className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
-            draggable={false}
-          />
-          <div className="flex items-center gap-2">
+        {/* Figma 866:242242 — 402×645 frame, scaled to the 392px phone screen */}
+        <div
+          className="crcle-edu-frame absolute left-0 top-0 flex h-[645px] w-[402px] origin-top-left flex-col"
+          style={{ transform: "scale(0.975124)" }}
+        >
+          {/* Header — Figma 866:243243 */}
+          <div className="crcle-edu-header backdrop-blur-[12px] relative flex h-[62px] shrink-0 items-center justify-between rounded-t-[16px] border-l border-r border-t border-solid border-[rgba(255,255,255,0.3)] bg-[rgba(1,2,17,0.8)] pl-4 pr-4 pt-px">
+            <div className="flex items-center gap-2">
+              <img
+                alt=""
+                src={eduGraduationIcon}
+                className="crcle-edu-icon crcle-edu-icon--dark size-5 object-contain"
+                draggable={false}
+                />
+              <img
+                alt=""
+                src={eduGraduationLightIcon}
+                className="crcle-edu-icon crcle-edu-icon--light size-5 object-contain"
+                draggable={false}
+                />
+              <p
+                className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
+                style={{ fontFamily: FONT }}
+              >
+                Edit Education History
+              </p>
+            </div>
             <img
               alt=""
-              src={eduGraduationIcon}
-              className="size-5 object-contain"
+              src={eduDragHandleIcon}
+              className="pointer-events-none absolute left-1/2 top-[7px] h-1 w-9 -translate-x-1/2 object-contain"
               draggable={false}
             />
-            <p
-              className="whitespace-nowrap text-[18px] leading-[27px] text-[#f7f6f2]"
-              style={{ fontFamily: FONT }}
+            <button
+              type="button"
+              onClick={handleDone}
+              data-demo-target="sheet-close"
+              className="crcle-edit-done flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
             >
-              Edit Education History
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleDone}
-            className="flex h-[37px] w-[72px] items-center justify-center rounded-[20px] bg-[rgba(247,246,242,0.2)]"
-          >
-            <span
-              className="text-[14px] leading-[21px] text-[#e6e6e9]"
-              style={{ fontFamily: FONT }}
-            >
-              Done
-            </span>
-          </button>
-        </div>
-
-        {/* Body — Figma 866:243253 */}
-        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-3 pb-6">
-          <div className="flex flex-col gap-2">
-            {entries.map((entry, index) => (
-              <div
-                key={`${entry.school}-${index}`}
-                className="flex w-full items-start justify-end gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-2"
+              <span
+                className="text-[14px] leading-[21px] text-[#e6e6e9]"
+                style={{ fontFamily: FONT }}
               >
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">
-                    <img
-                      alt=""
-                      src={loughboroughCrest}
-                      className="size-6 object-contain"
-                      draggable={false}
-                    />
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col items-start leading-[1.4]">
-                    <p
-                      className="w-full text-[16px] font-semibold text-white"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.school}
-                    </p>
-                    <p
-                      className="w-full text-[11px] text-[#f7f6f2]"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.degree}
-                    </p>
-                    <p
-                      className="w-full text-[11px] text-[#99a1af]"
-                      style={{ fontFamily: FONT }}
-                    >
-                      {entry.years}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Remove education"
-                  onClick={() => setEntries((prev) => prev.filter((_, i) => i !== index))}
-                  className="mt-0.5 flex size-4 shrink-0 items-center justify-center"
-                >
-                  <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
-                </button>
-              </div>
-            ))}
+                Done
+              </span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddEducation}
-            className="flex items-center gap-2 self-start"
-          >
-            <img alt="" src={eduPlusIcon} className="size-4 object-contain" draggable={false} />
-            <span
-              className="text-[13px] leading-[1.4] text-[#f7f6f2]"
-              style={{ fontFamily: FONT }}
-            >
-              Add Education
-            </span>
-          </button>
-
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <label className="flex w-full flex-col gap-1">
-                <span
-                  className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                  style={{ fontFamily: FONT }}
+          {/* Body — Figma 866:243253 */}
+          <div className="crcle-edu-body backdrop-blur-[18px] flex min-h-0 flex-1 flex-col gap-9 overflow-y-auto bg-[rgba(1,2,17,0.8)] px-4 pb-[14px] pt-4">
+            {/* Saved education — Figma 866:243254 */}
+            <div className="flex w-full flex-col gap-4">
+              {entries.map((entry, index) => (
+                <div
+                  key={`${entry.school}-${index}`}
+                  className="crcle-edu-card flex w-full items-start justify-end gap-2 rounded-[14px] bg-[rgba(247,246,242,0.2)] p-2"
                 >
-                  UNIVERSITY
-                </span>
-                <input
-                  value={university}
-                  onChange={(e) => setUniversity(e.target.value)}
-                  placeholder="Enter university"
-                  className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                  style={{ fontFamily: FONT }}
-                />
-              </label>
-
-              <div className="flex gap-2">
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] bg-white">
+                      <img
+                        alt=""
+                        src={loughboroughCrest}
+                        className="size-6 object-contain"
+                        draggable={false}
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col items-start leading-[1.4]">
+                      <p
+                        className="w-full text-[16px] font-semibold text-white"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.school}
+                      </p>
+                      <p
+                        className="w-full text-[11px] text-[#f7f6f2]"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.degree}
+                      </p>
+                      <p
+                        className="w-full text-[11px] text-[#99a1af]"
+                        style={{ fontFamily: FONT }}
+                      >
+                        {entry.years}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Remove education"
+                    onClick={() => setEntries((prev) => prev.filter((_, i) => i !== index))}
+                    className="flex size-4 shrink-0 items-center justify-center"
                   >
-                    DEGREE
-                  </span>
-                  <input
-                    value={degree}
-                    onChange={(e) => setDegree(e.target.value)}
-                    placeholder="E.g. BSc"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    FIELD OF STUDY
-                  </span>
-                  <input
-                    value={fieldOfStudy}
-                    onChange={(e) => setFieldOfStudy(e.target.value)}
-                    placeholder="E.g. Industrial Design"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-              </div>
-
-              <div className="flex gap-2">
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    START YEAR*
-                  </span>
-                  <input
-                    value={startYear}
-                    onChange={(e) => setStartYear(e.target.value)}
-                    placeholder="E.g. 2019"
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-                <label className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span
-                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
-                    style={{ fontFamily: FONT }}
-                  >
-                    END YEAR*
-                  </span>
-                  <input
-                    value={endYear}
-                    onChange={(e) => setEndYear(e.target.value)}
-                    placeholder="E.g. 2022"
-                    disabled={currentlyStudying}
-                    className="w-full rounded-[12px] bg-[#02031d] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc] disabled:opacity-40"
-                    style={{ fontFamily: FONT }}
-                  />
-                </label>
-              </div>
+                    <img alt="" src={trashIcon} className="size-4 object-contain" draggable={false} />
+                  </button>
+                </div>
+              ))}
             </div>
 
             <button
               type="button"
-              onClick={() =>
-                setCurrentlyStudying((v) => {
-                  const next = !v;
-                  if (next) setEndYear("");
-                  return next;
-                })
-              }
-              className="flex h-4 w-[322px] max-w-full items-center gap-1"
-              aria-pressed={currentlyStudying}
+              onClick={handleAddEducation}
+              className="flex items-center gap-2 self-start"
             >
-              <span
-                className={`flex size-4 shrink-0 items-center justify-center rounded border border-solid ${
-                  currentlyStudying
-                    ? "border-[#f7f6f2] bg-[rgba(247,246,242,0.2)]"
-                    : "border-[#b1b1bc] bg-transparent"
-                }`}
-              >
-                {currentlyStudying ? (
-                  <span className="size-2 rounded-[1px] bg-[#f7f6f2]" />
-                ) : null}
-              </span>
+              <img alt="" src={eduPlusIcon} className="crcle-edu-icon crcle-edu-icon--dark size-4 object-contain" draggable={false} />
+              <img alt="" src={eduPlusLightIcon} className="crcle-edu-icon crcle-edu-icon--light size-4 object-contain" draggable={false} />
               <span
                 className="text-[13px] leading-[1.4] text-[#f7f6f2]"
                 style={{ fontFamily: FONT }}
               >
-                I currently study here
+                Add Education
               </span>
             </button>
 
-            <p
-              className="w-full text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
-              style={{ fontFamily: FONT }}
-            >
-              Students see other students first - great for campus connections
-            </p>
+            {/* Form — Figma 866:243289 */}
+            <div className="crcle-edu-form flex w-full flex-col gap-6">
+              <div className="crcle-edu-fields flex w-full flex-col gap-2">
+                <label className="flex w-full flex-col gap-1">
+                  <span
+                    className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                    style={{ fontFamily: FONT }}
+                  >
+                    UNIVERSITY
+                  </span>
+                  <input
+                    value={university}
+                    onChange={(e) => setUniversity(e.target.value)}
+                    placeholder="Enter university"
+                    className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                    style={{ fontFamily: FONT }}
+                  />
+                </label>
+
+                <div className="flex w-full gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      DEGREE
+                    </span>
+                    <input
+                      value={degree}
+                      onChange={(e) => setDegree(e.target.value)}
+                      placeholder="E.g. BSc"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      FIELD OF STUDY
+                    </span>
+                    <input
+                      value={fieldOfStudy}
+                      onChange={(e) => setFieldOfStudy(e.target.value)}
+                      placeholder="E.g. Industrial Design"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                </div>
+
+                <div className="flex w-full gap-2">
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      START YEAR*
+                    </span>
+                    <input
+                      value={startYear}
+                      onChange={(e) => setStartYear(e.target.value)}
+                      placeholder="E.g. 2019"
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                  <label className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[#b1b1bc]"
+                      style={{ fontFamily: FONT }}
+                    >
+                      END YEAR*
+                    </span>
+                    <input
+                      value={endYear}
+                      onChange={(e) => setEndYear(e.target.value)}
+                      placeholder="E.g. 2022"
+                      disabled={currentlyStudying}
+                      className="w-full rounded-[12px] bg-[rgba(247,246,242,0.07)] px-4 py-3 text-[13px] leading-[1.4] text-[#f7f6f2] outline-none placeholder:text-[#b1b1bc] disabled:opacity-40"
+                      style={{ fontFamily: FONT }}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentlyStudying((v) => {
+                    const next = !v;
+                    if (next) setEndYear("");
+                    return next;
+                  })
+                }
+                className="flex h-4 max-w-full items-center gap-3 self-start"
+                aria-pressed={currentlyStudying}
+              >
+                <span
+                  className={`flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-solid ${
+                    currentlyStudying
+                      ? "border-[#f7f6f2] bg-[rgba(247,246,242,0.2)]"
+                      : "border-[#b1b1bc] bg-transparent"
+                  }`}
+                >
+                  {currentlyStudying ? (
+                    <span className="size-2 rounded-[1px] bg-[#f7f6f2]" />
+                  ) : null}
+                </span>
+                <span
+                  className="text-[13px] leading-[1.4] text-[#f7f6f2]"
+                  style={{ fontFamily: FONT }}
+                >
+                  I currently study here
+                </span>
+              </button>
+
+              <p
+                className="w-full text-center text-[12px] font-light leading-[18px] text-[rgba(247,246,242,0.6)]"
+                style={{ fontFamily: FONT }}
+              >
+                Students see other students first - great for campus connections
+              </p>
+            </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </CrclePhoneOverlay>
   );
 }
@@ -2557,9 +2915,10 @@ function SheetShell({
         animate={{ y: 0 }}
         exit={{ y: 28 }}
         transition={{ duration: 0.28, ease: EASE }}
-        className="relative flex max-h-[78%] flex-col overflow-hidden rounded-t-[28px] border border-[rgba(247,246,242,0.12)] border-b-0 bg-[rgba(2,2,23,0.94)] px-4 pb-8 pt-4"
+        className="relative flex max-h-[78%] flex-col overflow-hidden rounded-t-[28px] border border-[rgba(255,255,255,0.3)] border-b-0 px-4 pb-8 pt-4"
       >
-        <div className="mb-4 flex items-start justify-between gap-3">
+        <div aria-hidden className="crcle-sheet-frost--dark pointer-events-none absolute inset-0 rounded-t-[28px]" />
+        <div className="relative z-[1] mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-[18px] font-medium text-[#f7f6f2]" style={{ fontFamily: FONT }}>
               {title}
@@ -2585,21 +2944,7 @@ function SheetShell({
             </button>
           )}
         </div>
-        <div className="min-h-0 overflow-y-auto">{children}</div>
-        <button
-          type="button"
-          aria-label="Close sheet"
-          onClick={onClose}
-          className="crcle-glass-btn crcle-glass-btn--frost relative mx-auto mt-4 flex h-10 w-[60px] items-center justify-center overflow-hidden rounded-[24px]"
-        >
-          <div className="dock-glass-lens opacity-40" aria-hidden />
-          <img
-            alt=""
-            src={locusCloseIcon}
-            className="relative z-[1] size-6 object-contain"
-            draggable={false}
-          />
-        </button>
+        <div className="relative z-[1] min-h-0 overflow-y-auto">{children}</div>
       </motion.div>
     </CrclePhoneOverlay>
   );

@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { syncSafeViewportCssVar } from "../lib/clamp-viewport-height";
 
 function NotFoundComponent() {
   return (
@@ -106,13 +107,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Inter:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@500;700&family=Montserrat:wght@300;400;500;600&family=Poppins:wght@400;500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
     scripts: [
       {
+        // Land on the hero before the browser paints a restored or hashed #work position.
+        children:
+          '(function(){try{history.scrollRestoration="manual"}catch(e){}if(location.hash==="#work"){history.replaceState(null,"",location.pathname+location.search)}scrollTo(0,0)})();',
+      },
+      {
+        // Puts the personal mark back if a sync swaps the tab icon for Lovable's heart.
+        children:
+          '(function(){var SVG="/favicon.svg",PNG="/favicon-32.png",APPLE="/apple-touch-icon.png";function lock(){var links=document.querySelectorAll(\'link[rel*="icon"]\'),saw=false;for(var i=0;i<links.length;i++){var link=links[i],rel=(link.getAttribute("rel")||"").toLowerCase(),href=link.getAttribute("href")||"";if(rel.indexOf("apple")!==-1){if(href!==APPLE)link.setAttribute("href",APPLE);continue}if(href===SVG){saw=true;continue}if(href===PNG)continue;link.setAttribute("rel","icon");link.setAttribute("type","image/svg+xml");if(link.getAttribute("href")!==SVG)link.setAttribute("href",SVG);saw=true}if(!saw){var icon=document.createElement("link");icon.rel="icon";icon.type="image/svg+xml";icon.href=SVG;document.head.appendChild(icon)}}lock();new MutationObserver(lock).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:["href","rel"]})})();',
+      },
+      {
         // Sizes the interactive hero's fallback grid before hydration so it doesn't flash 12 rows.
         children:
-          '(function(){var pad=2,gap=2,w=document.documentElement.clientWidth,h=window.innerHeight,innerW=Math.max(0,w-pad*2),innerH=Math.max(0,h-pad*2),cols=w<640?Math.max(4,Math.round((innerW+gap)/66)):14,cellW=(innerW-gap*(cols-1))/cols,rows=Math.max(1,Math.round((innerH+gap)/(cellW+gap))),cellH=(innerH-gap*(rows-1))/rows,root=document.documentElement;root.style.setProperty("--hero-cols",String(cols));root.style.setProperty("--hero-rows",String(rows));root.style.setProperty("--hero-cell-w",cellW+"px");root.style.setProperty("--hero-cell-h",cellH+"px");})();',
+          '(function(){var pad=2,gap=2,w=document.documentElement.clientWidth,rawH=window.visualViewport&&window.visualViewport.height||window.innerHeight,cap=Math.max(480,Math.min(4096,Math.round(((window.screen&&window.screen.height)||900)*1.5))),h=Math.min(Math.max(0,Math.round(rawH||0)),cap)||Math.min(cap,Math.round(window.innerHeight)||844),innerW=Math.max(0,w-pad*2),innerH=Math.max(0,h-pad*2),cols=w<640?Math.max(4,Math.round((innerW+gap)/66)):14,cellW=(innerW-gap*(cols-1))/cols,rows=Math.min(48,Math.max(1,Math.round((innerH+gap)/(cellW+gap)))),cellH=(innerH-gap*(rows-1))/rows,root=document.documentElement;root.style.setProperty("--hero-cols",String(cols));root.style.setProperty("--hero-rows",String(rows));root.style.setProperty("--hero-cell-w",cellW+"px");root.style.setProperty("--hero-cell-h",cellH+"px");root.style.setProperty("--safe-viewport-h",h+"px");})();',
       },
     ],
   }),
@@ -124,7 +137,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The inline head script writes hero grid vars onto <html> before hydration.
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
@@ -138,6 +152,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const sync = () => syncSafeViewportCssVar();
+    sync();
+    window.visualViewport?.addEventListener("resize", sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

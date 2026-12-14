@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import type { InspectorFrameId } from "./inspectorTypes";
 import { ProductiveWireframePhone } from "./ProductiveWireframePhone";
@@ -17,6 +17,7 @@ import {
 import { INSPECTOR_FRAMES } from "./inspectorTypes";
 import { ProductiveFrameScreen } from "./ProductiveScreens";
 import { ProductiveUnframedArtboard, UNFRAMED_ARTBOARD_W } from "./ProductiveUnframedArtboard";
+import { getDevInspection, setDevInspection, subscribeDevInspection } from "@/components/portfolio/devInspection";
 
 const HORIZONTAL_ORDER = [0, 1, 2, 3, 4, 5] as const;
 const DRAWER_TO_ARTBOARD_GAP = 40;
@@ -33,13 +34,24 @@ const INSPECTOR_ARTBOARD_ZOOM = 0.85;
 export function FirstDesignInspector() {
   const [modalOpen, setModalOpen] = useState(false);
   const [modalFrameIndex, setModalFrameIndex] = useState(0);
-  const [isDevModeActive, setIsDevModeActive] = useState(false);
+  const isDevModeActive = useSyncExternalStore(subscribeDevInspection, getDevInspection, () => false);
   const [activeAnnotationId, setActiveAnnotationId] = useState<string | null>(null);
 
   const [inspectorCamX, setInspectorCamX] = useState(0);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
   const previewPhoneRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (modalOpen) return;
+    const id = window.setTimeout(() => {
+      const el = wrapperRef.current?.querySelector("[data-productive-design-viewport]");
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 36;
+      window.scrollTo({ top: Math.max(0, top) });
+    }, 480);
+    return () => window.clearTimeout(id);
+  }, [modalOpen]);
 
   const frame = INSPECTOR_FRAMES[modalFrameIndex];
   const annotations = frame.annotations ?? [];
@@ -52,7 +64,7 @@ export function FirstDesignInspector() {
       highlightHotspotId={activeAnnotationId}
       onHotspotHover={setActiveAnnotationId}
       isDevModeActive={isDevModeActive}
-      onToggleDevMode={() => setIsDevModeActive((v) => !v)}
+      onToggleDevMode={() => setDevInspection(!getDevInspection())}
       onClose={() => {
         setModalOpen(false);
         setActiveAnnotationId(null);
@@ -98,6 +110,7 @@ export function FirstDesignInspector() {
         : null}
       <ProductiveDesignFileFrame
         key={modalOpen ? `inspector-open-${inspectorCamX}` : "inspector-closed"}
+        frameHeight={874}
         initialCamera={
           modalOpen
             ? { x: inspectorCamX, y: 0, z: INSPECTOR_ARTBOARD_ZOOM }
@@ -176,15 +189,22 @@ function WireframePhone({
   );
 
   if (interactive && onClick) {
+    // Not a <button>: the artboard contains buttons, and nested buttons break SSR hydration.
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={onClick}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          onClick();
+        }}
         className="shrink-0 cursor-pointer rounded-[58px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1b1b1b]"
         aria-label={ariaLabel}
       >
         {phone}
-      </button>
+      </div>
     );
   }
 

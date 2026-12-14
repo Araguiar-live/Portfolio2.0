@@ -1,75 +1,169 @@
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  ChevronDown,
-  Github,
-  Linkedin,
-  Mail,
-  Moon,
-  Phone,
-  Sun,
-} from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 
 /**
- * Sidebar — right-side flyout styled as an IDE Inspector / Dev Console panel.
- * Trigger lives in Index (top-right logo pill); this only renders the drawer.
+ * Resume on the sand tile field. Paper columns sit on the tiles.
+ * Dragging the pencil cursor leaves a graphite mark.
  */
 
-const FONT_MONO =
-  "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace";
+const EMAIL = "A.rafaela.aguiar@outlook.com";
+const PHONE_LABEL = "07931256050";
+const PHONE_HREF = "tel:+447931256050";
+const LINKEDIN = "https://www.linkedin.com/";
+const RESUME_HREF = "/Ana-Rafaela%20Aguiar%20-%20Product%20Designer%20Resume.pdf";
+
 export const SIDEBAR_PANEL_ID = "profile-sidebar-panel";
 
-const CONTACT = {
-  email: "hello@example.com",
-  phone: "+44 0000 000000",
-  linkedin: "https://www.linkedin.com/",
-  github: "https://github.com/",
-} as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
+const PENCIL_CURSOR = 'url("/cursors/pencil-cursor.svg") 1 37, auto';
 
-interface Experience {
+type Role = {
   id: string;
-  company: string;
-  role: string;
-  dates: string;
-  summary: string;
+  index: string;
+  name: string;
+  meta: string;
+  summary: ReactNode;
+  bullets: ReactNode[];
+};
+
+function strong(text: string) {
+  return <strong className="font-bold text-[#1d3b51]">{text}</strong>;
 }
 
-const EXPERIENCE: Experience[] = [
+const ROLES: Role[] = [
   {
-    id: "odicci-pd",
-    company: "Odicci",
-    role: "Product Designer (Sole Designer)",
-    dates: "Feb 2026 – Present",
-    summary:
-      "Leading end-to-end product design across onboarding, brand systems, and core workspace flows.",
-  },
-  {
-    id: "odicci-intern",
-    company: "Odicci",
-    role: "UX/UI Intern",
-    dates: "Aug 2025 – Feb 2026",
-    summary:
-      "Shipped UX/UI across B2B SaaS surfaces and contributed to the design system before promotion.",
+    id: "odicci",
+    index: "01",
+    name: "Odicci",
+    meta: "Product Designer · Aug 2025 – Aug 2026 · Hybrid (Promoted from UX/UI Intern)",
+    summary: (
+      <>
+        Sole product designer across the entire B2B SaaS platform, keeping design delivery{" "}
+        {strong("3 months ahead")} of a 2-person engineering team from discovery through developer
+        handoff.
+      </>
+    ),
+    bullets: [
+      "Redesigned core infrastructure and gamification engines (onboarding, live interactive template libraries, analytics dashboards, API integrations, and conditional prize logic).",
+      <>
+        Rebuilt SSO flows and added strategic loading cues,{" "}
+        {strong("dropping loading-related user complaints to zero")}.
+      </>,
+      "Engineered a tokenised handoff framework (covering UI primitives, spacing, destinations, and ARIA logic) and pre-publishing validation gates to eliminate deployment and engineering errors.",
+    ],
   },
   {
     id: "crcle",
-    company: "CRCLE",
-    role: "Product Designer (Part-time)",
-    dates: "Dec 2025 – Present",
-    summary:
-      "Owning navigation and unified messaging for a live social product under a tight V2 timeline.",
+    index: "02",
+    name: "CRCLE",
+    meta: "Product Designer · Dec 2025 – Present · Remote (Part-Time)",
+    summary: (
+      <>
+        Architected the complete 0-to-1 V1 mobile product from onboarding to engineering handoff in{" "}
+        {strong("3 months")}.
+      </>
+    ),
+    bullets: [
+      'Designed core social discovery and privacy mechanics, including customizable Bento profile grids, the "Locus" calendar-integrated invitation system, and a real-time Incognito Mode.',
+      'Built the "In the Area" live proximity alert framework and the Signal Intercept compatibility vetting drawer.',
+      "Delivered high-fidelity interactive prototypes backed by WCAG-compliant design tokens for seamless developer execution.",
+    ],
   },
   {
     id: "bending-spoons",
-    company: "Bending Spoons",
-    role: "First Design Participant",
-    dates: "June 2026",
+    index: "03",
+    name: "Bending Spoons",
+    meta: "Product Designer · June 2026 · Milan HQ",
+    summary: (
+      <>
+        Selected as {strong("1 of 20")} rising European product designers out of a multi-stage logic
+        and execution screening to build an end-to-end digital product under tight time constraints.
+      </>
+    ),
+    bullets: [
+      "Executed rapid JTBD/use-case mapping and high-fidelity UI/UX prototyping on a complex Bending Spoons product brief with 1:1 mentorship from senior design leads.",
+      "Pitched fully functional interactive prototypes and product strategy directly to senior product executives and engineering stakeholders.",
+    ],
+  },
+  {
+    id: "hybytes",
+    index: "04",
+    name: "Hybytes",
+    meta: "Product Designer · Oct 2024 – Apr 2025 · Remote",
     summary:
-      "Selected for the First Design challenge and retreat among a small European cohort.",
+      "Embedded within an Agile product team to design and test user-centred features across desktop and mobile applications.",
+    bullets: [
+      "Produced wireframes, high-fidelity prototypes, and usability testing syntheses to validate user flows.",
+      "Collaborated directly with engineers in sprint planning and technical reviews to align UI solutions with performance and scalability constraints.",
+    ],
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const SKILLS = [
+  "0→1 product design",
+  "Design systems",
+  "Interactive prototyping",
+  "Accessibility",
+  "Developer handoff",
+  "JTBD mapping",
+];
+
+const TOOLS = ["Figma", "Prototypes", "Design tokens", "WCAG"];
+
+function Pin({ color, light }: { color: string; light: string }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="pointer-events-none absolute -top-3 left-7 z-20 size-6"
+    >
+      <circle cx="12" cy="12" r="12" fill={`url(#${id})`} fillOpacity="0.923" />
+      <circle cx="12" cy="12" r="11.75" fill="none" stroke={color} strokeOpacity="0.923" strokeWidth="0.5" />
+      <defs>
+        <linearGradient id={id} x1="12" y1="0" x2="12" y2="24" gradientUnits="userSpaceOnUse">
+          <stop stopColor={color} />
+          <stop offset="1" stopColor={light} stopOpacity="0.559" />
+        </linearGradient>
+      </defs>
+    </svg>
+  );
+}
+
+function Paper({
+  tilt,
+  pin,
+  frost,
+  className = "",
+  children,
+}: {
+  tilt: number;
+  pin: { color: string; light: string };
+  /** Paper opacity. When set, the sheet is frosted over the tile field. */
+  frost?: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <article
+      className={`group relative [rotate:var(--pin-tilt)] select-text rounded-[16px] px-5 py-5 text-[#1d3b51] shadow-[0_8px_16px_rgba(48,36,24,0.08)] ${frost == null ? "bg-[#fbfaf6]" : ""} ${className}`}
+      style={{
+        ["--pin-tilt" as string]: `${tilt}deg`,
+        ...(frost == null
+          ? {}
+          : {
+              backgroundColor: "#fbfaf6",
+              backgroundImage: `linear-gradient(rgba(251, 250, 246, ${frost}), rgba(251, 250, 246, ${frost})), url("/resume-sand-field.svg")`,
+              backgroundSize: "auto, 90px 90px",
+              backgroundRepeat: "no-repeat, repeat",
+            }),
+      }}
+    >
+      <Pin color={pin.color} light={pin.light} />
+      {children}
+    </article>
+  );
+}
 
 export function Sidebar({
   open,
@@ -78,317 +172,309 @@ export function Sidebar({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [openId, setOpenId] = useState<string | null>(EXPERIENCE[0]?.id ?? null);
-  const isDark = theme === "dark";
+  const [copied, setCopied] = useState(false);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(false);
+  const last = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!open) return;
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onOpenChange(false);
     };
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onOpenChange]);
 
-  return (
-    <div style={{ fontFamily: FONT_MONO }}>
-      <AnimatePresence>
-        {open && (
-          <>
-            <motion.button
-              type="button"
-              key="sidebar-backdrop"
-              aria-label="Dismiss profile menu"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22, ease: EASE }}
-              onClick={() => onOpenChange(false)}
-              className="fixed inset-0 z-[100] cursor-default border-0 bg-zinc-950/40 backdrop-blur-[4px]"
-            />
+  const fitCanvas = () => {
+    const board = boardRef.current;
+    const canvas = canvasRef.current;
+    if (!board || !canvas) return;
+    const rect = board.getBoundingClientRect();
+    const nextW = Math.max(1, Math.round(rect.width));
+    const nextH = Math.max(1, Math.round(rect.height));
+    if (canvas.width === nextW && canvas.height === nextH) return;
+    canvas.width = nextW;
+    canvas.height = nextH;
+  };
 
+  const point = (event: ReactPointerEvent<HTMLElement>) => {
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  const stroke = (event: ReactPointerEvent<HTMLElement>) => {
+    const ctx = canvasRef.current?.getContext("2d");
+    const from = last.current;
+    if (!ctx || !from) return;
+    const to = point(event);
+    if (!to) return;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 2.25;
+    ctx.strokeStyle = "rgba(42, 36, 28, 0.82)";
+    ctx.globalCompositeOperation = "source-over";
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+    last.current = to;
+  };
+
+  const clearMarks = () => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      {open ? (
+        <>
+          <motion.button
+            type="button"
+            key="sidebar-backdrop"
+            aria-label="Dismiss profile menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: EASE }}
+            onClick={() => onOpenChange(false)}
+            className="fixed inset-0 z-[140] cursor-default border-0 bg-transparent"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-white/40 backdrop-blur-[16px] [-webkit-backdrop-filter:blur(16px)]"
+            />
+          </motion.button>
+
+          <div className="pointer-events-none fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5">
             <motion.aside
               key="sidebar-panel"
               id={SIDEBAR_PANEL_ID}
               role="dialog"
               aria-modal="true"
-              aria-label="Profile sidebar"
-              initial={{ x: "110%", opacity: 0.85 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: "110%", opacity: 0.85 }}
-              transition={{ duration: 0.34, ease: EASE }}
-              className="fixed right-4 top-20 z-[105] flex h-[calc(100vh-6.5rem)] w-[min(300px,calc(100vw-2rem))] flex-col sm:right-6 sm:w-[320px]"
+              aria-label="Resume"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16, ease: EASE }}
+              className="pointer-events-auto relative flex h-[min(989px,calc(100dvh-1.5rem))] w-[min(1242px,96vw)] flex-col overflow-hidden rounded-[28px] border-0 bg-[#DDD9C6] p-[2px] shadow-[0_28px_70px_rgba(29,59,81,0.12)]"
+              style={{
+                cursor: PENCIL_CURSOR,
+                backgroundImage: 'url("/resume-sand-field.svg"), linear-gradient(#DDD9C6, #DDD9C6)',
+                backgroundSize: "90px 90px, auto",
+                backgroundRepeat: "repeat, no-repeat",
+                backgroundClip: "content-box, border-box",
+                backgroundOrigin: "content-box, border-box",
+              }}
+              onPointerDown={(event) => {
+                if ((event.target as HTMLElement).closest("a, button")) return;
+                fitCanvas();
+                const start = point(event);
+                if (!start) return;
+                drawing.current = true;
+                last.current = start;
+              }}
+              onPointerMove={(event) => {
+                if (!drawing.current) return;
+                stroke(event);
+              }}
+              onPointerUp={() => {
+                drawing.current = false;
+                last.current = null;
+              }}
+              onPointerLeave={() => {
+                drawing.current = false;
+                last.current = null;
+              }}
             >
-              <div
-                className={`flex h-full flex-col overflow-hidden rounded-md border shadow-2xl transition-colors duration-300 ${
-                  isDark
-                    ? "border-white/10 bg-[#0c0e12] text-zinc-100 shadow-black/50"
-                    : "border-zinc-300/80 bg-[#f4f5f7] text-zinc-900 shadow-slate-900/15"
-                }`}
-              >
-                {/* Title bar */}
-                <div
-                  className={`flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 ${
-                    isDark ? "border-white/10 bg-[#12151b]" : "border-zinc-300/70 bg-[#e8eaee]"
-                  }`}
-                >
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span
-                      className={`font-mono text-[10px] tracking-[0.14em] uppercase ${
-                        isDark ? "text-zinc-500" : "text-zinc-500"
-                      }`}
-                    >
-                      // INSPECTOR
-                    </span>
-                    <span
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[9px] tracking-wider ${
-                        isDark
-                          ? "border-white/10 bg-white/5 text-zinc-400"
-                          : "border-zinc-300 bg-white/70 text-zinc-500"
-                      }`}
-                    >
-                      v1.0
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-                    className={`flex size-7 shrink-0 items-center justify-center rounded border transition-colors ${
-                      isDark
-                        ? "border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-zinc-200"
-                        : "border-zinc-300 bg-white/80 text-zinc-500 hover:border-zinc-400 hover:text-zinc-800"
-                    }`}
-                    aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                  >
-                    {isDark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
-                  </button>
-                </div>
+              <div ref={boardRef} className="relative z-10 min-h-0 flex-1">
+                <div className="relative z-10 h-full overflow-y-auto overscroll-contain px-4 pt-6 pb-6 sm:px-8 sm:pt-8">
+                  <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-2 md:gap-7">
+                    <Paper tilt={-1.2} frost={0.52} pin={{ color: "#ff5126", light: "#ffb199" }} className="border border-[#c4b096] md:col-span-2">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <p className="text-[11px] tracking-[0.16em] text-[#1d3b51]/60 uppercase">
+                            Resume
+                          </p>
+                          <h2 className="mt-1 text-[28px] leading-none font-semibold text-[#1d3b51]">
+                            Ana Rafaela Aguiar
+                          </h2>
+                          <p className="mt-2 max-w-[46ch] text-[15px] leading-[1.5] text-[#1d3b51]">
+                            Multidisciplinary, self-sufficient designer. I build complex B2B
+                            platforms, design systems, and code-backed prototypes from zero to one.
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-2 text-[12px] text-[#1d3b51]">
+                          <span
+                            className="size-2 rounded-full bg-[#0fc972]"
+                            style={{ boxShadow: "0 0 8px #0fc972" }}
+                            aria-hidden
+                          />
+                          Available
+                        </span>
+                      </div>
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <a
+                          href={RESUME_HREF}
+                          download="Ana-Rafaela Aguiar - Product Designer Resume.pdf"
+                          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[12px] border-0 bg-[#2F5BFF] px-5 text-xs font-semibold text-white"
+                        >
+                          Download PDF
+                        </a>
+                        <button
+                          type="button"
+                          onClick={copyEmail}
+                          className="inline-flex h-9 cursor-pointer items-center justify-center rounded-[12px] border-0 bg-[#12d6a0] px-5 text-xs font-semibold text-white"
+                        >
+                          {copied ? "Copied" : "Copy Email"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearMarks}
+                          className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-[12px] border-0 bg-[#f3e7d6] px-5 text-xs font-semibold text-[#1d3b51]"
+                        >
+                          <img src="/cursors/pencil.svg" alt="" className="size-4 -rotate-45" />
+                          Clear
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenChange(false)}
+                          aria-label="Close resume"
+                          className="ml-auto grid size-9 cursor-pointer place-items-center rounded-full border-0 bg-black text-[16px] text-[#fbfaf6]"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </Paper>
 
-                {/* Identity */}
-                <div
-                  className={`shrink-0 border-b px-4 py-4 ${
-                    isDark ? "border-white/10" : "border-zinc-300/70"
-                  }`}
-                >
-                  <h2 className="font-mono text-[14px] font-semibold leading-snug tracking-tight">
-                    Ana-Rafaela Aguiar
-                  </h2>
-                  <p
-                    className={`mt-1 font-mono text-[10px] tracking-[0.16em] uppercase ${
-                      isDark ? "text-zinc-500" : "text-zinc-500"
-                    }`}
-                  >
-                    [PRODUCT_DESIGNER]
-                  </p>
-                  <p
-                    className={`mt-2 font-mono text-[10px] tracking-wide ${
-                      isDark ? "text-emerald-400/80" : "text-emerald-600"
-                    }`}
-                  >
-                    // STATUS · AVAILABLE
-                  </p>
-
-                  <nav className="mt-4 flex flex-wrap gap-1.5" aria-label="Contact">
-                    <ContactChip
-                      href={`mailto:${CONTACT.email}`}
-                      label="Email"
-                      icon={<Mail className="size-3" />}
-                      isDark={isDark}
-                    />
-                    <ContactChip
-                      href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}
-                      label="Phone"
-                      icon={<Phone className="size-3" />}
-                      isDark={isDark}
-                    />
-                    <ContactChip
-                      href={CONTACT.linkedin}
-                      label="LinkedIn"
-                      icon={<Linkedin className="size-3" />}
-                      isDark={isDark}
-                      external
-                    />
-                    <ContactChip
-                      href={CONTACT.github}
-                      label="GitHub"
-                      icon={<Github className="size-3" />}
-                      isDark={isDark}
-                      external
-                    />
-                  </nav>
-                </div>
-
-                {/* Experience inspector list */}
-                <div className="min-h-0 flex-1 overflow-y-auto">
-                  <div
-                    className={`sticky top-0 z-[1] flex items-center justify-between border-b px-4 py-2 ${
-                      isDark
-                        ? "border-white/10 bg-[#12151b]/95"
-                        : "border-zinc-300/70 bg-[#e8eaee]/95"
-                    }`}
-                  >
-                    <span
-                      className={`font-mono text-[10px] font-medium tracking-[0.16em] uppercase ${
-                        isDark ? "text-zinc-500" : "text-zinc-500"
-                      }`}
-                    >
-                      [EXPERIENCE]
-                    </span>
-                    <span
-                      className={`font-mono text-[9px] tracking-wider ${
-                        isDark ? "text-zinc-600" : "text-zinc-400"
-                      }`}
-                    >
-                      {EXPERIENCE.length} NODES
-                    </span>
-                  </div>
-
-                  <ul
-                    className={`divide-y ${isDark ? "divide-white/10" : "divide-zinc-300/70"}`}
-                  >
-                    {EXPERIENCE.map((job, index) => {
-                      const itemOpen = openId === job.id;
-                      return (
-                        <li key={job.id}>
-                          <button
-                            type="button"
-                            onClick={() => setOpenId(itemOpen ? null : job.id)}
-                            aria-expanded={itemOpen}
-                            className={`group w-full px-4 py-3 text-left transition-colors duration-150 ${
-                              itemOpen
-                                ? isDark
-                                  ? "bg-white/[0.06]"
-                                  : "bg-black/[0.04]"
-                                : isDark
-                                  ? "bg-transparent hover:bg-white/[0.04]"
-                                  : "bg-transparent hover:bg-black/[0.03]"
-                            }`}
+                    <Paper tilt={1.1} frost={0.72} pin={{ color: "#0356E5", light: "#3B9EFF" }} className="border border-[#c4b096] md:col-span-2">
+                      <p className="text-[11px] tracking-[0.16em] text-[#1d3b51]/55 uppercase">
+                        Experience
+                      </p>
+                      <div className="mt-3 flex flex-col gap-3">
+                        {ROLES.map((role, index) => (
+                          <div
+                            key={role.id}
+                            className="rounded-[12px] border border-[#f0ebe2] bg-[#ffffff] px-4 py-3 shadow-[0_1px_0_rgba(255,255,255,0.8)]"
+                            style={{ marginLeft: index % 2 === 0 ? 0 : 10 }}
                           >
-                            <div className="flex items-start gap-2.5">
-                              <span
-                                className={`mt-0.5 w-4 shrink-0 font-mono text-[10px] tabular-nums ${
-                                  isDark ? "text-zinc-600" : "text-zinc-400"
-                                }`}
-                              >
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <div className="font-mono text-[12px] font-medium leading-snug tracking-tight">
-                                      {job.company}
-                                    </div>
-                                    <div
-                                      className={`mt-0.5 font-mono text-[10px] leading-snug ${
-                                        isDark ? "text-zinc-400" : "text-zinc-500"
-                                      }`}
-                                    >
-                                      {job.role}
-                                    </div>
-                                  </div>
-                                  <span
-                                    className={`mt-0.5 flex size-4 shrink-0 items-center justify-center border transition-colors ${
-                                      itemOpen
-                                        ? isDark
-                                          ? "border-white/25 bg-white/10 text-zinc-200"
-                                          : "border-zinc-400 bg-black/5 text-zinc-700"
-                                        : isDark
-                                          ? "border-white/10 text-zinc-500 group-hover:border-white/20"
-                                          : "border-zinc-300 text-zinc-400 group-hover:border-zinc-400"
-                                    }`}
-                                  >
-                                    <ChevronDown
-                                      className={`size-3 transition-transform duration-200 ${
-                                        itemOpen ? "rotate-180" : ""
-                                      }`}
-                                      strokeWidth={2}
-                                    />
-                                  </span>
-                                </div>
-                                <div
-                                  className={`mt-1.5 font-mono text-[9px] tracking-[0.12em] uppercase ${
-                                    isDark ? "text-zinc-500" : "text-zinc-400"
-                                  }`}
-                                >
-                                  {job.dates}
-                                </div>
-
-                                <AnimatePresence initial={false}>
-                                  {itemOpen && (
-                                    <motion.div
-                                      key="summary"
-                                      initial={{ height: 0, opacity: 0 }}
-                                      animate={{ height: "auto", opacity: 1 }}
-                                      exit={{ height: 0, opacity: 0 }}
-                                      transition={{ duration: 0.22, ease: EASE }}
-                                      className="overflow-hidden"
-                                    >
-                                      <p
-                                        className={`mt-2.5 border-l-2 pl-2.5 font-mono text-[11px] leading-relaxed ${
-                                          isDark
-                                            ? "border-white/15 text-zinc-400"
-                                            : "border-zinc-300 text-zinc-500"
-                                        }`}
-                                      >
-                                        {job.summary}
-                                      </p>
-                                    </motion.div>
-                                  )}
-                                </AnimatePresence>
-                              </div>
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <h3 className="text-[16px] font-semibold text-[#1d3b51]">
+                                {role.index} {role.name}
+                              </h3>
                             </div>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <p className="mt-1 text-[12px] leading-[1.4] text-[#1d3b51]/65">
+                              {role.meta}
+                            </p>
+                            <p className="mt-2 text-[14px] leading-[1.5] text-[#1d3b51]">
+                              {role.summary}
+                            </p>
+                            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-[13px] leading-[1.5] text-[#24384a]">
+                              {role.bullets.map((bullet, bulletIndex) => (
+                                <li key={`${role.id}-${bulletIndex}`}>{bullet}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </Paper>
+
+                    <Paper tilt={-0.8} pin={{ color: "#4eab95", light: "#b7e6d6" }}>
+                      <p className="text-[11px] tracking-[0.16em] text-[#1d3b51]/55 uppercase">
+                        Core skills
+                      </p>
+                      <div
+                        className="mt-3 grid grid-cols-2 gap-2 rounded-[10px] p-3"
+                        style={{
+                          backgroundImage:
+                            "linear-gradient(#efe8dc 1px, transparent 1px), radial-gradient(circle, #c9bfb0 1.1px, transparent 1.2px)",
+                          backgroundSize: "100% 28px, 14px 14px",
+                          backgroundPosition: "0 10px, 4px 0",
+                        }}
+                      >
+                        {SKILLS.map((skill) => (
+                          <span key={skill} className="text-[13px] leading-7 text-[#1d3b51]">
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-3 text-[11px] tracking-[0.14em] text-[#1d3b51]/55 uppercase">
+                        Tools
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {TOOLS.map((toolName) => (
+                          <span
+                            key={toolName}
+                            className="rounded-full border border-[#e4dccf] bg-[#f7f3ea] px-2.5 py-1 text-[12px] text-[#1d3b51]"
+                          >
+                            {toolName}
+                          </span>
+                        ))}
+                      </div>
+                    </Paper>
+
+                    <Paper tilt={1.4} pin={{ color: "#7ec8e3", light: "#e4f6fb" }}>
+                      <p className="text-[11px] tracking-[0.16em] text-[#1d3b51]/55 uppercase">
+                        Education
+                      </p>
+                      <div className="relative mt-3 rounded-[12px] border border-dashed border-[#d5cbbd] bg-[#fffdf8] px-4 py-4">
+                        <span
+                          aria-hidden
+                          className="absolute top-3 right-3 size-3 rounded-full border border-[#d5cbbd] bg-[#efe8dc]"
+                        />
+                        <p className="pr-6 text-[15px] leading-[1.45] font-semibold text-[#1d3b51]">
+                          BA (Hons) Industrial Design & Technology
+                        </p>
+                        <p className="mt-1 text-[13px] text-[#1d3b51]/70">Loughborough University</p>
+                        <nav className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px]" aria-label="Contact">
+                          <a className="underline-offset-2 hover:underline" href={`mailto:${EMAIL}`}>
+                            Email
+                          </a>
+                          <a className="underline-offset-2 hover:underline" href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+                            LinkedIn
+                          </a>
+                          <a className="underline-offset-2 hover:underline" href={PHONE_HREF}>
+                            {PHONE_LABEL}
+                          </a>
+                        </nav>
+                      </div>
+                    </Paper>
+                  </div>
                 </div>
 
+                <canvas
+                  ref={canvasRef}
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 z-30 h-full w-full"
+                />
               </div>
             </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function ContactChip({
-  href,
-  label,
-  icon,
-  isDark,
-  external,
-}: {
-  href: string;
-  label: string;
-  icon: ReactNode;
-  isDark: boolean;
-  external?: boolean;
-}) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      title={label}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`inline-flex h-7 items-center gap-1 rounded border px-2 font-mono text-[10px] tracking-tight transition-colors ${
-        isDark
-          ? "border-white/12 bg-white/[0.04] text-zinc-400 hover:border-white/25 hover:bg-white/[0.08] hover:text-zinc-200"
-          : "border-zinc-300 bg-white/70 text-zinc-600 hover:border-zinc-400 hover:bg-white hover:text-zinc-900"
-      }`}
-    >
-      {icon}
-      <span>{label}</span>
-    </a>
+          </div>
+        </>
+      ) : null}
+    </AnimatePresence>
   );
 }

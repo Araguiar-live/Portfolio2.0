@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { OdicciDemoChrome } from "@/components/portfolio/OdicciDemoChrome";
+import { useOdicciDemo } from "@/components/portfolio/useOdicciDemo";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, ChevronLeft, ChevronRight, Search, Share2, SlidersHorizontal } from "lucide-react";
 import { OdicciBrowserFrame } from "@/components/portfolio/OdicciBrowserFrame";
+import { cn } from "@/lib/utils";
 import {
   PLAYABLE_THEMES,
   PlayableTemplatePreview,
@@ -36,6 +39,8 @@ import welcomeMesh from "@/assets/odicci/template-library/welcome-mesh-a.svg";
 
 const ACCENT = "#FF5A2B";
 const FONT = "Poppins, ui-sans-serif, system-ui, sans-serif";
+const TEMPLATE_THUMB_RADIUS_PX = 12;
+const TEMPLATE_CARD_RADIUS_PX = TEMPLATE_THUMB_RADIUS_PX + 4;
 
 const FILTER_DROPDOWNS = [
   "Industries & Niches",
@@ -189,6 +194,56 @@ export function OdicciTemplateLibrary() {
   const [selectedId, setSelectedId] = useState(TEMPLATE_CARDS[0].id);
   const [query, setQuery] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
+  const demo = useOdicciDemo();
+
+  useEffect(() => {
+    if (demo.paused) return;
+    const ctx = demo.arm();
+    let cancelled = false;
+    const alive = () => !cancelled && ctx.alive();
+
+    const run = async () => {
+      await ctx.wait(420);
+      while (alive()) {
+        setCategory("For you");
+        setSelectedId(TEMPLATE_CARDS[0].id);
+        setQuery("");
+        setCreateOpen(false);
+        await ctx.wait(360);
+        const feed = ctx.find('[data-demo-scroll="templates"]');
+        if (feed) feed.scrollTop = 0;
+        if (!alive()) return;
+        await ctx.scrub('[data-demo-scroll="filters"]');
+        if (!alive()) return;
+        await ctx.scrub('[data-demo-scroll="categories"]');
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="category-Beauty & Personal Care"]')) await ctx.wait(280);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="category-Food"]')) await ctx.wait(280);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="category-For you"]')) await ctx.wait(320);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="template-beauty"]')) await ctx.wait(520);
+        if (!alive()) return;
+        if (await ctx.typeInto('[data-demo-target="preview-name"]', "Ana")) await ctx.wait(160);
+        if (!alive()) return;
+        if (await ctx.typeInto('[data-demo-target="preview-email"]', "ana@odicci.com")) await ctx.wait(220);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="preview-play"]')) await ctx.wait(560);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="preview-quiz-Soft glam"]')) await ctx.wait(280);
+        if (!alive()) return;
+        if (await ctx.press('[data-demo-target="preview-offer"]')) await ctx.wait(1400);
+      }
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      demo.clearTouch();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo.paused, demo.run]);
 
   const selectedIndex = Math.max(
     0,
@@ -206,16 +261,33 @@ export function OdicciTemplateLibrary() {
       url="odicci.com/templates"
       canvasClassName="bg-[#f7f8fa]"
       showThemeToggle={false}
+      stageRef={demo.screenRef}
+      onStagePointerDown={demo.stopFromPointer}
+      demo={{
+        playing: demo.playing,
+        codeOn: demo.codeOn,
+        onPlay: demo.replay,
+        onDesign: demo.design,
+        onCode: demo.code,
+      }}
+      prototypeDevHover={demo.prototypeDevHover}
     >
-      <div className="relative flex size-full flex-col overflow-hidden bg-white text-[#1a1d21]" style={{ fontFamily: FONT }}>
+      <div
+        data-odicci-template-library=""
+        className="@container relative flex size-full flex-col overflow-hidden bg-white text-[#1a1d21]"
+        style={{ fontFamily: FONT }}
+      >
         <TemplateNavbar onCreateNew={() => setCreateOpen(true)} />
 
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <OdicciAppSidebar activeId="layers" />
 
-          <div className="flex min-h-0 min-w-0 flex-1 gap-4 overflow-hidden px-4 pb-4 pt-3">
+          <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden gap-4 px-0 pb-4 pt-3 @min-[768px]:px-4">
             {/* Left — scrollable feed; filter sticks while cards scroll */}
-            <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-1 [-ms-overflow-style:none] [scrollbar-width:thin]">
+            <div
+              data-demo-scroll="templates"
+              className="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain pr-1 [-ms-overflow-style:none] [scrollbar-width:thin]"
+            >
               <WelcomeBanner />
 
               <div className="sticky -top-px z-20 -mx-1 bg-white/95 px-1 pb-3 pt-3 backdrop-blur-md">
@@ -246,7 +318,7 @@ export function OdicciTemplateLibrary() {
             </div>
 
             {/* Right — sticky preview sidebar */}
-            <aside className="sticky top-0 flex h-full w-[357px] shrink-0 flex-col self-start">
+            <aside className="flex w-full shrink-0 flex-col self-stretch @min-[768px]:sticky @min-[768px]:top-0 @min-[768px]:w-[357px] @max-[767px]:px-4 @max-[767px]:pb-4">
               <PreviewSidebar
                 cardIndex={selectedIndex}
                 onPrev={() => selectByOffset(-1)}
@@ -257,6 +329,7 @@ export function OdicciTemplateLibrary() {
         </div>
 
         <OdicciCreateExperiencesModal open={createOpen} onClose={() => setCreateOpen(false)} />
+        <OdicciDemoChrome screenRef={demo.screenRef} touch={demo.touch} codeOn={demo.codeOn} />
       </div>
     </OdicciBrowserFrame>
   );
@@ -264,7 +337,7 @@ export function OdicciTemplateLibrary() {
 
 function TemplateNavbar({ onCreateNew }: { onCreateNew: () => void }) {
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 pr-5 backdrop-blur-md">
+    <header className="flex h-14 w-full shrink-0 items-center justify-between gap-4 border-b border-[#e8e8e8]/80 bg-white/90 pl-4 pr-4 backdrop-blur-md @min-[768px]:pl-0 @min-[768px]:pr-[22px]">
       {/* Logo sits over the app sidebar; nav aligns with the content column (search bar) */}
       <div className="flex min-w-0 items-center">
         <div className="flex w-[72px] shrink-0 items-center justify-center">
@@ -327,7 +400,7 @@ function WelcomeBanner() {
   return (
     /* Outer radius = inner header radius + 4px */
     <section
-      className="odicci-welcome-ring relative overflow-hidden bg-white p-3"
+      className="odicci-welcome-ring relative overflow-hidden bg-white p-4 @min-[768px]:p-3"
       style={{ borderRadius: "calc(var(--welcome-inner-r, 16px) + 4px)" }}
     >
       {/* Header strip only — Sign Uo Flow 393:172696 / patterns 393:172038 */}
@@ -335,77 +408,77 @@ function WelcomeBanner() {
         className="relative h-[105px] overflow-hidden bg-[#004074]"
         style={{ borderRadius: "var(--welcome-inner-r, 16px)" }}
       >
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <img
-            alt=""
-            src={welcomeAtmosphere}
-            className="odicci-welcome-atmosphere absolute inset-0 size-full object-cover"
-            draggable={false}
-          />
-          <img
-            alt=""
-            src={welcomeMesh}
-            className="odicci-welcome-mesh absolute -left-[10%] -top-[80%] h-[280%] w-[70%] max-w-none object-cover opacity-40 mix-blend-soft-light"
-            draggable={false}
-          />
-          <img
-            alt=""
-            src={welcomeOrbs}
-            className="odicci-welcome-orbs absolute -right-[5%] -top-[120%] h-[320%] w-[55%] max-w-none object-cover opacity-70 mix-blend-screen"
-            draggable={false}
-          />
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <img
+              alt=""
+              src={welcomeAtmosphere}
+              className="odicci-welcome-atmosphere absolute inset-0 size-full object-cover"
+              draggable={false}
+            />
+            <img
+              alt=""
+              src={welcomeMesh}
+              className="odicci-welcome-mesh absolute -left-[10%] -top-[80%] h-[280%] w-[70%] max-w-none object-cover opacity-40 mix-blend-soft-light"
+              draggable={false}
+            />
+            <img
+              alt=""
+              src={welcomeOrbs}
+              className="odicci-welcome-orbs absolute -right-[5%] -top-[120%] h-[320%] w-[55%] max-w-none object-cover opacity-70 mix-blend-screen"
+              draggable={false}
+            />
+          </div>
+          <div className="relative z-10 flex h-full flex-col justify-center gap-0.5 px-5">
+            <p className="text-[28px] font-medium leading-none tracking-tight text-white">Welcome User!</p>
+            <p className="text-[15px] font-normal leading-snug tracking-tight text-white/90">
+              There&apos;s nothing here yet...
+            </p>
+          </div>
         </div>
-        <div className="relative z-10 flex h-full flex-col justify-center gap-0.5 px-5">
-          <p className="text-[28px] font-medium leading-none tracking-tight text-white">Welcome User!</p>
-          <p className="text-[15px] font-normal leading-snug tracking-tight text-white/90">
-            There&apos;s nothing here yet...
-          </p>
-        </div>
-      </div>
 
       {/* Recent games sit below the header inside the outlined frame */}
       <div className="mt-3 flex w-full gap-3 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {RECENT_EXPERIENCES.map((exp) => (
-          <div
-            key={exp.id}
-            className="flex w-[min(353px,78%)] shrink-0 flex-col gap-2 rounded-[20px] border border-[#e8e8e8] bg-white p-2 sm:w-[calc((100%-1.5rem)/3)] sm:min-w-0"
-          >
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <span className="inline-flex h-6 max-w-[70%] items-center gap-1.5 truncate rounded-full bg-[#004074] px-2.5 text-[11px] font-medium text-white">
-                <img src={iconGameboyLight} alt="" className="size-3.5 shrink-0" />
-                <span className="truncate">{exp.label}</span>
-              </span>
-              <span className="shrink-0 text-[11px] text-[#838383]">{exp.when}</span>
+          {RECENT_EXPERIENCES.map((exp) => (
+            <div
+              key={exp.id}
+              className="flex w-[min(353px,78%)] shrink-0 flex-col gap-2 rounded-[20px] border border-[#e8e8e8] bg-white p-2 @min-[640px]:w-[calc((100%-1.5rem)/3)] @min-[640px]:min-w-0"
+            >
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="inline-flex h-6 max-w-[70%] items-center gap-1.5 truncate rounded-full bg-[#004074] px-2.5 text-[11px] font-medium text-white">
+                  <img src={iconGameboyLight} alt="" className="size-3.5 shrink-0" />
+                  <span className="truncate">{exp.label}</span>
+                </span>
+                <span className="shrink-0 text-[11px] text-[#838383]">{exp.when}</span>
+              </div>
+              <div className="relative h-[120px] overflow-hidden rounded-[12px] @min-[640px]:h-[148px]">
+                <img
+                  alt=""
+                  src={exp.image}
+                  className="absolute inset-0 size-full object-cover"
+                  draggable={false}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
+                <p className="min-w-0 truncate text-[13px] font-medium text-[#1a1d21] @min-[640px]:text-[14px]">
+                  {exp.title}
+                </p>
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                    exp.status === "Draft"
+                      ? "border-[#e5e7eb] bg-[#f3f4f6] text-[#6b7280]"
+                      : "border-[#86efac] bg-[#dcfce7] text-[#15803d]"
+                  }`}
+                >
+                  {exp.status === "Live" ? (
+                    <span className="relative flex size-1.5 shrink-0" aria-hidden>
+                      <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e] opacity-75" />
+                      <span className="relative size-1.5 rounded-full bg-[#16a34a]" />
+                    </span>
+                  ) : null}
+                  {exp.status}
+                </span>
+              </div>
             </div>
-            <div className="relative h-[120px] overflow-hidden rounded-[12px] sm:h-[148px]">
-              <img
-                alt=""
-                src={exp.image}
-                className="absolute inset-0 size-full object-cover"
-                draggable={false}
-              />
-            </div>
-            <div className="flex items-center justify-between gap-2 px-1 pb-0.5">
-              <p className="min-w-0 truncate text-[13px] font-medium text-[#1a1d21] sm:text-[14px]">
-                {exp.title}
-              </p>
-              <span
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
-                  exp.status === "Draft"
-                    ? "border-[#e5e7eb] bg-[#f3f4f6] text-[#6b7280]"
-                    : "border-[#86efac] bg-[#dcfce7] text-[#15803d]"
-                }`}
-              >
-                {exp.status === "Live" ? (
-                  <span className="relative flex size-1.5 shrink-0" aria-hidden>
-                    <span className="absolute inset-0 animate-ping rounded-full bg-[#22c55e] opacity-75" />
-                    <span className="relative size-1.5 rounded-full bg-[#16a34a]" />
-                  </span>
-                ) : null}
-                {exp.status}
-              </span>
-            </div>
-          </div>
         ))}
       </div>
     </section>
@@ -420,8 +493,8 @@ function FilterBar({
   onQueryChange: (v: string) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <label className="relative flex h-11 w-[273px] shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3">
+    <div className="flex flex-col items-center gap-2 @min-[768px]:flex-row">
+      <label className="relative flex h-11 w-full shrink-0 items-center gap-2 rounded-xl border border-[#e0e0e0] bg-white px-3 @min-[768px]:w-[273px]">
         <Search className="size-4 text-[#838383]" strokeWidth={1.75} />
         <input
           value={query}
@@ -432,7 +505,10 @@ function FilterBar({
         <kbd className="rounded-md bg-[#f1f3f5] px-1.5 py-0.5 text-[11px] text-[#838383]">⌘K</kbd>
       </label>
 
-      <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-xl border border-[#e0e0e0] bg-[#f7f8fa] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div
+        data-demo-scroll="filters"
+        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-xl border border-[#e0e0e0] bg-[#f7f8fa] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {FILTER_DROPDOWNS.map((label) => (
           <button
             key={label}
@@ -464,13 +540,17 @@ function CategoryTabs({
   onChange: (c: (typeof CATEGORIES)[number]) => void;
 }) {
   return (
-    <div className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div
+      data-demo-scroll="categories"
+      className="mt-3 flex gap-2 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {CATEGORIES.map((cat) => {
         const isActive = cat === active;
         return (
           <button
             key={cat}
             type="button"
+            data-demo-target={`category-${cat}`}
             onClick={() => onChange(cat)}
             className={`h-9 shrink-0 rounded-full px-4 text-[13px] transition ${
               isActive
@@ -508,14 +588,20 @@ function TemplateSection({
           <button
             key={`${title}-${card.id}`}
             type="button"
+            data-demo-target={`template-${card.id}`}
             onClick={() => onSelect(card.id)}
-            className={`flex flex-col gap-2 rounded-2xl border bg-white p-2 text-left transition ${
+            className={cn(
+              "box-border flex flex-col gap-2 border bg-white p-2 text-left transition",
               selectedId === card.id
-                ? "border-[#ff5a2b] shadow-[0_0_0_1px_#ff5a2b]"
-                : "border-[#e0e0e0] hover:border-[#c5cad1]"
-            }`}
+                ? "border-2 border-[#ff5a2b]"
+                : "border border-[#e0e0e0] hover:border-[#c5cad1]",
+            )}
+            style={{ borderRadius: TEMPLATE_CARD_RADIUS_PX }}
           >
-            <div className="relative aspect-[342/236] w-full overflow-hidden rounded-[14px]">
+            <div
+              className="relative aspect-[342/236] w-full overflow-hidden"
+              style={{ borderRadius: TEMPLATE_THUMB_RADIUS_PX }}
+            >
               <img
                 alt=""
                 src={card.image}
@@ -550,6 +636,38 @@ function TemplateSection({
   );
 }
 
+/** Inset around the phone inside the preview stage (`p-5`). */
+const PREVIEW_STAGE_INSET_PX = 20;
+
+/**
+ * Scales the phone with `transform` (never zoom) so it grows to the largest size that fits the
+ * stage. Layout size is unchanged, so the flex centring still applies.
+ */
+function usePreviewPhoneScale() {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const phone = phoneRef.current;
+    if (!stage || !phone) return;
+    const measure = () => {
+      const availW = stage.clientWidth - PREVIEW_STAGE_INSET_PX * 2;
+      const availH = stage.clientHeight - PREVIEW_STAGE_INSET_PX * 2;
+      // offsetWidth/offsetHeight are layout sizes, so they ignore the scale transform.
+      const next = Math.max(0, Math.min(availW / phone.offsetWidth, availH / phone.offsetHeight));
+      setScale((prev) => (Math.abs(prev - next) < 0.001 ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  return { stageRef, phoneRef, scale };
+}
+
 function PreviewSidebar({
   cardIndex,
   onPrev,
@@ -560,6 +678,7 @@ function PreviewSidebar({
   onNext: () => void;
 }) {
   const card = TEMPLATE_CARDS[cardIndex] ?? TEMPLATE_CARDS[0];
+  const { stageRef, phoneRef, scale } = usePreviewPhoneScale();
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden rounded-2xl border border-[#e8e8e8] bg-white p-4">
@@ -583,14 +702,21 @@ function PreviewSidebar({
       </div>
 
       {/* Figma 393:169425 — stage pattern image + phone */}
-      <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl p-5 shadow-[0_4px_4px_rgba(0,0,0,0.05)]">
+      <div
+        ref={stageRef}
+        className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-3xl p-5 shadow-[0_4px_4px_rgba(0,0,0,0.05)]"
+      >
         <img
           alt=""
           src={previewStage}
           className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover"
           draggable={false}
         />
-        <div className="relative z-[1] flex w-[248px] max-w-full flex-col items-center overflow-hidden rounded-[42px] border-[9px] border-black bg-black shadow-[inset_0_4px_4px_rgba(255,255,255,0.15)]">
+        <div
+          ref={phoneRef}
+          className="relative z-[1] flex w-[248px] max-w-full flex-col items-center overflow-hidden rounded-[42px] border-[9px] border-black bg-black shadow-[inset_0_4px_4px_rgba(255,255,255,0.15)]"
+          style={{ transform: `scale(${scale})` }}
+        >
           <div className="absolute left-1/2 top-2.5 z-[2] flex -translate-x-1/2 items-start gap-2.5">
             <span className="h-3 w-[76px] rounded-full bg-black shadow-[4px_4px_4px_rgba(255,255,255,0.1)]" />
             <span className="size-3 rounded-full bg-black shadow-[0_4px_4px_rgba(255,255,255,0.15)]" />

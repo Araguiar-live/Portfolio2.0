@@ -34,7 +34,13 @@ import userFilledIcon from "@/assets/crcle/onboarding/user-filled.svg";
 import serenaPortrait from "@/assets/crcle/serena-portrait.png";
 import wifiIcon from "@/assets/crcle/wifi.svg";
 import { ChatListItem, type ChatConversation } from "@/components/portfolio/ChatListItem";
+import { useCrcleCaseStudyChrome } from "@/components/portfolio/CrcleCaseStudyChrome";
+import { DemoToolbar } from "@/components/portfolio/CrcleDemoToolbar";
+import { PhoneDevInspection } from "@/components/portfolio/inspect/PhoneDevInspection";
+import { useCaseStudyDevInspect } from "@/components/portfolio/useCaseStudyDevInspect";
+import { useCrcleDevInspectLayer } from "@/components/portfolio/useCrcleDevInspectLayer";
 import { CrclePhoneFrame, CrcleThemeToggle } from "@/components/portfolio/CrclePhoneFrame";
+import { useCrcleCaseStudyAppearance } from "@/components/portfolio/useCrcleCaseStudyAppearance";
 import { useCrcleBroadcast } from "@/components/portfolio/crcleBroadcast";
 import {
   AREA_CONNECTED_DELAY_MS,
@@ -45,6 +51,7 @@ import {
   type NearbySheetStep,
 } from "@/components/portfolio/InTheAreaPanel";
 import { useCrclePhoneLight } from "@/lib/crcle-phone-theme";
+import { followCursor } from "@/lib/crcle-demo-point";
 import {
   CrcleBackButton,
   CrcleMoreButton,
@@ -253,16 +260,22 @@ export function CrcleMessaging({
   onGoToSignalHome?: () => void;
   onGoToRadar?: () => void;
 } = {}) {
-  const [phase, setPhase] = useState<Phase>("inbox");
+  const caseStudyChrome = useCrcleCaseStudyChrome();
+  const caseStudyOpenChat =
+    MOCK_CONVERSATIONS.find((conversation) => conversation.id === "chat-jordan") ?? null;
+  const [phase, setPhase] = useState<Phase>(caseStudyChrome ? "chat" : "inbox");
   const [menuOpen, setMenuOpen] = useState(false);
   /* Figma 322:118341 — Messaging Hub onboarding over Active Chats */
-  const [onboardingOpen, setOnboardingOpen] = useState(true);
-  const [notificationsOpen, setNotificationsOpen] = useState(true);
+  const [onboardingOpen, setOnboardingOpen] = useState(!caseStudyChrome);
+  const [notificationsOpen, setNotificationsOpen] = useState(!caseStudyChrome);
   const [activeMatch, setActiveMatch] = useState<UserProfile | null>(null);
-  const [activeConversation, setActiveConversation] = useState<ChatConversation | null>(null);
+  const [activeConversation, setActiveConversation] = useState<ChatConversation | null>(() =>
+    caseStudyChrome ? caseStudyOpenChat : null,
+  );
   const [tab, setTab] = useState<"sent" | "received">("received");
   const [draft, setDraft] = useState("");
   const [isLightMode, toggleLight] = useCrclePhoneLight();
+  const caseStudyAppearance = useCrcleCaseStudyAppearance(isLightMode);
   const [broadcastMood] = useCrcleBroadcast();
   const [areaPhase, setAreaPhase] = useState<AreaPanelPhase>("off");
   const [nearbyStep, setNearbyStep] = useState<NearbySheetStep | null>(null);
@@ -273,6 +286,42 @@ export function CrcleMessaging({
   const [signalCard, setSignalCard] = useState<SignalCardModel | null>(null);
   const receivedSignalTimer = useRef<number | null>(null);
   const areaConnectedTimer = useRef<number | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [demoPaused, setDemoPaused] = useState(false);
+  const [demoRun, setDemoRun] = useState(0);
+  const { codeOn, setCodeOn, armDevInspect } = useCaseStudyDevInspect();
+  const [touch, setTouch] = useState<{ x: number; y: number; pressing: boolean } | null>(null);
+  const demoGen = useRef(0);
+  const demoPausedRef = useRef(false);
+  demoPausedRef.current = demoPaused;
+
+  const pauseDemo = () => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+  };
+
+  const enterDevInspect = useCallback(() => {
+    demoGen.current += 1;
+    setDemoPaused(true);
+    setTouch(null);
+    setOnboardingOpen(false);
+    setNotificationsOpen(false);
+    setMenuOpen(false);
+    setNotifyOverlayOpen(false);
+    setLocusOpen(false);
+    setAttachOpen(false);
+    setNearbyStep(null);
+  }, []);
+
+  useCrcleDevInspectLayer(enterDevInspect);
+
+  const replayDemo = () => {
+    setCodeOn(false);
+    setDemoPaused(false);
+    setDemoRun((n) => n + 1);
+  };
 
   const clearReceivedSignalTimer = useCallback(() => {
     if (receivedSignalTimer.current != null) {
@@ -483,6 +532,181 @@ export function CrcleMessaging({
     setNotificationsOpen(true);
   }, []);
 
+  useEffect(() => {
+    if (demoPaused) return;
+    const gen = ++demoGen.current;
+    let cancelled = false;
+    const alive = () => !cancelled && demoGen.current === gen && !demoPausedRef.current;
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const find = (selector: string) =>
+      rootRef.current?.querySelector<HTMLElement>(selector) ?? null;
+    const findButton = (label: string) =>
+      [...(rootRef.current?.querySelectorAll<HTMLElement>("button") ?? [])].find(
+        (button) => button.textContent?.trim() === label,
+      ) ?? null;
+
+    const pointAt = async (el: HTMLElement) => {
+      await wait(280);
+      if (!alive()) return false;
+      const rect = el.getBoundingClientRect();
+      setTouch({
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        pressing: false,
+      });
+      /* Follow the target while it settles (sheets/chips spring in) before pressing. */
+      await followCursor(
+        () => {
+          const r = el.getBoundingClientRect();
+          return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        },
+        420,
+        (p) => setTouch({ ...p, pressing: false }),
+        alive,
+      );
+      if (!alive()) return false;
+      const settled = el.getBoundingClientRect();
+      setTouch({
+        x: settled.left + settled.width / 2,
+        y: settled.top + settled.height / 2,
+        pressing: true,
+      });
+      await wait(160);
+      if (!alive()) return false;
+      setTouch((current) => (current ? { ...current, pressing: false } : current));
+      return true;
+    };
+
+    const until = async (selector: string, timeout = 5000) => {
+      const start = Date.now();
+      while (alive() && Date.now() - start < timeout) {
+        const el = find(selector);
+        if (el) return el;
+        await wait(120);
+      }
+      return null;
+    };
+
+    const run = async () => {
+      while (alive()) {
+        setPhase("inbox");
+        setOnboardingOpen(true);
+        setNotificationsOpen(true);
+        setActiveMatch(null);
+        setActiveConversation(null);
+        setMenuOpen(false);
+        setLocusOpen(false);
+        setAttachOpen(false);
+        setLocusDraft(null);
+        setSignalCard(null);
+        await wait(560);
+        if (!alive()) return;
+
+        const close = await until('[aria-label="Close onboarding"]');
+        if (close && (await pointAt(close)) && alive()) {
+          setOnboardingOpen(false);
+          setNotificationsOpen(true);
+          await wait(700);
+        }
+        if (!alive()) return;
+
+        const person = find('[aria-label^="Open signal for"]');
+        if (person && (await pointAt(person)) && alive()) {
+          openSignal(CONNECTION_PROFILES[0]);
+          await wait(820);
+        }
+        if (!alive()) return;
+
+        for (let swipe = 0; swipe < 2; swipe += 1) {
+          const next = find('[aria-label="Next category"]');
+          if (next && (await pointAt(next)) && alive()) {
+            next.click();
+            await wait(520);
+          }
+        }
+        if (!alive()) return;
+
+        const accept = findButton("Accept");
+        if (accept && (await pointAt(accept)) && alive()) {
+          acceptSignal(CONNECTION_PROFILES[0].id);
+          await wait(700);
+        }
+        if (!alive()) return;
+
+        const respond = await until('[aria-label="Show response options"]', 4500);
+        if (respond && (await pointAt(respond)) && alive()) {
+          respond.click();
+          await wait(420);
+        }
+        if (!alive()) return;
+        const down = await until('[aria-label="I\'m down"]', 1200);
+        if (down && (await pointAt(down)) && alive()) {
+          down.click();
+          await wait(900);
+        }
+        if (!alive()) return;
+
+        const plus = find('[aria-label="Open attach menu"]');
+        if (plus && (await pointAt(plus)) && alive()) {
+          setAttachOpen(true);
+          setLocusOpen(false);
+          await wait(420);
+        }
+        if (!alive()) return;
+        const locus = await until('[aria-label="Signal an activity"]');
+        if (locus && (await pointAt(locus)) && alive()) {
+          setLocusOpen(true);
+          await wait(520);
+        }
+        if (!alive()) return;
+
+        const activity = await until('[aria-label="Coffee"]');
+        if (activity && (await pointAt(activity)) && alive()) {
+          activity.click();
+          await wait(420);
+        }
+        const venue = findButton("Venue");
+        if (venue && (await pointAt(venue)) && alive()) {
+          venue.click();
+          await wait(420);
+        }
+        const tomorrow = findButton("Tomorrow");
+        if (tomorrow && (await pointAt(tomorrow)) && alive()) {
+          tomorrow.click();
+          await wait(320);
+        }
+        const morning = find('[aria-label="Morning"]');
+        if (morning && (await pointAt(morning)) && alive()) {
+          morning.click();
+          await wait(320);
+        }
+        const send = find('[aria-label="Send Signal"]');
+        if (send && (await pointAt(send)) && alive()) {
+          send.click();
+          await wait(800);
+        }
+        if (!alive()) return;
+
+        const edit = await until('[aria-label="Edit signal"]');
+        if (edit && (await pointAt(edit)) && alive()) {
+          edit.click();
+          await wait(420);
+        }
+        const trash = await until('[aria-label="Delete signal"]', 1200);
+        if (trash && (await pointAt(trash)) && alive()) {
+          trash.click();
+          await wait(900);
+        }
+      }
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+      setTouch(null);
+    };
+  }, [acceptSignal, demoPaused, demoRun, openSignal]);
+
   const areaDropdownOpen =
     nearbyStep === null && (notifyOverlayOpen || areaPhase === "screen" || areaPhase === "drawer");
 
@@ -491,13 +715,42 @@ export function CrcleMessaging({
   }, []);
 
   return (
-    <div className="relative ml-auto flex w-fit flex-col items-center">
-      <CrcleThemeToggle light={isLightMode} onToggle={toggleLight} />
+    <div ref={rootRef} className="relative mx-auto flex w-fit flex-col items-center">
+      <DemoToolbar
+        className="mb-3"
+        compact
+        playing={!demoPaused && !codeOn}
+        codeOn={codeOn}
+        onPlay={replayDemo}
+        onDesign={() => {
+          setCodeOn(false);
+          pauseDemo();
+        }}
+        onCode={() => {
+          armDevInspect();
+          pauseDemo();
+          setOnboardingOpen(false);
+          setPhase("inbox");
+          setActiveMatch(null);
+          setLocusOpen(false);
+          setAttachOpen(false);
+        }}
+      />
 
+      <div
+        className="relative"
+        onPointerDownCapture={() => {
+          if (demoPausedRef.current) return;
+          pauseDemo();
+        }}
+      >
       <CrclePhoneFrame
         light={isLightMode}
+        caseStudyDemoSurface={caseStudyAppearance.caseStudy}
         overlay={
-          <AnimatePresence>
+          <>
+            {caseStudyAppearance.phoneOverlay}
+            <AnimatePresence>
             {activeMatch ? (
               <SignalInterceptModal
                 key={activeMatch.id}
@@ -508,8 +761,10 @@ export function CrcleMessaging({
               />
             ) : null}
           </AnimatePresence>
+          </>
         }
       >
+        <div ref={screenRef} className="relative h-full min-h-0 w-full">
         <AnimatePresence mode="wait">
           {phase === "chat" ? (
             <motion.div
@@ -702,8 +957,40 @@ export function CrcleMessaging({
             />
           ) : null}
         </AnimatePresence>
-
+        </div>
       </CrclePhoneFrame>
+      {caseStudyAppearance.showThemeToggle ? (
+        <CrcleThemeToggle
+          light={isLightMode}
+          onToggle={toggleLight}
+          onOpenAppearance={caseStudyAppearance.openAppearance}
+          appearanceTrigger={caseStudyAppearance.appearanceTrigger}
+          className={caseStudyAppearance.themeToggleClassName}
+        />
+      ) : null}
+      </div>
+      <PhoneDevInspection active={codeOn} screenRef={screenRef} />
+      {touch && !demoPaused ? (
+        <>
+          <span
+            aria-hidden
+            className="pointer-events-none fixed z-[89] size-11 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[rgba(120,120,120,0.35)] animate-ping"
+            style={{ left: touch.x, top: touch.y }}
+          />
+          <motion.div
+            aria-hidden
+            className="crcle-touch-glass pointer-events-none fixed z-[90] rounded-full"
+            initial={false}
+            animate={{
+              left: touch.x - (touch.pressing ? 11 : 14),
+              top: touch.y - (touch.pressing ? 11 : 14),
+              width: touch.pressing ? 22 : 28,
+              height: touch.pressing ? 22 : 28,
+            }}
+            transition={{ type: "spring", stiffness: 280, damping: 24, mass: 0.6 }}
+          />
+        </>
+      ) : null}
     </div>
   );
 }
@@ -844,8 +1131,14 @@ function ChatHeader({
       </div>
 
       <div className="relative z-[1] flex flex-col gap-1">
-        <StatusBar />
-        <div className="relative flex flex-col items-center px-3 pb-3 pt-0">
+        <div
+          data-crcle-case-study-settings-surface
+          data-crcle-case-study-settings-trigger
+          className="relative z-[2] shrink-0"
+        >
+          <StatusBar />
+        </div>
+        <div className="relative flex flex-col items-center px-3 pb-3 pt-0" data-crcle-demo-interactive>
           {/* Centered avatar + name (overlaps action row) — Figma 769:205669 */}
           <div className="pointer-events-none relative z-[1] mb-[-40px] flex h-[42px] w-[141px] items-center gap-3">
             <div className="relative size-[42px] shrink-0 overflow-hidden rounded-full border border-[rgba(2,3,29,0.2)] [.crcle-phone:not(.crcle-phone--light)_&]:border-[#f7f6f2]">

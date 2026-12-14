@@ -3,7 +3,6 @@ import { useCallback, useState, type MouseEvent } from "react";
 import { GraduateWorkOverlay } from "@/components/portfolio/GraduateWorkOverlay";
 import { isPhoneViewport } from "@/lib/viewport";
 import { GRADUATE_PROJECTS, type GraduateProject } from "@/components/portfolio/graduateProjects";
-
 /** Base icon cell at --deco-scale: 1 (scales with dock via CSS). */
 const ICON_BASE = 24;
 

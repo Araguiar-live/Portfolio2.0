@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { Hangman } from "@/components/craft/Hangman";
+import { ScannerPillLoop } from "@/components/craft/ScannerPillLoop";
 import heroMark from "@/assets/hero/hero-mark.svg";
 import toggleKnobHover from "@/assets/hero/hero-toggle-knob-hover.svg";
 import toggleRest from "@/assets/hero/hero-toggle-rest.svg";
-
 const HEADLINE = "Looking for a designer?";
 const LEDE =
   "Product Designer specialising in complex B2B platforms, design systems, and interactive prototypes.";
@@ -10,13 +11,16 @@ const LEDE =
 const COLS = 14;
 const GRID_PAD = 2;
 const GRID_GAP = 2;
-/** Enough DOM cells for the pre-canvas fallback grid on tall viewports. */
-const FALLBACK_CELLS = COLS * 48;
+/** Fallback cells for one tall screen. The canvas replaces this grid on the first frame. */
+const FALLBACK_CELLS = COLS * 18;
 const BG = "#090e15";
 const MOBILE_MAX_W = 768;
 /** Below this width the grid switches to ~64px tiles instead of a fixed 14 columns. */
 const MOBILE_GRID_MAX_W = 640;
 const MOBILE_TILE_STEP = 66;
+/** iOS Safari kills tabs on GPU memory; phones get a lighter backing store and ~30fps idle loop. */
+const MOBILE_CANVAS_DPR = 1.5;
+const MOBILE_FRAME_MS = 32;
 
 /** Cursor influence radii (px). */
 const PUSH_RADIUS = 240;
@@ -46,6 +50,28 @@ function gridGeometry(width: number, height: number) {
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
+/** `roundRect` throws on negative radii and is missing before iOS 16. */
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  const r = clamp(radius, 0, Math.min(w, h) / 2);
+  if (typeof ctx.roundRect === "function") {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 /**
  * Full-viewport dark hero (araguiar.design): canvas tile grid that parts around the cursor,
  * drifting glow blobs, a liquid lens and frosted glass. The toggle hands off to `#work`.
@@ -53,6 +79,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
 function lockMobileHeroViewport(host: HTMLElement | null) {
   if (!host) return;
   if (window.innerWidth >= MOBILE_MAX_W) {
+    delete host.dataset.heroLockW;
     document.documentElement.style.removeProperty("--hero-mobile-vh");
     host.style.removeProperty("height");
     host.style.removeProperty("min-height");
@@ -65,6 +92,10 @@ function lockMobileHeroViewport(host: HTMLElement | null) {
     }
     return;
   }
+  // Safari's toolbar collapse changes only the height; re-locking then shoves every section below.
+  const lockW = String(window.innerWidth);
+  if (host.dataset.heroLockW === lockW) return;
+  host.dataset.heroLockW = lockW;
   const vvh = Math.round(window.visualViewport?.height ?? window.innerHeight);
   document.documentElement.style.setProperty("--hero-mobile-vh", `${vvh}px`);
   host.style.setProperty("height", `${vvh}px`, "important");
@@ -81,6 +112,8 @@ function lockMobileHeroViewport(host: HTMLElement | null) {
 export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   const hostRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scannerRef = useRef<HTMLDivElement>(null);
+  const hangmanRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: -1000, y: -1000, active: false });
 
@@ -131,6 +164,9 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     let height = 0;
     let isMobile = window.innerWidth < MOBILE_MAX_W;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvasDpr = () => (isMobile ? Math.min(dpr, MOBILE_CANVAS_DPR) : dpr);
+    let backingKey = "";
+    let lastDrawAt = 0;
     const pointer = pointerRef.current;
     let lensX = 0;
     let lensY = 0;
@@ -139,6 +175,11 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     let cols = COLS;
     let cornerRadius = 12;
     let hostRect = host.getBoundingClientRect();
+    let scannerIndex = -1;
+    let hangmanIndex = -1;
+    let placedKey = "";
+    let hangmanKey = "";
+    let blocked: Array<{ l: number; t: number; r: number; b: number }> = [];
 
     const blobs: Blob[] = [
       { homeX: 0.08, homeY: 0.12, x: 0, y: 0, r: 92, phase: 0 },
@@ -158,12 +199,13 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
     const buildSprite = (radius: number) => {
       const size = Math.ceil((radius + 84) * 2);
+      const scale = canvasDpr();
       const sprite = document.createElement("canvas");
-      sprite.width = Math.max(1, Math.ceil(size * dpr));
-      sprite.height = Math.max(1, Math.ceil(size * dpr));
+      sprite.width = Math.max(1, Math.ceil(size * scale));
+      sprite.height = Math.max(1, Math.ceil(size * scale));
       const sctx = sprite.getContext("2d");
       if (!sctx) return;
-      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sctx.setTransform(scale, 0, 0, scale, 0, 0);
       sctx.filter = "blur(28px)";
       const c = size / 2;
       const g = sctx.createRadialGradient(c, c, 0, c, c, radius);
@@ -177,22 +219,27 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       sprites.set(radius, { canvas: sprite, css: size });
     };
 
-    const writeVars = (cursorBlur: number) => {
+    let lastVars = "";
+    const writeVars = () => {
+      const shiftX = pointer.active ? (lensX / Math.max(width, 1) - 0.5) * 14 : 0;
+      const shiftY = pointer.active ? (lensY / Math.max(height, 1) - 0.5) * 10 : 0;
+      const next = `${lensX.toFixed(1)}|${lensY.toFixed(1)}|${pointer.active ? 1 : 0}|${shiftX.toFixed(1)}|${shiftY.toFixed(1)}`;
+      if (next === lastVars) return;
+      lastVars = next;
       host.style.setProperty("--hero-lens-x", `${lensX}px`);
       host.style.setProperty("--hero-lens-y", `${lensY}px`);
-      host.style.setProperty("--hero-cursor-blur", `${cursorBlur}px`);
       host.style.setProperty("--hero-cursor-active", pointer.active ? "1" : "0");
-      const shiftX = pointer.active ? (lensX / width - 0.5) * 14 : 0;
-      const shiftY = pointer.active ? (lensY / height - 0.5) * 10 : 0;
       host.style.setProperty("--hero-frost-shift-x", `${shiftX}px`);
       host.style.setProperty("--hero-frost-shift-y", `${shiftY}px`);
     };
 
     const updateScroll = () => {
       const rect = host.getBoundingClientRect();
+      hostRect = rect;
       const progress = clamp(-rect.top / Math.max(rect.height, 1), 0, 1);
+      if (progress === scrollProgressRef.current) return;
       scrollProgressRef.current = progress;
-      host.style.setProperty("--hero-scroll", String(progress));
+      host.style.setProperty("--hero-scroll", progress.toFixed(3));
     };
 
     const buildCells = () => {
@@ -210,6 +257,134 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       cells = next;
       cols = g.cols;
       cornerRadius = g.cols === COLS ? Math.min(12, g.cellW * 0.18) : g.cellW * 0.137;
+      chooseScanner();
+      chooseHangman();
+      placedKey = "";
+      hangmanKey = "";
+    };
+
+    const measureBlocked = () => {
+      const hostBox = host.getBoundingClientRect();
+      const nodes = [
+        host.querySelector<HTMLElement>(".interactive-hero__content"),
+        host.querySelector<HTMLElement>(".interactive-hero__mark"),
+        host.querySelector<HTMLElement>("nav > div"),
+      ];
+      blocked = [];
+      for (const el of nodes) {
+        if (!el) continue;
+        const box = el.getBoundingClientRect();
+        blocked.push({
+          l: box.left - hostBox.left - 12,
+          t: box.top - hostBox.top - 12,
+          r: box.right - hostBox.left + 12,
+          b: box.bottom - hostBox.top + 12,
+        });
+      }
+    };
+
+    const hitsBlocked = (cell: Cell) =>
+      blocked.some(
+        (box) =>
+          cell.x < box.r && cell.x + cell.w > box.l && cell.y < box.b && cell.y + cell.h > box.t,
+      );
+
+    /** One cell, second row from the bottom and three columns in from the right edge. */
+    const chooseScanner = () => {
+      measureBlocked();
+      if (isMobile || cols < 8 || cells.length === 0) {
+        scannerIndex = -1;
+        return;
+      }
+      const rows = Math.floor(cells.length / cols);
+      const preferRow = Math.max(0, rows - 2);
+      const preferCol = Math.max(0, cols - 3);
+      const preferred = preferRow * cols + preferCol;
+      if (cells[preferred] && !hitsBlocked(cells[preferred])) {
+        scannerIndex = preferred;
+        return;
+      }
+      let best = -1;
+      let bestD = Infinity;
+      for (let row = Math.max(0, rows - 4); row < rows; row++) {
+        for (let col = Math.floor(cols / 2) + 1; col < cols - 1; col++) {
+          const cell = cells[row * cols + col];
+          if (!cell || hitsBlocked(cell)) continue;
+          const distance = Math.abs(row - preferRow) * 4 + Math.abs(col - preferCol);
+          if (distance < bestD) {
+            bestD = distance;
+            best = row * cols + col;
+          }
+        }
+      }
+      scannerIndex = best;
+    };
+
+    /** Top-left 2×2. The glass mark no longer occupies this corner. */
+    const chooseHangman = () => {
+      const rows = Math.floor(cells.length / cols);
+      hangmanIndex = !isMobile && cols >= 2 && rows >= 2 ? 0 : -1;
+    };
+
+    const hangmanCells = () => {
+      if (hangmanIndex < 0) return [];
+      return [hangmanIndex, hangmanIndex + 1, hangmanIndex + cols, hangmanIndex + cols + 1];
+    };
+
+    const coversHangman = (index: number) => hangmanCells().includes(index);
+
+    /** Keep the four cells moving as one block so the pendulum stays on the gap. */
+    const stickHangman = (list: Offset[]) => {
+      const group = hangmanCells();
+      const src = list[hangmanIndex];
+      if (!src || group.some((index) => !list[index])) return;
+      let glow = 0;
+      for (const index of group) glow = Math.max(glow, list[index].glow);
+      for (const index of group) {
+        list[index].x = src.x;
+        list[index].y = src.y;
+        list[index].glow = glow;
+      }
+    };
+
+    const placeCraftTile = (
+      tile: HTMLDivElement | null,
+      index: number,
+      key: string,
+      setKey: (next: string) => void,
+      off?: Offset,
+      span = 1,
+      white = false,
+    ) => {
+      if (!tile) return;
+      if (index < 0 || !cells[index]) {
+        tile.style.display = "none";
+        return;
+      }
+      const cell = cells[index];
+      const widthPx = cell.w * span + GRID_GAP * (span - 1);
+      const heightPx = cell.h * span + GRID_GAP * (span - 1);
+      const next = `${index}|${span}|${cell.x.toFixed(1)}|${cell.y.toFixed(1)}|${widthPx.toFixed(1)}|${heightPx.toFixed(1)}|${cornerRadius.toFixed(1)}`;
+      if (next !== key) {
+        setKey(next);
+        tile.style.display = "block";
+        tile.style.left = `${cell.x}px`;
+        tile.style.top = `${cell.y}px`;
+        tile.style.width = `${widthPx}px`;
+        tile.style.height = `${heightPx}px`;
+        tile.style.borderRadius = white ? "12px" : `${cornerRadius}px`;
+        tile.style.setProperty("--tile-radius", `${cornerRadius}px`);
+      }
+      const glow = off?.glow ?? 0;
+      tile.style.transform = `translate3d(${off?.x ?? 0}px, ${off?.y ?? 0}px, 0)`;
+      if (span > 1 || white) {
+        tile.style.backgroundColor = "#ffffff";
+        tile.style.boxShadow = "none";
+      } else {
+        tile.style.backgroundColor = `rgba(255,255,255,${(0.1 + glow * 0.08).toFixed(3)})`;
+        tile.style.boxShadow =
+          glow > 0.05 ? `inset 0 0 0 1px rgba(180,210,255,${(glow * 0.22).toFixed(3)})` : "none";
+      }
     };
 
     const drawBlobs = () => {
@@ -238,8 +413,15 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     };
 
     const render = () => {
+      if (width <= 0 || height <= 0) {
+        running = false;
+        return;
+      }
       const scroll = scrollProgressRef.current;
       const interactive = pointer.active;
+      const now = performance.now();
+      const step = lastDrawAt ? clamp((now - lastDrawAt) / 16.67, 0, 4) : 1;
+      lastDrawAt = now;
 
       if (interactive) {
         lensX += (pointer.x - lensX) * 0.11;
@@ -248,12 +430,12 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         lensX += (width * 0.5 - lensX) * 0.04;
         lensY += (height * 0.5 - lensY) * 0.04;
       }
-      writeVars(interactive ? 14 : 0);
+      writeVars();
 
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = BG;
       ctx.fillRect(0, 0, width, height);
-      time += 0.014;
+      time += 0.014 * step;
 
       const mobilePulse = isMobile ? 0.04 + Math.sin(time) * 0.03 : 0;
       if (cells.length === 0) buildCells();
@@ -275,6 +457,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         }
         return { x, y, glow, dotDist };
       });
+      stickHangman(offsets);
 
       const keepInViewport = (cell: Cell, off: Offset) => {
         const minX = -cell.x;
@@ -371,23 +554,26 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
             }
           }
           for (let i = 0; i < cells.length; i++) keepInViewport(cells[i], offsets[i]);
+          stickHangman(offsets);
         }
       }
+      stickHangman(offsets);
 
       cells.forEach((cell, i) => {
+        if (i === scannerIndex || coversHangman(i)) return;
         const off = offsets[i];
         const x = cell.x + off.x;
         const y = cell.y + off.y;
         ctx.fillStyle = `rgba(255,255,255,${0.1 + off.glow * 0.08})`;
         ctx.beginPath();
-        ctx.roundRect(x, y, cell.w, cell.h, cornerRadius);
+        roundRectPath(ctx, x, y, cell.w, cell.h, cornerRadius);
         ctx.fill();
-        if (off.glow > 0.05) {
+        if (off.glow > 0.05 && cell.w > 1 && cell.h > 1) {
           ctx.save();
           ctx.strokeStyle = `rgba(180, 210, 255, ${off.glow * 0.22})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.roundRect(x + 0.5, y + 0.5, cell.w - 1, cell.h - 1, cornerRadius);
+          roundRectPath(ctx, x + 0.5, y + 0.5, cell.w - 1, cell.h - 1, cornerRadius);
           ctx.stroke();
           ctx.restore();
         }
@@ -400,10 +586,31 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         ctx.fill();
       });
 
+      placeCraftTile(
+        scannerRef.current,
+        scannerIndex,
+        placedKey,
+        (next) => {
+          placedKey = next;
+        },
+        scannerIndex >= 0 ? offsets[scannerIndex] : undefined,
+        1,
+        true,
+      );
+      placeCraftTile(
+        hangmanRef.current,
+        hangmanIndex,
+        hangmanKey,
+        (next) => {
+          hangmanKey = next;
+        },
+        hangmanIndex >= 0 ? offsets[hangmanIndex] : undefined,
+        2,
+      );
+
       if (scroll > 0) {
         ctx.save();
-        ctx.filter = `blur(${scroll * 4}px)`;
-        ctx.globalAlpha = 0.35;
+        ctx.globalAlpha = 0.28 * scroll;
         ctx.fillStyle = BG;
         ctx.fillRect(0, 0, width, height);
         ctx.restore();
@@ -433,17 +640,30 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
       if (visible && shouldContinue()) {
         running = true;
-        frame = requestAnimationFrame(render);
+        frame = requestAnimationFrame(tick);
       } else {
         running = false;
       }
+    };
+
+    /** Idle mobile pulse only needs ~30fps; touch-driven frames stay at full rate. */
+    const tick = (now: number) => {
+      if (!visible) {
+        running = false;
+        return;
+      }
+      if (isMobile && !pointer.active && now - lastDrawAt < MOBILE_FRAME_MS) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      render();
     };
 
     const wake = () => {
       if (!visible || running) return;
       running = true;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(render);
+      frame = requestAnimationFrame(tick);
     };
 
     const sleep = () => {
@@ -455,13 +675,23 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     const resize = () => {
       isMobile = window.innerWidth < MOBILE_MAX_W;
       lockMobileHeroViewport(host);
-      width = host.clientWidth;
-      height = host.clientHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      const nextW = host.clientWidth;
+      const nextH = host.clientHeight;
+      const scale = canvasDpr();
+      // visualViewport fires on every Safari scroll; reassigning canvas.width reallocates the GPU buffer.
+      const nextKey = `${nextW}|${nextH}|${scale}`;
+      if (nextKey === backingKey) {
+        hostRect = host.getBoundingClientRect();
+        return;
+      }
+      backingKey = nextKey;
+      width = nextW;
+      height = nextH;
+      canvas.width = Math.max(1, Math.round(width * scale));
+      canvas.height = Math.max(1, Math.round(height * scale));
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
       resetBlobs();
       updateScroll();
       buildCells();
@@ -511,10 +741,15 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       wake();
     };
 
+    let scrollQueued = false;
     const onScroll = () => {
-      updateScroll();
-      hostRect = host.getBoundingClientRect();
-      wake();
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        updateScroll();
+        wake();
+      });
     };
 
     const io = new IntersectionObserver(([entry]) => {
@@ -581,9 +816,8 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
           backgroundColor: BG,
           color: "#ffffff",
           "--hero-scroll": 0,
-          "--hero-lens-x": "50%",
-          "--hero-lens-y": "50%",
-          "--hero-cursor-blur": "0px",
+          "--hero-lens-x": "50vw",
+          "--hero-lens-y": "42vh",
           "--hero-cursor-active": 0,
         } as CSSProperties
       }
@@ -598,22 +832,33 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1] size-full max-h-none max-w-none"
       />
+      <div ref={hangmanRef} className="hero-craft-tile hero-craft-tile--span" data-hangman-tile="">
+        <Hangman embedded />
+      </div>
+      <div
+        ref={scannerRef}
+        aria-hidden
+        className="hero-craft-tile hero-craft-tile--white"
+        data-scanner-tile=""
+      >
+        <ScannerPillLoop embedded />
+      </div>
       <div
         aria-hidden
         className="interactive-hero__liquid-lens pointer-events-none absolute z-[2]"
       />
       <div
         aria-hidden
-        className="interactive-hero__frost pointer-events-none absolute inset-0 z-[3] bg-[rgba(255,255,255,0.03)] backdrop-blur-[18px]"
+        className="interactive-hero__frost pointer-events-none absolute inset-0 z-[3] bg-[rgba(255,255,255,0.03)]"
       />
 
       <nav className="pointer-events-none absolute inset-0 z-10 sm:pointer-events-auto sm:relative sm:inset-auto sm:flex sm:w-full sm:items-center sm:justify-between sm:px-9 sm:pt-[139px]">
         <span
           aria-hidden
-          className="interactive-hero__mark absolute bottom-[max(31px,env(safe-area-inset-bottom))] left-[max(2rem,env(safe-area-inset-left))] shrink-0 sm:static"
+          className="interactive-hero__mark absolute bottom-[max(31px,env(safe-area-inset-bottom))] left-[max(2rem,env(safe-area-inset-left))] shrink-0 sm:hidden"
           style={{ maskImage: `url("${heroMark}")`, WebkitMaskImage: `url("${heroMark}")` }}
         />
-        <div className="absolute right-[max(18px,env(safe-area-inset-right))] top-[max(3.5rem,env(safe-area-inset-top))] flex flex-col gap-0.5 text-center font-[family-name:system-ui,sans-serif] leading-normal text-[rgba(255,255,255,0.6)] sm:static sm:gap-0 sm:text-right sm:font-sans">
+        <div className="absolute right-[max(18px,env(safe-area-inset-right))] top-[max(3.5rem,env(safe-area-inset-top))] flex flex-col gap-0.5 text-center font-sans leading-normal text-[rgba(255,255,255,0.6)] sm:static sm:ml-auto sm:gap-0 sm:text-right">
           <p className="text-[20px]">Ana.R Design</p>
           <p className="text-[12px]">Product Designer</p>
         </div>
@@ -621,7 +866,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
       <div className="interactive-hero__content relative z-10 mx-auto flex min-h-0 w-full max-w-[593px] flex-1 flex-col items-center justify-center gap-[42px] px-[max(18px,env(safe-area-inset-left))] pb-[max(18px,env(safe-area-inset-bottom))] pt-[max(12px,env(safe-area-inset-top))] text-center max-md:flex-none max-md:justify-center sm:px-6 sm:pb-12 sm:pt-6">
         <div className="flex w-full flex-col items-center gap-5">
-          <h1 className="w-full whitespace-nowrap font-[family-name:system-ui,sans-serif] text-[min(36px,calc((100vw-36px)/10))] font-normal leading-normal text-[rgba(255,255,255,0.6)] sm:whitespace-normal sm:font-sans sm:text-[clamp(36px,6vw,56px)]">
+          <h1 className="w-full text-balance text-[clamp(32px,9.5vw,40px)] font-normal leading-normal text-[rgba(255,255,255,0.6)] sm:text-[clamp(36px,6vw,56px)]">
             {HEADLINE}
           </h1>
           <p className="max-w-[min(34rem,calc(100vw-36px))] text-balance px-1 text-sm font-normal leading-6 text-[rgba(255,255,255,0.4)] sm:px-0 sm:text-base sm:leading-7">

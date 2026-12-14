@@ -15,19 +15,1527 @@
   animation: marquee 40s linear infinite;
 }
 
+/*
+  Laptop: the closed column is nudged down so the intro is not clipped.
+  Row size stays the authored size. A container-query scale collapsed the
+  rows to thin strips in Safari.
+*/
+/* Keep the 402px CRCLE phone inside the gray stage so the side padding stays visible. */
+.crcle-phone-stage {
+  container-type: inline-size;
+}
+
+.crcle-phone-stage [data-device="iphone-crcle-402x874"] {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Closed work stage: full-bleed tiles; height caps at viewport, width always 100%. */
+@media (min-width: 768px) {
+  #work > .wireframe-stage-closed {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    aspect-ratio: auto;
+    height: min(100dvh, calc(100vw * 847 / 1262));
+    min-height: min(100dvh, calc(100vw * 847 / 1262));
+  }
+
+  #work > .wireframe-stage-closed .wireframe-stage-deco {
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+
+/* Laptop: pull accordion sheets 20px closer (more stack overlap). */
+@media (min-width: 768px) and (max-width: 1536px) {
+  #work {
+    --folder-overlap: clamp(52px, calc(2.5vw + 20px), 68px);
+  }
+
+  /* Frame calculator + SpatialDotBadge: 15% smaller, 24px lower (24px → 0 bottom). */
+  #work .portfolio-deco-calculator.portfolio-deco-calculator--frame {
+    bottom: 80px;
+    transform: scale(0.9775);
+    transform-origin: bottom right;
+    translate: -15% 13%;
+  }
+}
+
+@media (min-width: 768px) {
+  /* /work/* — case study must fill the viewport before marquee + footer (no collapsed stage). */
+  .work-project-page .work-project-wireframe.wireframe-stage {
+    min-height: calc(100dvh - 6rem);
+  }
+
+  .work-project-page .wireframe-stage-expanded-content {
+    min-height: min(720px, calc(100dvh - 10rem));
+  }
+
+  .work-project-page > .work-project-bottom-strip {
+    content-visibility: visible;
+  }
+
+  #work {
+    --folder-row-pad-y: clamp(38px, 3.18vw, 61px);
+    --folder-row-pad-x: clamp(22px, 1.93vw, 37px);
+    --folder-row-gap: clamp(16px, 1.46vw, 28px);
+    --folder-title-size: clamp(22px, 1.93vw, 37px);
+    --folder-meta-size: clamp(12px, 0.83vw, 16px);
+    --folder-overlap: clamp(32px, 2.5vw, 48px);
+    --folder-pocket-h: clamp(168px, 12.63vw, 242.55px);
+    --folder-pocket-rise: clamp(14px, 1.25vw, 24px);
+    --work-column-gap: clamp(24px, 2.08vw, 40px);
+    --work-closed-scale: 0.8;
+  }
+
+  .work-closed-column {
+    left: 50%;
+    top: 50%;
+    width: min(2400px, calc(100% - clamp(16px, 1.67vw, 32px)));
+    height: min(874px, 100%, calc(100% - clamp(8px, 1vw, 16px)));
+    max-height: 100%;
+    transform: translate(-50%, calc(-50% - clamp(16px, 2.2vw, 38px)))
+      scale(var(--work-closed-scale));
+    transform-origin: center center;
+    gap: var(--work-column-gap);
+  }
+
+  @media (max-height: 900px) {
+    #work {
+      --folder-row-pad-y: clamp(30px, 2.2vw, 48px);
+      --folder-row-pad-x: clamp(20px, 1.6vw, 32px);
+      --folder-title-size: clamp(20px, 1.65vw, 32px);
+      --folder-meta-size: clamp(11px, 0.75vw, 14px);
+      --folder-overlap: clamp(48px, calc(2.1vw + 20px), 60px);
+      --folder-pocket-h: clamp(132px, 10.5vw, 190px);
+      --folder-pocket-rise: clamp(12px, 1vw, 20px);
+      --work-column-gap: clamp(16px, 1.6vw, 28px);
+    }
+
+    .work-closed-column {
+      transform: translate(-50%, calc(-50% + clamp(4px, 0.8dvh, 12px)))
+        scale(var(--work-closed-scale));
+    }
+
+    .work-closed-column > header {
+      gap: clamp(12px, 1.2vw, 20px) !important;
+    }
+
+    .work-closed-column > header p:last-of-type {
+      font-size: clamp(11px, 0.73vw, 14px);
+      line-height: 1.45;
+    }
+
+    .folder-shell .folder-row {
+      min-height: clamp(92px, min(7.2vw, 17dvh), 140px);
+    }
+  }
+
+  .ai-playground-folder {
+    --pocket-h: var(--folder-pocket-h);
+    --pocket-overlap: var(--folder-overlap);
+    --pocket-rise: var(--folder-pocket-rise);
+    margin-bottom: clamp(1rem, 1.46vw, 1.75rem);
+  }
+
+  /* Closed stage: stack lifts in the jacket; whole folder sits lower vs hero. */
+  #work .wireframe-stage-closed {
+    --folder-block-drop: 5%;
+    --folder-stack-lift: -10%;
+    --folder-bleed: 3%;
+    --folder-wide: 106%;
+    /* Extra horizontal inset per side (stack ↔ pocket lips); was 30px bleed each way. */
+    --folder-side-inset: 44px;
+    --folder-inner-pad: clamp(1.75rem, 2.25vw, 2.75rem);
+    /* Back + front pocket share one geometry (bleed + pad − side inset). */
+    --folder-pocket-left: calc(-1 * var(--folder-bleed) + var(--folder-inner-pad) - var(--folder-side-inset));
+    --folder-pocket-width: calc(var(--folder-wide) - 2 * var(--folder-inner-pad) + 2 * var(--folder-side-inset));
+  }
+
+  #work .wireframe-stage-closed .ai-playground-folder > .ai-playground-folder-inner {
+    padding-inline: var(--folder-inner-pad);
+    /* Reserve space when the front pocket is absolute. */
+    padding-bottom: calc(var(--folder-pocket-h) + 3rem);
+  }
+
+  #work .wireframe-stage-closed .portfolio-mobile-shake-root {
+    margin-left: calc(-1 * var(--folder-bleed)) !important;
+    width: var(--folder-wide) !important;
+  }
+
+  #work .wireframe-stage-closed .playground-pocket {
+    position: absolute !important;
+    left: var(--folder-pocket-left) !important;
+    right: auto !important;
+    margin-left: 0 !important;
+    width: var(--folder-pocket-width) !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    padding-inline: clamp(2.5rem, 2.8vw, 3.25rem) !important;
+  }
+
+  #work .wireframe-stage-closed .ai-playground-back {
+    left: var(--folder-pocket-left) !important;
+    width: var(--folder-pocket-width) !important;
+    max-width: none !important;
+    box-sizing: border-box;
+  }
+
+  #work .wireframe-stage-closed .ai-playground-folder {
+    translate: 0 var(--folder-block-drop);
+  }
+
+  #work .wireframe-stage-closed .portfolio-mobile-shake-root,
+  #work .wireframe-stage-closed .playground-pocket,
+  #work .wireframe-stage-closed .ai-playground-back,
+  #work .wireframe-stage-closed .ai-playground-peek-mouse {
+    translate: 0 var(--folder-stack-lift);
+  }
+
+  /* Authored closed-row size, written as plain lengths so Safari cannot collapse it. */
+  .folder-shell .folder-row {
+    min-height: clamp(108px, min(9.06vw, 22dvh), 174px);
+    padding-top: var(--folder-row-pad-y);
+    padding-bottom: var(--folder-row-pad-y);
+    padding-left: var(--folder-row-pad-x);
+    padding-right: var(--folder-row-pad-x);
+    gap: var(--folder-row-gap);
+  }
+
+  .folder-shell ~ .folder-shell {
+    margin-top: calc(-1 * var(--folder-overlap)) !important;
+  }
+
+  .folder-shell .folder-title {
+    font-size: var(--folder-title-size);
+    line-height: 1.15;
+  }
+
+  .folder-shell .folder-index,
+  .folder-shell .folder-meta .folder-muted {
+    font-size: var(--folder-meta-size);
+  }
+
+  .folder-shell .folder-row > .relative {
+    gap: clamp(16px, 1.93vw, 37px);
+  }
+
+  /* 15% of each decoration's own height, below the previous anchor. */
+  .portfolio-deco-calculator {
+    translate: max(-50%, calc(16px - 50vw + 50cqw)) -35%;
+  }
+
+  #work .portfolio-deco-calculator--frame {
+    top: auto;
+    right: 24px;
+    bottom: 104px;
+    left: auto;
+    translate: -15% 13%;
+    transform: scale(1.15);
+    transform-origin: bottom right;
+  }
+
+  #work .portfolio-deco-calculator--frame {
+    isolation: isolate;
+  }
+
+  /* Badge tucks under top-right of calc (same stack as mobile). */
+  #work .portfolio-deco-calculator--frame .portfolio-deco-spin {
+    top: -40px;
+    right: -10px;
+    left: auto;
+    bottom: auto;
+    z-index: 0;
+    translate: 26px 26%;
+  }
+
+  #work .portfolio-deco-calculator--frame .portfolio-deco-calculator-surface {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ≥1537px — keep laptop overlap; avoid detaching the badge above the card. */
+  @media (min-width: 1537px) {
+    #work .portfolio-deco-calculator.portfolio-deco-calculator--frame {
+      bottom: 80px;
+      right: clamp(16px, 1.25vw, 28px);
+      translate: -15% 13%;
+    }
+
+    #work .portfolio-deco-calculator--frame .portfolio-deco-spin {
+      top: -42px;
+      translate: 28px 24%;
+    }
+  }
+
+  .portfolio-deco-spin {
+    top: -36px;
+    translate: 62% 15%;
+  }
+
+  .portfolio-deco-mouse {
+    translate: 0 calc(-70px + 15%);
+  }
+
+  .portfolio-deco-mouse.portfolio-deco-mouse--frame {
+    top: auto;
+    right: auto;
+    bottom: 24px;
+    left: 24px;
+    translate: none;
+  }
+}
+
 /* Portfolio page base fill — structural cells live in SiteWireframe (DOM). */
 .portfolio-hero-grid {
   background-color: #f3f4f6;
   overflow-x: hidden;
 }
 
-@media (max-width: 768px) {
+/* After the wireframe handoff, the hero is no longer part of the page. */
+html[data-work-locked] .portfolio-interactive-hero-shell {
+  display: none;
+}
+
+@media (max-width: 767px) {
   .portfolio-hero-grid {
     width: 100%;
     max-width: 100%;
+    min-height: 100vh;
     margin: 0;
     padding: 0;
     overflow-x: hidden;
+    background-color: #f3f4f6;
+    background-image: url("/work-grid-tile.svg");
+    background-repeat: repeat;
+    background-size: 100% auto;
+  }
+
+  /* Sticky mobile chrome on project pages — avoid overflow clipping on ancestors. */
+  .work-project-page.portfolio-hero-grid {
+    position: relative;
+    isolation: isolate;
+    overflow: visible;
+    box-sizing: border-box;
+    padding-inline: 2px;
+    background-color: #f3f4f6;
+    background-image: none;
+  }
+
+  .work-project-page.portfolio-hero-grid > *:not(.work-project-dock-host):not(.case-study-agent-sticky-host) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .work-project-page.portfolio-hero-grid > .case-study-agent-sticky-host {
+    position: fixed;
+    z-index: 200;
+  }
+
+  .work-project-page .work-project-dock-host {
+    position: fixed !important;
+    z-index: 130 !important;
+    transform: none;
+    padding-inline: max(8px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+
+  .work-project-page .work-project-dock-glass {
+    box-sizing: border-box;
+    background-color: rgba(255, 255, 255, 0.52);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+    backdrop-filter: blur(32px) saturate(200%);
+    border-color: rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 12px 40px rgba(0, 0, 0, 0.12),
+      0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  }
+
+  /*
+   * Frost: will-change: opacity on an ancestor makes it a backdrop root, so the glass blur only sees
+   * the dock itself and the case-study text behind it stays sharp. Turn it off here; !important is
+   * needed because Framer Motion sets will-change inline on the dock host.
+   */
+  .work-project-page .work-project-dock-host,
+  .work-project-page .work-project-dock-glass {
+    will-change: auto !important;
+  }
+
+  .work-project-page .work-project-dock-glass::before {
+    opacity: 0.65;
+  }
+
+  .work-project-page .work-project-dock-glass::after {
+    opacity: 0.7;
+  }
+
+  /* Marquee + footer — edge-to-edge under the 2px page gutter (Figma mobile work page). */
+  .work-project-page > .work-project-bottom-strip {
+    box-sizing: border-box;
+    width: calc(100% + 4px);
+    max-width: 100vw;
+    margin-inline: -2px;
+    margin-top: -8px;
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Figma 3149:13185 — sticky Home + Contact rail while case study scrolls. */
+  .work-project-mobile-top.work-project-header-tile {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    box-sizing: border-box;
+    margin: 2px 2px 0;
+    width: calc(100% - 4px);
+    min-height: calc((100vw - 4px) * 64 / 392);
+    border-radius: calc((100vw - 4px) * 8.757 / 392);
+    background-color: #fff;
+    box-shadow: none;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .work-project-page {
+    --work-project-tabs-sticky-top: calc(
+      max(10px, env(safe-area-inset-top)) + (100vw - 4px) * 64 / 392 + 0.5rem
+    );
+  }
+
+
+  .work-project-page .wireframe-stage {
+    overflow: visible;
+    height: auto;
+  }
+
+  .work-project-page .wireframe-stage-expanded-content {
+    pointer-events: none;
+    min-height: 0;
+  }
+
+  .work-project-page .wireframe-stage-expanded-content > * {
+    pointer-events: auto;
+  }
+
+  .work-project-page .work-project-wireframe {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding-top: 0 !important;
+    background-color: #f3f4f6 !important;
+    background-image: url("/work-grid-tile.svg");
+    background-repeat: repeat-y;
+    background-size: 100% auto;
+    background-position: top center;
+    background-attachment: scroll;
+  }
+
+  /* Page grid tiles are the mobile wireframe; skip the desktop jenga stack here. */
+  .work-project-page .work-project-wireframe > [aria-hidden] {
+    display: none;
+  }
+
+  /* CRCLE on /work — default dark chrome (theme class still toggles in-session). */
+  .work-project-page[data-crcle-work-default="dark"] .crcle-phone:not(.crcle-phone--light) {
+    --crcle-bg: #020217;
+    --crcle-bg-deep: #010211;
+    --crcle-fg: #f7f6f2;
+    --crcle-icon-filter: none;
+    background-color: var(--crcle-bg);
+    color: var(--crcle-fg);
+  }
+
+  .work-project-page[data-crcle-work-default="dark"] .crcle-phone:not(.crcle-phone--light) [data-crcle-phone-screen] {
+    background-color: #020617;
+  }
+
+  .work-project-page .work-project-stage-inner {
+    width: 100%;
+    max-width: none;
+    padding-inline: 8px;
+    padding-top: 8px;
+    padding-bottom: 24px;
+  }
+
+  .crcle-mobile-tab-pill {
+    width: 100%;
+  }
+
+  .crcle-mobile-prototype-host {
+    box-sizing: border-box;
+    flex: 0 0 60%;
+    width: 60%;
+    max-width: 60%;
+  }
+
+  /* Mobile case study prototype — Figma 3161:13760; fills host (~60% of row). */
+  .crcle-mobile-prototype-preview {
+    container-type: size;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    /* Fallback first: if cqw/dvh are unsupported (older iOS), the min() below is dropped and this keeps the tile from collapsing. */
+    height: 454.35px;
+    height: min(454.35px, 72dvh, calc(100cqw * 510.12457 / 224.876));
+    padding: 14px 16px 15px;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(11, 14, 20, 0.2) transparent;
+  }
+
+  .crcle-mobile-prototype-preview::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .crcle-mobile-prototype-preview::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(11, 14, 20, 0.18);
+  }
+
+  /* CRCLE profile bento — 8px gutters on phone viewports only (desktop/laptop keep Tailwind gap-4). */
+  .crcle-phone .crcle-profile-bento-gap {
+    gap: 8px;
+  }
+
+  .crcle-mobile-prototype-preview .crcle-mobile-prototype-scale {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    margin-inline: auto;
+    /* zoom: 1; */
+  }
+
+  /* Phone on top, toolbar pinned to bottom — Figma 3161:13760. */
+  .crcle-mobile-prototype-preview .crcle-mobile-prototype-scale > .relative.mx-auto.flex.w-fit.flex-col {
+    align-items: stretch;
+    align-self: stretch;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100% !important;
+    max-width: 100%;
+    min-height: 100%;
+  }
+
+  .crcle-mobile-prototype-preview .crcle-case-study-toolbar {
+    order: 2;
+    flex: 0 0 auto;
+    margin-top: auto !important;
+    margin-bottom: 0 !important;
+    padding-top: 7px;
+  }
+
+  .crcle-mobile-prototype-preview .crcle-case-study-toolbar__rail button {
+    padding: 4px 8px !important;
+  }
+
+  .crcle-mobile-prototype-preview
+    .crcle-mobile-prototype-scale
+    > .relative.mx-auto.flex.w-fit.flex-col
+    > .relative:has([data-device="iphone-crcle-402x874"]) {
+    order: 1;
+    container-type: size;
+    container-name: crcle-case-study-phone;
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Fit entire demo in the tile — proportional transform scale is set in CrclePhoneFrame (no CSS zoom). */
+  .crcle-mobile-prototype-preview.crcle-phone-stage
+    .relative:has([data-device="iphone-crcle-402x874"])
+    > [data-device="iphone-crcle-402x874"] {
+    flex-shrink: 0;
+    margin-inline: auto !important;
+  }
+
+  .crcle-mobile-prototype-preview .crcle-primary-dock,
+  .crcle-mobile-prototype-preview .crcle-signal-panel,
+  .crcle-mobile-prototype-preview .crcle-signal-panel button {
+    pointer-events: none !important;
+  }
+
+  .crcle-mobile-prototype-preview [data-crcle-settings-ui] {
+    pointer-events: auto !important;
+  }
+
+  .crcle-mobile-prototype-preview [data-crcle-case-study-settings-surface] {
+    cursor: pointer;
+  }
+
+  /* Settings overlay — light frost plate (Figma 3169:13772 / 3169:14397, rgba(0,51,98,0.3)). */
+  .crcle-case-study-settings-overlay__frost {
+    translate: 0 0;
+    transform: translateZ(0);
+    background: rgba(0, 51, 98, 0.3);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    backdrop-filter: blur(22px) saturate(1.35);
+  }
+
+  .crcle-mobile-prototype-preview .crcle-case-study-settings-overlay__frost {
+    -webkit-backdrop-filter: blur(18px) saturate(1.32);
+    backdrop-filter: blur(18px) saturate(1.32);
+  }
+
+  /* Zoomed preview: soften the demo under the sheet when backdrop-filter is weak. */
+  .crcle-mobile-prototype-preview .crcle-phone:has([data-crcle-settings-ui]) [data-crcle-phone-screen] {
+    filter: blur(10px) saturate(0.92);
+  }
+
+
+  .work-project-page .portfolio-mobile-shake-root {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Productive mobile case study — aerial file frame, horizontal browse. */
+  /* ODICCI mobile work page — landscape preview + demo rail (Figma 3149:13181). */
+  .odicci-mobile-case-study {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .odicci-mobile-prototype-host {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .odicci-mobile-prototype-host .odicci-browser-frame-root {
+    align-items: stretch;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .odicci-mobile-prototype-host .odicci-browser-frame-shell {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Same toolbar proportions as the CRCLE mobile case study (sits outside the scaled frame). */
+  .odicci-mobile-prototype-host .crcle-case-study-toolbar {
+    flex-shrink: 0;
+    padding-top: 7px;
+  }
+
+  .odicci-mobile-prototype-host .crcle-case-study-toolbar__rail button {
+    padding: 4px 8px !important;
+  }
+
+  /*
+   * Mobile Safari: the 40–100px backdrop blurs on the Odicci atmosphere layers are the main GPU and
+   * memory cost, and they repeatedly crash the tab. Cap the large radii inside the mobile prototype.
+   * Small radii (2–22px) are left alone.
+   */
+  .odicci-mobile-prototype-host .backdrop-blur-\[40px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[60px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[70px\],
+  .odicci-mobile-prototype-host .backdrop-blur-\[100px\] {
+    --tw-backdrop-blur: blur(24px);
+  }
+
+  /* Dev inspect — single backdrop + wireframe lift; prototype + dock stay crisp. */
+  .work-project-page[data-mobile-work-dev-inspect="true"] .wireframe-stage {
+    position: relative;
+    z-index: 100;
+  }
+
+  .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-prototype-host,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-prototype-host {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Sheet scrims + full-bleed dismiss taps must not steal hover hit-testing in code mode. */
+  .work-project-page[data-mobile-work-dev-inspect="true"]
+    .crcle-mobile-prototype-preview
+    [data-crcle-phone-screen]
+    .crcle-phone-scrim,
+  .work-project-page[data-mobile-work-dev-inspect="true"]
+    .crcle-mobile-prototype-preview
+    [data-crcle-phone-screen]
+    button.absolute.inset-0[aria-label="Close"] {
+    pointer-events: none !important;
+  }
+
+  .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-intro-card,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-specs-card,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-work-tab-chrome,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-intro-card,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-narrative-side,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-specs-card,
+  .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-work-tab-chrome {
+    opacity: 0.38;
+    filter: blur(5px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-intro-card,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-specs-card,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .odicci-mobile-work-tab-chrome,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-intro-card,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-narrative-side,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-specs-card,
+    .work-project-page[data-mobile-work-dev-inspect="true"] .crcle-mobile-work-tab-chrome {
+      transition: none;
+    }
+
+    .mobile-work-dev-backdrop {
+      backdrop-filter: blur(8px) !important;
+    }
+  }
+
+  /* Mobile browser prototype: the desktop-width shell (980px) is scaled by OdicciBrowserFrame
+     with transform. No max-height cap here, so the stage keeps its 1512/982 aspect. */
+
+  .productive-mobile-showcase {
+    container-type: size;
+    container-name: productive-mobile-showcase;
+    height: min(404px, calc(100cqi * 874 / 402 * 0.5));
+    min-height: 300px;
+  }
+
+  .productive-mobile-showcase > div {
+    height: 100%;
+    max-width: none !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .productive-mobile-showcase [data-productive-design-viewport] {
+    height: 100% !important;
+    min-height: 0;
+    padding: 12px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-inline: 12px;
+  }
+
+  .productive-mobile-showcase [data-productive-design-viewport] > .relative.flex {
+    width: max-content;
+    max-width: none;
+    height: 100%;
+    justify-content: flex-start;
+    align-items: center;
+    gap: clamp(10px, 3cqi, 16px);
+    padding-inline: 0 12px;
+  }
+
+  .productive-mobile-showcase__phone[data-device="iphone-16-pro-402x874"],
+  .productive-mobile-showcase__phone--tap > [data-device="iphone-16-pro-402x874"] {
+    flex-shrink: 0;
+    margin-inline: 0 !important;
+    /* zoom: min(calc((100cqh - 24px) / 874px), 0.46); */
+  }
+
+  /* Figma 2238:175039 — offset 24px dot field (DesignFileDotGrid); lift on small screens. */
+  .productive-mobile-inspector-overlay__dots > div:first-child {
+    filter: brightness(1.45);
+  }
+
+  /* Dev inspect — keep dots readable (no spatial-glass blur over uniform #1b1b1b). */
+  .productive-mobile-inspector-overlay__dev-wash {
+    background: rgba(9, 9, 11, 0.07);
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__dots
+    > div:first-child {
+    filter: brightness(1.65);
+  }
+
+  .productive-mobile-inspector-overlay__scrim {
+    background-color: rgba(11, 14, 20, 0.38) !important;
+  }
+
+  /* Backdrop frost on its own layer — avoids smearing scroll children / spec cards. */
+  .productive-mobile-inspector-overlay__sheet {
+    position: fixed;
+    isolation: isolate;
+  }
+
+  .productive-mobile-inspector-overlay__sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    -webkit-backdrop-filter: blur(24px) saturate(140%);
+    backdrop-filter: blur(24px) saturate(140%);
+  }
+
+  .productive-mobile-inspector-overlay__panel {
+    position: relative;
+    z-index: 1;
+  }
+
+  .productive-mobile-inspector-overlay__chrome {
+    background: transparent !important;
+    box-shadow: none;
+  }
+
+  .productive-mobile-inspector-overlay__body {
+    -webkit-overflow-scrolling: touch;
+    background: transparent;
+    scroll-padding-top: 6px;
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__body--fit {
+    overflow-x: visible !important;
+    overflow-y: hidden !important;
+    overscroll-behavior: none;
+    touch-action: pan-x;
+    background: transparent;
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__scroll-column,
+  .productive-mobile-inspector-overlay__scroll-column--dev {
+    justify-content: flex-start;
+    align-content: flex-start;
+    gap: 10px;
+    height: auto;
+    max-height: 100%;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__phone {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-column:not(.productive-mobile-inspector-overlay__scroll-column--dev) {
+    width: 100%;
+    max-width: min(100%, 424px);
+    margin-inline: auto;
+  }
+
+  .productive-mobile-inspector-overlay__phone {
+    scroll-margin-top: 8px;
+  }
+
+  .productive-mobile-inspector-overlay__panel[data-dev-mode="true"]
+    .productive-mobile-inspector-overlay__specs {
+    flex-shrink: 0;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card {
+    box-sizing: border-box;
+    flex: 0 0 calc(100% - 28px) !important;
+    width: calc(100% - 28px) !important;
+    max-width: calc(100% - 28px) !important;
+    height: 190px;
+    min-height: 190px;
+    max-height: 190px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding-inline: 12px !important;
+    transform: none !important;
+    will-change: auto;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(24, 24, 27, 0.9) !important;
+    color: #fff !important;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card h4 {
+    color: #fff;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl dd,
+  .productive-mobile-inspector-overlay__spec-card dl dd span {
+    color: #fff !important;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl dd.flex.items-center {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dd span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl > div:nth-child(2) dd {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .productive-mobile-inspector-overlay__spec-card dl > div:nth-child(3) dd {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  .productive-mobile-inspector-overlay__specs {
+    overflow: visible;
+    background: transparent;
+  }
+
+  .productive-mobile-inspector-overlay__keys {
+    overflow-y: hidden;
+    flex-shrink: 0;
+    background: transparent;
+  }
+
+  /* Full-bleed scroll track — dot grid shows through inset padding; edge mask softens peek clip. */
+  .productive-mobile-inspector-overlay__cards-rail {
+    position: relative;
+    width: 100%;
+    margin-inline: 0;
+    background: transparent;
+    overflow: visible;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 16px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 16px,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+
+  .productive-mobile-inspector-overlay__cards {
+    display: flex;
+    margin-top: 0;
+    padding-top: 4px;
+    padding-bottom: 2px;
+    padding-inline: 16px;
+    flex-shrink: 0;
+    min-height: 198px;
+    max-height: none;
+    align-items: stretch;
+    gap: 12px;
+    background: transparent !important;
+    overflow-y: visible !important;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scroll-padding-block: 4px;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+  }
+
+  .productive-mobile-inspector-overlay__cards::after {
+    content: "";
+    flex: 0 0 16px;
+    scroll-snap-align: none;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    margin-top: 8px;
+    padding-bottom: 4px;
+    background: transparent;
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint-label {
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .productive-mobile-inspector-overlay__scroll-hint-track {
+    width: 64px;
+    height: 4px;
+    border-radius: 4px;
+  }
+
+  /* Work-page / prototype dev readouts must not stack over the mobile inspector sheet. */
+  html[data-productive-mobile-inspector-open] .phone-dev-inspect-card,
+  html[data-productive-mobile-inspector-open] .mobile-work-dev-backdrop {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .productive-mobile-inspector-overlay__sheet {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Let the page tile show through the work stage. */
+  #work,
+  #work > .wireframe-stage {
+    background-color: transparent;
+    background-image: none;
+  }
+
+  .ai-playground-folder {
+    min-height: 0;
+    width: 100%;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .ai-playground-back,
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .playground-pocket {
+    display: none !important;
+  }
+
+  .portfolio-mobile-shake-root {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #f3f4f6;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.05);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  .mobile-calculator-frost [data-name="calculator-card"] {
+    opacity: 0.85;
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+  }
+
+  /* Design toggle beside headline — not gated on sticky chrome reveal on mobile. */
+  #work .work-headline-toggle.spatial-chrome {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  /* Mobile — pin to stage bottom; ~50% of calc bleeds into marquee (marquee z-20 clips/covers). */
+  #work .wireframe-stage-closed .portfolio-deco-calculator--mobile {
+    top: auto;
+    right: max(-4px, calc(-1 * env(safe-area-inset-right, 0px)));
+    bottom: -8px;
+    height: auto;
+    overflow: visible;
+    translate: 0 calc(50% + 70px);
+    transform: scale(0.86);
+    transform-origin: bottom right;
+    isolation: isolate;
+  }
+
+  #work .work-closed-column .portfolio-deco-mouse--mobile {
+    bottom: max(0px, env(safe-area-inset-bottom, 0px));
+    left: 10px;
+    --deco-scale: 0.68;
+    translate: 0 calc(-8% + 48px);
+  }
+
+  #work .portfolio-deco-calculator--mobile .portfolio-deco-spin--mobile {
+    top: -52px;
+    bottom: auto;
+    right: -8px;
+    left: auto;
+    z-index: 0;
+    translate: 14px 16%;
+  }
+
+  #work .portfolio-deco-calculator--mobile .mobile-calculator-frost {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* First grid row at page top — scrolls with content (Contact Me stays fixed separately). */
+  .portfolio-mobile-tile-row {
+    width: 100%;
+    pointer-events: none !important;
+    aspect-ratio: 390 / 78;
+    background-color: #f3f4f6;
+    background-image: url("/work-grid-tile.svg");
+    background-repeat: no-repeat;
+    background-position: top left;
+    background-size: 100% auto;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-shell {
+    margin-top: 0 !important;
+    z-index: auto !important;
+    border-bottom: 1px solid #ececec;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-shell + .folder-shell {
+    margin-top: 0 !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled)
+    .folder-shell:not([data-open="true"])
+    .folder-face {
+    height: auto;
+    padding-top: 0 !important;
+    clip-path: none !important;
+    border: 0 !important;
+    border-radius: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-stroke,
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-mark,
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-paperclip,
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .pocket-clip {
+    display: none !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-row {
+    height: auto !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 18px !important;
+    padding: 24px !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-row > .relative {
+    gap: 16px !important;
+    align-items: center !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-index {
+    display: inline-flex !important;
+    color: #a3a3a6;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-title {
+    font-size: 28px !important;
+    line-height: 34px !important;
+    letter-spacing: 0 !important;
+    color: #111;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-shell:nth-child(2) .folder-title {
+    font-size: 24px !important;
+    line-height: 20px !important;
+    color: #000;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-meta {
+    display: flex !important;
+    width: 100% !important;
+    flex-direction: row !important;
+    align-items: center !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-meta > div {
+    display: flex !important;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    font-size: 12px !important;
+    line-height: 20px !important;
+    color: #76767a;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-meta > div > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left !important;
+  }
+
+  .ai-playground-folder:not(.portfolio-mobile-folder-scaled) .folder-meta > div > span:nth-child(2) {
+    color: #999;
+  }
+
+  .mobile-psst {
+    top: 88px;
+  }
+
+  .mini-playground-folder,
+  .project-folder-mini {
+    width: min(calc(100vw - 48px), 292px);
+    margin-inline: 0 auto;
+    filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.28));
+  }
+
+  .project-folder-mini-jacket {
+    z-index: -1;
+  }
+
+  .project-folder-mini-frame {
+    width: 100%;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mini-playground-folder[data-folder-active="true"] {
+      cursor: pointer;
+    }
+  }
+
+  .mobile-project-folder-sheet {
+    isolation: isolate;
+    contain: paint;
+    backface-visibility: hidden;
+    translate: 0 0;
+  }
+
+  /* Figma 3137:12511 — header pinned; project list centered in remaining sheet height. */
+  .mobile-project-folder-menu {
+    box-sizing: border-box;
+    min-height: min(639px, calc(100dvh - 11.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  }
+
+  .mobile-project-folder-list-region {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+  }
+
+  /* Swiss-watch row press/hover — mobile folder only (md+ unchanged). */
+  .mobile-folder-project-row {
+    overflow: hidden;
+    border-radius: 30px;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-folder-project-row:enabled:hover {
+    transform: translate3d(0, -1px, 0) scale(1.012);
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .mobile-folder-project-row:enabled:active {
+    transform: translate3d(0, 1px, 0) scale(0.985);
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .mobile-folder-project-row:enabled:hover .mobile-folder-project-row__title,
+  .mobile-folder-project-row:enabled:active .mobile-folder-project-row__title {
+    color: #000;
+  }
+
+  .mobile-folder-project-row:enabled:hover .mobile-folder-project-row__role,
+  .mobile-folder-project-row:enabled:active .mobile-folder-project-row__role {
+    color: rgba(0, 0, 0, 0.25);
+  }
+
+  .mobile-folder-project-row:enabled:hover > span:first-of-type,
+  .mobile-folder-project-row:enabled:active > span:first-of-type {
+    border-color: #fff;
+  }
+
+  .mobile-project-folder-overlay[data-animating="true"] .mobile-folder-project-row,
+  .mobile-project-folder-overlay:not([data-phase="expanded"]) .mobile-folder-project-row {
+    pointer-events: none;
+  }
+
+  .phone-dev-inspect-card--compact {
+    padding: 0.5rem 0.65rem;
+  }
+
+  .phone-dev-inspect-card--compact p {
+    font-size: 12px;
+  }
+
+  .phone-dev-inspect-card--compact dl {
+    font-size: 9px;
+    line-height: 13px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-folder-project-row {
+      transition: none;
+      transform: none;
+    }
+
+    .mobile-folder-project-row:enabled:hover,
+    .mobile-folder-project-row:enabled:active {
+      transform: none;
+    }
+  }
+
+  @media (max-height: 700px) {
+    .mobile-project-folder-menu {
+      min-height: min(480px, calc(100dvh - 10rem));
+    }
+
+    .mobile-project-folder-list-region {
+      justify-content: flex-start;
+      padding-top: 2.5rem;
+    }
+  }
+
+  html.mobile-folder-sheet-open #work .portfolio-mini-folder-slot {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  html.mobile-folder-sheet-open[data-mobile-folder-docking="true"] #work .portfolio-mini-folder-slot {
+    visibility: visible;
+    pointer-events: none;
+  }
+
+  html.mobile-folder-sheet-open[data-mobile-folder-docking="true"] .mini-playground-folder {
+    filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.28));
+  }
+
+  .mobile-project-folder-overlay[data-animating="true"] .mobile-project-folder-sheet--docking .relative.z-10 {
+    visibility: hidden;
+  }
+
+  .mobile-project-folder-overlay[data-phase="collapsed"][data-dock-fly="true"] .mobile-project-folder-sheet--docking {
+    border-color: transparent;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .mobile-project-folder-overlay[data-phase="collapsed"]:not([data-dock-fly="true"])
+    .mobile-project-folder-sheet--docking {
+    border-color: transparent;
+    background: rgba(12, 12, 15, 0.94);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+  }
+
+  .mobile-folder-dock-widget {
+    will-change: transform, left, top, width, height;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-folder-dock-widget {
+      display: none;
+    }
+  }
+
+  .project-folder-mini-sheet-rear,
+  .project-folder-mini-sheet-back {
+    will-change: transform;
+  }
+
+  .project-folder-mini-frame .project-folder-mini-jacket,
+  .project-folder-mini-frame > .absolute.inset-x-0 {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+
+  #work .work-closed-column:has(.portfolio-mini-folder-slot) {
+    position: relative;
+    min-height: calc(100dvh - 6rem);
+    overflow: visible;
+  }
+
+  #work .portfolio-mini-folder-slot {
+    bottom: max(30px, env(safe-area-inset-bottom, 0px));
+  }
+
+  #work .portfolio-mini-folder-slot .project-folder-mini-frame {
+    translate: 0 -12px;
+  }
+
+  #work > .wireframe-stage-closed,
+  #work > .wireframe-stage-closed > .wireframe-stage-content {
+    overflow-y: visible;
+  }
+
+  .portfolio-mobile-folder-scale:has(.mini-playground-folder) {
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+    padding-bottom: 0;
+    justify-content: flex-start;
+    align-items: flex-end;
+  }
+
+  /* Figma mobile: desktop folder at 50%, structure only — no visible copy */
+  .portfolio-mobile-folder-scale {
+    width: 100%;
+    max-width: 350px;
+    margin-inline: auto;
+    justify-content: center;
+    padding-bottom: 0.5rem;
+    overflow: visible;
+  }
+
+  .portfolio-mobile-folder-scaled {
+    --folder-mobile-stack-h: calc(3 * 174px - 2 * var(--pocket-overlap, 48px));
+    --folder-mobile-total-h: calc(var(--folder-mobile-stack-h) + var(--pocket-h, 242.55px) + 1rem);
+    --folder-bleed: 3%;
+    --folder-wide: 106%;
+    --folder-side-inset: 44px;
+    --folder-inner-pad: clamp(1.75rem, 2.25vw, 2.75rem);
+    --folder-pocket-left: calc(-1 * var(--folder-bleed) + var(--folder-inner-pad) - var(--folder-side-inset));
+    --folder-pocket-width: calc(var(--folder-wide) - 2 * var(--folder-inner-pad) + 2 * var(--folder-side-inset));
+    position: relative;
+    left: 50%;
+    width: min(680px, calc(200vw - 64px));
+    transform: translateX(-50%) scale(0.5);
+    transform-origin: top center;
+    margin-bottom: calc(var(--folder-mobile-total-h) * -0.5);
+  }
+
+  .portfolio-mobile-folder-scaled .ai-playground-folder-inner {
+    isolation: isolate;
+  }
+
+  .portfolio-mobile-folder-scaled .portfolio-mobile-shake-root {
+    position: relative;
+    z-index: 1 !important;
+    margin-left: calc(-1 * var(--folder-bleed)) !important;
+    width: var(--folder-wide) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  .portfolio-mobile-folder-scaled .folder-shell {
+    z-index: auto !important;
+  }
+
+  .portfolio-mobile-folder-scaled .ai-playground-back,
+  .portfolio-mobile-folder-scaled .playground-pocket {
+    display: flex !important;
+  }
+
+  .portfolio-mobile-folder-scaled .playground-pocket {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: var(--folder-pocket-left) !important;
+    width: var(--folder-pocket-width) !important;
+    margin-top: 0 !important;
+    margin-left: 0 !important;
+    z-index: 40 !important;
+  }
+
+  .portfolio-mobile-folder-scaled .ai-playground-back {
+    left: var(--folder-pocket-left) !important;
+    width: var(--folder-pocket-width) !important;
+    z-index: 0 !important;
+  }
+
+  .portfolio-mobile-folder-scaled .ai-playground-folder > .ai-playground-folder-inner {
+    padding-inline: var(--folder-inner-pad);
+    padding-bottom: calc(var(--pocket-h) + 3rem);
+  }
+
+  .portfolio-mobile-folder-scaled .folder-shell ~ .folder-shell {
+    margin-top: calc(-1 * var(--pocket-overlap, 48px)) !important;
+  }
+
+  .portfolio-mobile-folder-scaled .folder-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 28px !important;
+    min-height: 174px;
+    padding: 61px 37px !important;
+  }
+
+  .portfolio-mobile-folder-scaled .folder-shell:not([data-open="true"]) .folder-face {
+    padding-top: 24px !important;
+    background-color: rgba(255, 255, 255, 0.624) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+  }
+
+  .portfolio-mobile-folder-scaled .folder-stroke,
+  .portfolio-mobile-folder-scaled .folder-mark,
+  .portfolio-mobile-folder-scaled .folder-paperclip,
+  .portfolio-mobile-folder-scaled .pocket-clip {
+    display: block !important;
+  }
+
+  #work .portfolio-mobile-folder-scaled .folder-title,
+  #work .portfolio-mobile-folder-scaled .folder-index,
+  #work .portfolio-mobile-folder-scaled .folder-meta,
+  #work .portfolio-mobile-folder-scaled .folder-meta *,
+  #work .portfolio-mobile-folder-scaled .folder-muted,
+  #work .portfolio-mobile-folder-scaled .playground-pocket-labels,
+  #work .portfolio-mobile-folder-scaled .mobile-psst,
+  #work .portfolio-mobile-folder-scaled .portfolio-mobile-shake-root > [role="status"] {
+    visibility: hidden !important;
+    display: none !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  #work .portfolio-mobile-folder-scaled .folder-face .folder-title {
+    display: none !important;
+  }
+
+  .portfolio-mobile-folder-scaled .folder-row button {
+    opacity: 0;
+    pointer-events: none !important;
+  }
+
+  .portfolio-mobile-folder-scaled .ai-playground-peek-mouse {
+    display: block !important;
   }
 }
 
@@ -304,7 +1812,7 @@
   inset: 0;
   z-index: 30;
   border-radius: inherit;
-  padding: 4px;
+  padding: 2px;
   pointer-events: none;
   background: conic-gradient(
     from var(--odicci-welcome-angle),
@@ -347,7 +1855,7 @@
   .odicci-welcome-ring::after {
     animation: none;
     background: #ff9500;
-    padding: 4px;
+    padding: 2px;
   }
 
   .odicci-welcome-atmosphere,
@@ -455,6 +1963,100 @@
   backface-visibility: visible;
 }
 
+/* 15% more blur than the 20px spatial glass. No transform on this node — it would flatten the frost. */
+.spatial-dot-frost {
+  -webkit-backdrop-filter: blur(23px) saturate(180%);
+  backdrop-filter: blur(23px) saturate(180%);
+}
+
+.folder-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  transform: none;
+  transition: transform 300ms ease-out;
+}
+
+.folder-shell[data-hovered="true"] {
+  transform: translate3d(0, -10px, 0) rotate(var(--sheet-tilt, 0deg));
+  transform-origin: center bottom;
+}
+
+.folder-shell[data-open="true"],
+.ai-playground-folder:has(.folder-shell[data-open="true"]) .folder-shell {
+  transform: translate3d(0, 0, 0) rotate(0deg);
+}
+
+.folder-shell[data-open="true"] .folder-face {
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.ai-playground-folder:has(.playground-pocket:hover) .folder-shell:not([data-raised="true"]) {
+  transform: translate3d(0, -6px, 0) rotate(0deg);
+}
+
+.folder-face {
+  border: none;
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.624);
+  color: #111111;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-shell[data-raised="true"] .folder-face {
+  background-color: rgba(255, 255, 255, 0.816);
+  color: #111111;
+}
+
+/* Bending Spoons and Odicci sheets: 40% more opaque than the shared 0.624 frost. */
+.folder-shell[data-slug="first-design"] .folder-face,
+.folder-shell[data-slug="odicci"] .folder-face {
+  background-color: rgba(255, 255, 255, 0.874);
+}
+
+.folder-shell[data-slug="first-design"][data-raised="true"] .folder-face,
+.folder-shell[data-slug="odicci"][data-raised="true"] .folder-face {
+  background-color: #ffffff;
+}
+
+.folder-shell[data-open="true"] .folder-face,
+.ai-playground-folder:has(.folder-shell[data-open="true"]) .folder-face {
+  background-color: #ffffff;
+}
+
+.folder-stroke {
+  stroke: rgba(0, 0, 0, 0.12);
+  transition: stroke 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-shell[data-raised="true"] .folder-stroke {
+  stroke: rgba(0, 0, 0, 0.336);
+}
+
+.folder-face .folder-title {
+  color: #111111;
+  display: inline-block;
+  transform: translateX(0);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-shell[data-raised="true"] .folder-title {
+  transform: translateX(6px);
+}
+
+.folder-face .folder-muted {
+  color: #737373;
+  transition: color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.folder-shell[data-raised="true"] .folder-muted {
+  color: #111111;
+}
+
 .spatial-glass-hairline {
   border: 1px solid rgba(255, 255, 255, 0.6);
 }
@@ -464,25 +2066,19 @@ html.dark .spatial-glass-hairline {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-/* Food For Thought — specular hairline + state tokens */
+/* Food For Thought — the frost plate is the only surface, so the circle and the note are one object. */
 .thought-glass {
   --thought-accent: #eb3b00;
   --thought-body: #b03512;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* Figma 2313:66747 — collapsed badge (vibrant lilac glass + orange avocado tile) */
-.thought-glass.thought-glass--collapsed,
 .thought-glass[data-thought-state="collapsed"] {
   aspect-ratio: 1 / 1;
-  border: 1px solid #b0afd7;
-  border-radius: 9999px;
-  background-image: linear-gradient(
-    147.33deg,
-    rgba(240, 239, 248, 0.4) 19.535%,
-    rgba(59, 41, 216, 0.4) 92.75%
-  );
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
 }
 
 @media (min-width: 640px) {
@@ -525,22 +2121,34 @@ html.dark .thought-glass {
 }
 
 /* Frost plate is a static sibling — never a Framer motion target.
-   20% less opaque fill + backdrop blur so the work canvas shows through. */
+   Radius and fill ease with the open state so the badge morphs into the note. */
 .thought-glass-frost {
   position: absolute;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: 9999px;
   border: 1px solid #b0afd7;
-  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.15);
-  background: rgba(240, 239, 248, 0.8);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.15);
+  background-color: transparent;
+  background-image: linear-gradient(
+    147.33deg,
+    rgba(240, 239, 248, 0.72) 19.535%,
+    rgba(59, 41, 216, 0.46) 92.75%
+  );
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
+  transition:
+    border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .thought-glass-host[data-thought-state="expanded"] .thought-glass-frost {
+  border-radius: 16px;
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.15);
+  background-color: rgba(240, 239, 248, 0.8);
   background-image: linear-gradient(
     176.52deg,
     rgba(240, 239, 248, 0.8) 3.29%,
@@ -563,22 +2171,6 @@ html.dark .thought-glass-host[data-thought-state="expanded"] .thought-glass-fros
   );
 }
 
-/* Figma 2305:66702 — preview (fill lives on the frost plate) */
-.thought-glass[data-thought-state="preview"] {
-  width: 236px;
-  border: 1px solid transparent;
-  background: transparent;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.dark .thought-glass[data-thought-state="preview"],
-html.dark .thought-glass[data-thought-state="preview"] {
-  background: transparent;
-  border-color: transparent;
-}
-
 .thought-title {
   font-size: 15px;
 }
@@ -590,14 +2182,7 @@ html.dark .thought-glass[data-thought-state="preview"] {
 /* Figma 2305:66699 — expanded: type +20%, fill on frost plate */
 .thought-glass[data-thought-state="expanded"] {
   width: 236px;
-  min-height: 204px;
-  border: 1px solid transparent;
   --thought-accent: #eb3b00;
-  background: transparent;
-  background-image: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 .thought-glass[data-thought-state="expanded"] .thought-title {
@@ -1488,7 +3073,15 @@ html.dark .thought-body-gradient {
 .crcle-tune-sheet {
   position: absolute;
   overflow: hidden;
+  background: rgba(1, 2, 17, 0.62);
+  border-color: rgba(247, 246, 242, 0.16);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+
+.crcle-phone--light .crcle-tune-sheet {
   background: rgba(247, 246, 242, 0.45);
+  border-color: rgba(2, 3, 29, 0.1);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
 }
@@ -1503,6 +3096,11 @@ html.dark .thought-body-gradient {
 }
 
 .crcle-tune-frost > img {
+  opacity: 0.28;
+  filter: blur(48px) saturate(0.7) brightness(0.35);
+}
+
+.crcle-phone--light .crcle-tune-frost > img {
   opacity: 0.42;
   filter: blur(48px) saturate(0.85);
 }
@@ -1567,6 +3165,256 @@ html.dark .thought-body-gradient {
   transform: none !important;
   filter: none !important;
 }
+/* Light-mode edit drawers — same wash and blur as the notification panel. */
+.crcle-phone--light .crcle-edit-sheet {
+  background: var(--crcle-panel) !important;
+  border-color: var(--crcle-panel-border) !important;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  color: #030426;
+  isolation: auto;
+  transform: none !important;
+  filter: none !important;
+}
+.crcle-phone--light .crcle-edit-sheet .crcle-sheet-frost--dark {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Relationship body — 50% white, same blur as the education and work drawers.
+   The sheet fill stays clear so this panel blurs the profile behind it. */
+.crcle-phone--light .crcle-edit-sheet.crcle-edit-sheet--body-glass {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.crcle-phone--light .crcle-edit-sheet .crcle-sheet-panel {
+  background: rgba(255, 255, 255, 0.5) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  transform: none !important;
+  filter: none !important;
+}
+.crcle-phone--light .crcle-edit-sheet [class*="bg-[rgba(247,246,242,0.2)]"],
+.crcle-phone--light .crcle-edit-sheet [class*="bg-[rgba(247,246,242,0.12)]"],
+.crcle-phone--light .crcle-edit-sheet [class*="bg-[rgba(1,2,17,0.5)]"],
+.crcle-phone--light .crcle-edit-sheet [class*="bg-white/20"] {
+  background-color: rgba(222, 221, 218, 0.6);
+  -webkit-backdrop-filter: blur(13px) saturate(160%);
+  backdrop-filter: blur(13px) saturate(160%);
+}
+.crcle-phone--light .crcle-edit-sheet [class*="bg-[#010211]"],
+.crcle-phone--light .crcle-edit-sheet [class*="bg-[#02031d]"] {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+.crcle-phone--light .crcle-edit-sheet [class*="text-[#f7f6f2]"],
+.crcle-phone--light .crcle-edit-sheet [class*="text-white"],
+.crcle-phone--light .crcle-edit-sheet [class*="text-[#e6e6e9]"] {
+  color: #030426;
+}
+.crcle-phone--light .crcle-edit-sheet [class*="text-[#b1b1bc]"],
+.crcle-phone--light .crcle-edit-sheet [class*="text-[#9ca3af]"],
+.crcle-phone--light .crcle-edit-sheet [class*="text-[#99a1af]"],
+.crcle-phone--light .crcle-edit-sheet [class*="text-[rgba(247,246,242,0.6)]"] {
+  color: rgba(3, 4, 38, 0.55);
+}
+.crcle-phone--light .crcle-edit-sheet [class*="border-[rgba(255,255,255"],
+.crcle-phone--light .crcle-edit-sheet [class*="border-[rgba(247,246,242"] {
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.crcle-phone--light .crcle-edit-sheet input {
+  color: #030426;
+}
+.crcle-phone--light .crcle-edit-sheet input::placeholder {
+  color: rgba(3, 4, 38, 0.4);
+}
+.crcle-phone--light .crcle-edit-sheet .crcle-edit-done {
+  background: #030426;
+}
+.crcle-phone--light .crcle-edit-sheet .crcle-edit-done span {
+  color: #ffffff;
+}
+/* Edit Work sheet — light mode, Figma 3266:69602 (rgb values from the design code).
+   Frame 402×463: solid #F7F6F2 header, body rgba(247,246,242,0.8) with 16px top/sides and 40px bottom. */
+.crcle-phone--light .crcle-edit-sheet.crcle-work-sheet {
+  aspect-ratio: 402 / 463;
+  background: rgba(247, 246, 242, 0.8) !important;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-frame {
+  height: 463px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-header {
+  background: #f7f6f2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-title {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-icon--dark {
+  display: none;
+}
+.crcle-work-sheet .crcle-work-icon--light {
+  display: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-icon--light {
+  display: block;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-done {
+  background: rgba(2, 3, 29, 0.2);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-done .crcle-work-done-text {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-body {
+  height: 401px;
+  padding: 16px 16px 40px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-label {
+  color: rgba(2, 3, 29, 0.8);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-card .crcle-work-label {
+  color: #02031d;
+}
+/* Inputs: bordered container rgba(2,3,29,0.07) with inner text area rgba(247,246,242,0.2). */
+.crcle-phone--light .crcle-work-sheet .crcle-work-field {
+  border: 1px solid #e6e5e2;
+  border-radius: 12px;
+  padding-block: 14px;
+  background:
+    linear-gradient(rgba(247, 246, 242, 0.2), rgba(247, 246, 242, 0.2)) padding-box,
+    rgba(2, 3, 29, 0.07) padding-box;
+  color: #02031d;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field--company {
+  border-color: #e2e1df;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field--role {
+  border-color: rgba(2, 3, 29, 0.02);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-field::placeholder {
+  color: rgba(2, 2, 23, 0.5);
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-at {
+  color: #02031d;
+  font-size: 16px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-card {
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(2, 3, 29, 0.07);
+  border: 1px solid #e6e5e2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-heading {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-mark {
+  background-color: #02031d;
+  border-radius: 19.125px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-actions {
+  gap: 16px;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-upload {
+  flex: none;
+  width: 242px;
+  border: 0;
+  background: #02031d;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-upload-text {
+  color: #f7f6f2;
+}
+.crcle-phone--light .crcle-work-sheet .crcle-work-remove {
+  flex: 1 1 0%;
+  justify-content: center;
+  text-align: center;
+  color: #02031d;
+}
+
+/* Edit Education History — light mode, Figma 3271:69875 (402×669).
+   Root transparent; header rgba(247,246,242,0.8) with 12px blur; body rgba(247,246,242,0.8) with 18px blur. */
+.crcle-phone--light .crcle-edit-sheet.crcle-edu-sheet {
+  aspect-ratio: 402 / 669;
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-frame {
+  height: 669px;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-header {
+  background: #f7f6f2;
+  border-color: rgba(229, 231, 235, 0.4);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-header p {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-body {
+  background: rgba(247, 246, 242, 0.8);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edit-done {
+  background: rgba(2, 3, 29, 0.15);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edit-done span {
+  color: #02031d;
+}
+.crcle-edu-icon--light {
+  display: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-icon--dark {
+  display: none;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-icon--light {
+  display: block;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-card {
+  border-radius: 16px;
+  background: rgba(2, 3, 29, 0.15);
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-form {
+  gap: 32px;
+}
+.crcle-phone--light .crcle-edu-sheet .crcle-edu-fields {
+  gap: 12px;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[11px]"]:not([class*="text-[#99a1af]"]),
+.crcle-phone--light .crcle-edu-sheet [class*="text-[13px]"],
+.crcle-phone--light .crcle-edu-sheet [class*="text-[16px]"] {
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[#99a1af]"] {
+  color: #99a1af;
+}
+.crcle-phone--light .crcle-edu-sheet [class*="text-[12px]"] {
+  color: rgba(0, 0, 0, 0.6);
+}
+/* Inputs match the light Edit Work drawer's input container:
+   1px #E6E5E2 border, 12px radius, rgba(247,246,242,0.2) layer over rgba(2,3,29,0.07). */
+.crcle-phone--light .crcle-edu-sheet input {
+  border: 1px solid #e6e5e2;
+  border-radius: 12px;
+  padding-block: 14px;
+  background:
+    linear-gradient(rgba(247, 246, 242, 0.2), rgba(247, 246, 242, 0.2)) padding-box,
+    rgba(2, 3, 29, 0.07) padding-box;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #02031d;
+}
+.crcle-phone--light .crcle-edu-sheet input::placeholder {
+  color: #6a6a71;
+}
+
 /* Untitled 12:15612 / CRCLE 355:305165 — KYC verify identity drawer body */
 .crcle-sheet-frost--kyc {
   background: rgba(247, 246, 242, 0.8);
@@ -1699,6 +3547,7 @@ html.dark .thought-body-gradient {
 .crcle-phone .crcle-intent-chip,
 .crcle-phone .crcle-signal-panel,
 .crcle-phone .crcle-signal-panel__btn,
+.crcle-phone .crcle-edit-sheet,
 .crcle-phone .crcle-nc-body,
 .crcle-phone .crcle-nc-body-frost,
 .crcle-phone .crcle-nc-drop-frost,
@@ -1884,10 +3733,52 @@ html.dark .thought-body-gradient {
   filter: var(--crcle-icon-filter);
   transition: filter 0.3s ease;
 }
-/* Profile mood chip — cream/white glyphs retinted to Signal Live green. */
-.crcle-phone .crcle-mood-chip-icon img {
-  filter: brightness(0) saturate(100%) invert(64%) sepia(72%) saturate(1412%) hue-rotate(88deg)
-    brightness(96%) contrast(91%);
+/* Profile mood chip — white on the dark phone, work-mark navy in light mode. */
+.crcle-phone .crcle-mood-chip-icon {
+  background-color: #ffffff;
+}
+.crcle-phone--light .crcle-mood-chip-icon {
+  background-color: #020426;
+}
+.crcle-signal-live-gloss {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(15, 201, 80, 0.45);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.224) 0%,
+    rgba(15, 201, 80, 0.112) 46%,
+    rgba(15, 201, 80, 0.256) 100%
+  );
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.62) inset,
+    0 -10px 14px rgba(15, 201, 80, 0.16) inset,
+    0 6px 14px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+.crcle-signal-live-gloss::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 1px;
+  height: 46%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0));
+}
+.crcle-signal-live-gloss > * {
+  position: relative;
+  z-index: 1;
+}
+.crcle-phone .crcle-mood-chip-icon {
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
 }
 
 /* NOC / Night Owl Radar — Figma 957:31045 (exact wash; mesh is DOM ellipses) */
@@ -2063,7 +3954,7 @@ html.dark .thought-body-gradient {
     padding: 0;
     width: 100%;
     overflow-x: hidden;
-    background-color: #090e15;
+    background-color: #f3f4f6;
   }
 
   body {
@@ -2079,7 +3970,6 @@ html.dark .thought-body-gradient {
     html,
     body {
       min-height: 100dvh;
-      background-color: #090e15;
     }
   }
 }
@@ -2087,9 +3977,8 @@ html.dark .thought-body-gradient {
 /* araguiar.design interactive hero — full-viewport canvas grid, lens and frost. */
 .interactive-hero {
   --hero-scroll: 0;
-  --hero-lens-x: 50%;
-  --hero-lens-y: 50%;
-  --hero-cursor-blur: 0px;
+  --hero-lens-x: 50vw;
+  --hero-lens-y: 42vh;
   --hero-cursor-active: 0;
   box-sizing: border-box;
   flex-shrink: 0;
@@ -2164,7 +4053,8 @@ html.dark .thought-body-gradient {
     max-width: 100%;
     margin-top: 0;
     isolation: isolate;
-    background-color: #f3f4f6;
+    background-color: transparent;
+    background-image: none;
   }
 }
 
@@ -2212,27 +4102,27 @@ html.dark .thought-body-gradient {
 }
 
 .interactive-hero__liquid-lens {
-  left: var(--hero-lens-x);
-  top: var(--hero-lens-y);
+  left: 0;
+  top: 0;
   width: min(320px, 42vw);
   height: min(320px, 42vw);
   border-radius: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate3d(var(--hero-lens-x), var(--hero-lens-y), 0) translate(-50%, -50%);
   background: radial-gradient(circle at 38% 32%, #ffffff24 0%, #8cc8ff0f 28%, #ff78500a 52%, #0000 72%);
-  -webkit-backdrop-filter: blur(calc(8px + var(--hero-cursor-blur))) saturate(160%) contrast(1.06);
-  backdrop-filter: blur(calc(8px + var(--hero-cursor-blur))) saturate(160%) contrast(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(160%) contrast(1.06);
+  backdrop-filter: blur(12px) saturate(160%) contrast(1.06);
   opacity: calc(0.35 + var(--hero-cursor-active) * 0.55);
   mix-blend-mode: screen;
-  will-change: left, top, opacity;
+  will-change: transform, opacity;
   -webkit-mask-image: radial-gradient(circle, #000 0% 38%, #0000 72%);
   mask-image: radial-gradient(circle, #000 0% 38%, #0000 72%);
 }
 
 .interactive-hero__frost {
-  -webkit-backdrop-filter: blur(calc(18px + var(--hero-scroll) * 28px + var(--hero-cursor-blur) * 0.45));
-  backdrop-filter: blur(calc(18px + var(--hero-scroll) * 28px + var(--hero-cursor-blur) * 0.45));
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   opacity: calc(1 - var(--hero-scroll) * 0.35);
-  transform: translate(var(--hero-frost-shift-x, 0px), var(--hero-frost-shift-y, 0px));
+  transform: translate3d(var(--hero-frost-shift-x, 0px), var(--hero-frost-shift-y, 0px), 0);
   transition: transform 0.14s ease-out;
   -webkit-mask-image: radial-gradient(92% 82% at 50% 46%, #000 0%, #000000d1 38%, #0000006b 62%, #0000 100%);
   mask-image: radial-gradient(92% 82% at 50% 46%, #000 0%, #000000d1 38%, #0000006b 62%, #0000 100%);
@@ -2345,6 +4235,1082 @@ html.dark .thought-body-gradient {
   .interactive-hero__liquid-lens {
     display: none;
   }
+  .scanner-art {
+    animation: none;
+  }
+}
+
+/* One hero-grid cell hosts the scanner. The canvas loop positions it. */
+.hero-craft-tile {
+  position: absolute;
+  /* Above the hero frost. That blur sits over the whole grid and was wiping the graphic out. */
+  z-index: 4;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  background: #ffffff1a;
+  will-change: transform;
+}
+
+.hero-craft-tile--white {
+  background: #fff;
+  border-radius: 12px;
+}
+
+/* Case study agent — dock chip + full-screen overlay (crcle / Odicci work pages). */
+.case-study-agent--work-chrome {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  padding: 0;
+}
+
+.case-study-agent__chrome-idle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  background: #09090b;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.case-study-agent__chrome-idle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+}
+
+.case-study-agent__chrome-idle:focus-visible {
+  outline: 2px solid rgba(255, 81, 38, 0.55);
+  outline-offset: 3px;
+}
+
+.case-study-agent__chrome-avatar {
+  width: 20px;
+  height: 20px;
+  filter: invert(1);
+}
+
+@media (max-width: 767px) {
+  .work-project-dock-host {
+    position: fixed;
+    justify-content: center;
+    align-items: center;
+    padding-inline: 8px;
+  }
+
+  .case-study-agent-dock-accessory {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    flex-shrink: 0;
+    transform: translateY(-50%) scale(1) !important;
+  }
+
+  .case-study-agent__chrome-idle {
+    width: 48px;
+    height: 44px;
+    border-radius: 20px;
+    background: #e4e4e7;
+    box-shadow:
+      0 4px 14px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .case-study-agent__chrome-idle:hover {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .case-study-agent__chrome-avatar {
+    width: 18px;
+    height: 18px;
+    filter: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .case-study-agent__chrome-idle {
+    width: 67px;
+    height: 67px;
+  }
+
+  .case-study-agent__chrome-avatar {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.case-study-agent-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.case-study-agent-overlay__scrim {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  background: rgba(2, 6, 23, 0.44);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
+}
+
+.case-study-agent-overlay__frame {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(440px, calc(100vw - 32px));
+  max-height: min(720px, calc(100dvh - 48px));
+  margin: auto;
+}
+
+.case-study-agent__panel.case-study-agent__panel--overlay {
+  position: relative;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-height: min(520px, 72dvh);
+  max-height: min(720px, calc(100dvh - 48px));
+  border-radius: 20px;
+  overflow: hidden;
+  font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+  color: #18181b;
+}
+
+.case-study-agent__panel.case-study-agent__panel--portaled.case-study-agent__panel--overlay {
+  background: rgba(255, 255, 255, 0.58);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 18px 48px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.case-study-agent__panel--overlay .case-study-agent__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 14px 0;
+  border-bottom: none;
+  background: transparent;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__panel-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  color: #3f3f46;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #71717a;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__thread {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0 12px;
+  padding: 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.26);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+}
+
+.case-study-agent__panel--overlay .case-study-agent__composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px max(14px, env(safe-area-inset-bottom));
+  border-top: none;
+  background: transparent;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  outline: none;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__send {
+  flex-shrink: 0;
+  padding: 9px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #8b5cf6;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__prompts,
+.case-study-agent__panel--overlay .case-study-agent__prompts--follow-up {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__prompts--follow-up {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: none;
+}
+
+@media (max-width: 767px) {
+  .case-study-agent__panel--overlay .case-study-agent__prompt-chip {
+    box-sizing: border-box;
+    display: block;
+    width: fit-content;
+    max-width: 88%;
+    align-self: flex-end;
+    margin: 0;
+    padding: 10px 13px;
+    border: 1px solid #e4e4e7;
+    border-radius: 16px;
+    border-bottom-right-radius: 5px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #27272a;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease,
+      transform 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .case-study-agent__panel--overlay .case-study-agent__prompt-chip:hover:not(:disabled) {
+    background: #18181b;
+    border-color: #18181b;
+    color: #fafafa;
+    transform: translateY(-1px);
+  }
+
+  .case-study-agent__panel--overlay .case-study-agent__prompt-chip:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .case-study-agent__panel--overlay .case-study-agent__prompt-chip:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+@media (min-width: 768px) {
+  .case-study-agent__prompts,
+  .case-study-agent__prompts--follow-up {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+
+  .case-study-agent__prompts--follow-up {
+    margin-top: 6px;
+  }
+
+  /* Desktop/laptop — plain text until sent; bubbles only after tap. */
+  .case-study-agent__prompt-chip {
+    display: block;
+    width: fit-content;
+    max-width: 92%;
+    align-self: flex-end;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    text-align: right;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #3f3f46;
+    text-decoration: none;
+    transition:
+      color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .case-study-agent__prompt-chip:hover:not(:disabled) {
+    color: #18181b;
+  }
+
+  .case-study-agent__prompt-chip:active:not(:disabled) {
+    color: #09090b;
+  }
+
+  .case-study-agent__prompt-chip:focus-visible {
+    outline: 2px solid rgba(255, 81, 38, 0.45);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .case-study-agent__prompt-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.case-study-agent__panel--overlay .case-study-agent__hint {
+  margin: auto 0 0;
+  padding: 10px 6px 2px;
+  width: 100%;
+  text-align: center;
+  font-size: 8.5px;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: #a1a1aa;
+  opacity: 0.82;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__bubble {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 88%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.case-study-agent__panel--overlay .case-study-agent__bubble--user {
+  align-self: flex-end;
+  max-width: 85%;
+  background: #18181b;
+  color: #fafafa;
+  border-bottom-right-radius: 5px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+}
+
+.case-study-agent__panel--overlay .case-study-agent__bubble--agent {
+  align-self: flex-start;
+  max-width: 92%;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  color: #27272a;
+  border-bottom-left-radius: 5px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+}
+
+.case-study-agent__panel--overlay .case-study-agent__bubble--typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 12px;
+}
+
+@media (max-width: 767px) {
+  .case-study-agent-overlay--work {
+    align-items: flex-end;
+    justify-content: stretch;
+  }
+
+  .case-study-agent-overlay--work .case-study-agent-overlay__frame {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: min(88dvh, 680px);
+    margin: 0;
+    animation: case-study-agent-drawer-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .case-study-agent-overlay--work .case-study-agent__panel.case-study-agent__panel--overlay {
+    min-height: min(58dvh, 480px);
+    max-height: min(88dvh, 680px);
+    border-radius: 20px 20px 0 0;
+  }
+
+  .case-study-agent__panel--tap-only {
+    min-height: min(52dvh, 420px);
+    max-height: min(82dvh, 640px);
+  }
+
+  .case-study-agent__panel--tap-only .case-study-agent__panel-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex-shrink: 0;
+    padding: 12px 14px 10px;
+    background: rgba(255, 255, 255, 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
+    backdrop-filter: blur(14px) saturate(165%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+  }
+
+  .case-study-agent__panel--tap-only .case-study-agent__thread {
+    margin: 0 10px max(14px, env(safe-area-inset-bottom));
+    padding: 10px 10px 12px;
+  }
+
+  .case-study-agent__panel--tap-only .case-study-agent__hint {
+    margin: auto 0 0;
+    padding: 12px 12px 4px;
+    box-sizing: border-box;
+    max-width: 100%;
+    font-size: 9.5px;
+    line-height: 1.5;
+    text-wrap: balance;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .case-study-agent__panel--tap-only .case-study-agent__composer {
+    display: none;
+  }
+}
+
+@keyframes case-study-agent-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .case-study-agent-overlay--work .case-study-agent-overlay__frame {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .case-study-agent-sticky-host .case-study-agent--sticky {
+    position: relative;
+    display: block;
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+
+  .case-study-agent-sticky-host .case-study-agent__idle {
+    width: auto;
+    height: auto;
+  }
+
+  .case-study-agent-sticky-host .case-study-agent__pill {
+    width: auto;
+    max-width: min(320px, calc(100vw - 4rem));
+    padding: 9px 12px 9px 10px;
+  }
+
+  /* Portaled work-page chat (crcle, Odicci, …) — one shared frost stack. */
+  .case-study-agent__panel.case-study-agent__panel--portaled {
+    z-index: 210;
+    --csa-glass-bg: rgba(255, 255, 255, 0.58);
+    --csa-glass-thread: rgba(255, 255, 255, 0.26);
+    --csa-glass-head: rgba(255, 255, 255, 0.22);
+    --csa-glass-composer: rgba(255, 255, 255, 0.28);
+    --csa-glass-input: rgba(255, 255, 255, 0.72);
+    --csa-blur-strong: blur(40px) saturate(190%);
+    --csa-blur-mid: blur(26px) saturate(175%);
+    --csa-blur-soft: blur(20px) saturate(160%);
+    --csa-glass-border: rgba(255, 255, 255, 0.72);
+    --csa-glass-rim-inset: rgba(255, 255, 255, 0.85);
+    background: var(--csa-glass-bg);
+    -webkit-backdrop-filter: var(--csa-blur-strong);
+    backdrop-filter: var(--csa-blur-strong);
+    border: 1px solid var(--csa-glass-border);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.04),
+      0 18px 48px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 var(--csa-glass-rim-inset);
+  }
+
+  .case-study-agent__panel--portaled .case-study-agent__panel-head {
+    background: var(--csa-glass-head);
+    border-bottom-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .case-study-agent__panel--portaled .case-study-agent__thread {
+    background: var(--csa-glass-thread);
+    -webkit-backdrop-filter: var(--csa-blur-mid);
+    backdrop-filter: var(--csa-blur-mid);
+    border: 1px solid rgba(255, 255, 255, 0.58);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .case-study-agent__panel--portaled .case-study-agent__composer {
+    background: var(--csa-glass-composer);
+    -webkit-backdrop-filter: var(--csa-blur-soft);
+    backdrop-filter: var(--csa-blur-soft);
+    border-top-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .case-study-agent__panel--portaled .case-study-agent__input {
+    background: var(--csa-glass-input);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+
+  .case-study-agent__panel--portaled:not(.case-study-agent__panel--overlay)
+    .case-study-agent__bubble--agent {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.42);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border: 1px solid rgba(255, 255, 255, 0.62);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    padding: 10px 12px;
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .case-study-agent__panel.case-study-agent__panel--portaled {
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .case-study-agent__panel--portaled .case-study-agent__thread {
+      background: rgba(244, 244, 245, 0.88);
+    }
+  }
+  .case-study-agent {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 10%;
+    box-sizing: border-box;
+  }
+
+  .case-study-agent__idle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+
+  .case-study-agent--compact {
+    padding: 12%;
+  }
+
+  .case-study-agent--compact .case-study-agent__pill {
+    gap: 6px;
+    width: 100%;
+    padding: 7px 8px;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.05),
+      0 4px 14px rgba(0, 0, 0, 0.07);
+  }
+
+  .case-study-agent--compact .case-study-agent__label {
+    font-size: 11px;
+  }
+
+  .case-study-agent--compact .case-study-agent__keys {
+    display: none;
+  }
+
+  .case-study-agent__idle:focus-visible {
+    outline: 2px solid rgba(255, 81, 38, 0.55);
+    outline-offset: 3px;
+    border-radius: 999px;
+  }
+
+  .case-study-agent__pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(280px, 100%);
+    max-width: 100%;
+    padding: 8px 10px 8px 8px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 8px 24px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .case-study-agent__idle:hover .case-study-agent__pill {
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.08),
+      0 12px 32px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+  }
+
+  .case-study-agent__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+    font-size: 13px;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+    color: #6b7280;
+  }
+
+  .case-study-agent__keys {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .case-study-agent__key {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    font-size: 10px;
+    font-weight: 500;
+    color: #9ca3af;
+    line-height: 1;
+  }
+
+  .case-study-agent__panel {
+    position: fixed;
+    z-index: 210;
+    display: flex;
+    flex-direction: column;
+    max-height: min(412px, calc(100vh - 24px));
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.58);
+    -webkit-backdrop-filter: blur(40px) saturate(190%);
+    backdrop-filter: blur(40px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.04),
+      0 18px 48px rgba(0, 0, 0, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    font-family: var(--font-sans, Inter, ui-sans-serif, system-ui, sans-serif);
+    color: #18181b;
+    overflow: hidden;
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .case-study-agent__panel {
+      background: rgba(255, 255, 255, 0.94);
+    }
+  }
+
+  .case-study-agent__panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .case-study-agent__panel-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: #3f3f46;
+  }
+
+  .case-study-agent__close {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #71717a;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .case-study-agent__close:hover {
+    background: #f4f4f5;
+    color: #18181b;
+  }
+
+  .case-study-agent__thread {
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin: 0 8px 6px;
+    padding: 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    scrollbar-gutter: stable;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.26);
+    -webkit-backdrop-filter: blur(26px) saturate(175%);
+    backdrop-filter: blur(26px) saturate(175%);
+    border: 1px solid rgba(255, 255, 255, 0.58);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.72),
+      0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .case-study-agent__thread {
+      background: rgba(244, 244, 245, 0.88);
+    }
+  }
+
+  .case-study-agent__hint {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #3f3f46;
+  }
+
+  .case-study-agent__bubble {
+    max-width: 92%;
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .case-study-agent__bubble--user {
+    align-self: flex-end;
+    background: #18181b;
+    color: #fafafa;
+    border-bottom-right-radius: 4px;
+  }
+
+  .case-study-agent__bubble--agent {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #27272a;
+    border-bottom-left-radius: 4px;
+  }
+
+  .case-study-agent__reply-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .case-study-agent__reply-para {
+    display: block;
+  }
+
+  .case-study-agent__bubble--typing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding-block: 10px;
+  }
+
+  .case-study-agent__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: #a1a1aa;
+    animation: case-study-agent-dot 1.1s ease-in-out infinite;
+  }
+
+  .case-study-agent__dot:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .case-study-agent__dot:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes case-study-agent-dot {
+    0%,
+    80%,
+    100% {
+      opacity: 0.35;
+      transform: translateY(0);
+    }
+    40% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-study-agent__dot {
+      animation: none;
+      opacity: 0.7;
+    }
+
+    .case-study-agent__idle:hover .case-study-agent__pill {
+      transform: none;
+    }
+  }
+
+  .case-study-agent__composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.28);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  .case-study-agent__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    color: #18181b;
+    outline: none;
+  }
+
+  .case-study-agent__input:focus {
+    border-color: #a1a1aa;
+    box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
+  }
+
+  .case-study-agent__send {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: #18181b;
+    font-size: 12px;
+    font-weight: 550;
+    color: #fff;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      transform 0.12s ease,
+      box-shadow 0.12s ease;
+  }
+
+  .case-study-agent__send:active:not(:disabled) {
+    background: #7c3aed;
+    box-shadow: 0 0 0 3px rgba(187, 159, 250, 0.45);
+    transform: scale(0.97);
+  }
+
+  .case-study-agent__send:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.scanner-tile {
+  position: relative;
+  box-sizing: border-box;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.scanner-tile--embedded {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+@property --scan {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.scanner-art {
+  position: absolute;
+  inset: 16% 14%;
+  animation: scanner-scan 2.4s ease-in-out infinite alternate;
+}
+
+.scanner-rows,
+.scanner-fill {
+  position: absolute;
+  inset: 12% 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.scanner-row {
+  flex: 1 1 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.scanner-row--pill {
+  width: 76%;
+  border: 1px solid #000;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.scanner-row--shift {
+  width: 84%;
+  margin-left: 8%;
+}
+
+.scanner-row--bars {
+  width: 76%;
+  background: none;
+}
+
+.scanner-bars {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scanner-bar {
+  --on: clamp(0, (var(--scan) - var(--at)) * 1000, 1);
+  color: color-mix(in srgb, #ff5126 calc(var(--on) * 100%), #000);
+}
+
+.scanner-row--grey {
+  width: 76%;
+  border-radius: 999px;
+  background: #d9d9d9;
+}
+
+.scanner-row + .scanner-row {
+  margin-top: -1px;
+}
+
+.scanner-row--on {
+  border-color: #ff5126;
+  background: #ff5126;
+}
+
+.scanner-row--shift.scanner-row--on {
+  background: #fff;
+}
+
+.scanner-fill {
+  clip-path: inset(0 calc((1 - var(--scan)) * 100%) 0 0);
+}
+
+.scanner-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--scan) * 100%);
+  z-index: 1;
+  width: 1.25px;
+  background: #ff5126;
+}
+
+@keyframes scanner-scan {
+  from {
+    --scan: 0;
+  }
+  to {
+    --scan: 0.6;
+  }
+}
+
+.hero-craft-tile--span {
+  pointer-events: auto;
+  background: #fff;
+}
+
+@media (max-width: 767px) {
+  .hero-craft-tile {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hangman__swing {
+    animation: none;
+  }
 }
 
 /* Size of the work-section props (graduate dock, calculator, mouse); aspect ratios stay fixed. */
@@ -2396,41 +5362,56 @@ html.dark .thought-body-gradient {
 }
 
 .project-dock-app-icon {
-  --project-dock-blur: 28px;
-  width: calc(120px * var(--deco-scale, 1));
-  height: calc(120px * var(--deco-scale, 1));
-  padding: calc(15px * var(--deco-scale, 1));
-  border-radius: calc(30px * var(--deco-scale, 1));
-  background-color: rgba(255, 255, 255, 0.42);
-  -webkit-backdrop-filter: blur(var(--project-dock-blur)) saturate(1.6);
-  backdrop-filter: blur(var(--project-dock-blur)) saturate(1.6);
+  --dock-scale: var(--deco-scale, 1);
+  width: calc(120px * var(--dock-scale));
+  height: calc(120px * var(--dock-scale));
+  padding: calc(15px * var(--dock-scale));
+  border-radius: calc(30px * var(--dock-scale));
+  background-color: rgba(255, 255, 255, 0.624);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+@media (width >= 1024px) {
+  .project-dock-app-icon {
+    --dock-scale: calc(var(--deco-scale, 1) * 0.85);
+  }
 }
 
 .project-dock-app-icon__hit {
-  border-radius: calc(30px * var(--deco-scale, 1));
+  border-radius: calc(30px * var(--dock-scale, 1));
   cursor: pointer;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .folder-shell,
+  .folder-shell[data-raised="true"],
+  .ai-playground-folder:has(.playground-pocket:hover) .folder-shell:not([data-raised="true"]) {
+    transform: none;
+    transition: none;
+  }
+}
+
 .project-dock-app-icon__grid {
-  column-gap: calc(9px * var(--deco-scale, 1));
-  row-gap: calc(8px * var(--deco-scale, 1));
+  column-gap: calc(9px * var(--dock-scale, 1));
+  row-gap: calc(8px * var(--dock-scale, 1));
 }
 
 .project-dock-icon-cell {
-  width: calc(24px * var(--deco-scale, 1));
-  height: calc(24px * var(--deco-scale, 1));
+  width: calc(24px * var(--dock-scale, 1));
+  height: calc(24px * var(--dock-scale, 1));
 }
 
 .project-dock-sphere {
-  width: calc(24px * var(--deco-scale, 1));
-  height: calc(24px * var(--deco-scale, 1));
+  width: calc(24px * var(--dock-scale, 1));
+  height: calc(24px * var(--dock-scale, 1));
   max-width: none;
   max-height: none;
 }
 
 .project-dock-plus {
-  width: calc(15px * var(--deco-scale, 1));
-  height: calc(15px * var(--deco-scale, 1));
+  width: calc(15px * var(--dock-scale, 1));
+  height: calc(15px * var(--dock-scale, 1));
 }
 
 .project-dock-plus__bar-h {
@@ -2890,6 +5871,14 @@ html.dark .thought-body-gradient {
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   transition: background 0.3s ease;
+}
+.crcle-touch-glass {
+  transform: none !important;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(120, 120, 120, 0.45);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: none;
 }
 .crcle-nc-body:hover .crcle-nc-body-frost {
   background: rgba(247, 246, 242, 0.1);
