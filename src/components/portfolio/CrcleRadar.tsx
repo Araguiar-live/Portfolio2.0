@@ -633,7 +633,7 @@ export function CrcleRadar({
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.25}
-                dragTransition={SPRING}
+                dragTransition={SPRING as never}
                 onDragEnd={onSwipeDragEnd}
               >
                 <AnimatePresence mode="wait" custom={direction} initial={false}>
