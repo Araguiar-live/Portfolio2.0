@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playground_.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Inter:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css?v=111" />
+    <link rel="stylesheet" href="./navigation.css?v=2" />
+  </head>
+  <body>
+    <svg class="svg-filters" aria-hidden="true">
+      <filter id="pill-goo" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix
+          in="blur"
+          type="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -8"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+      <filter id="pill-refract" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.018 0.042" numOctaves="2" seed="4" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="0.8" result="soft" />
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="18" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="print-liquid-goo" x="-80%" y="-140%" width="260%" height="380%">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+        <feColorMatrix
+          in="blur"
+          type="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8"
+          result="goo"
+        />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+      <filter id="pill-frost-noise">
+        <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="3" seed="2" result="grain" />
+        <feColorMatrix in="grain" type="saturate" values="0" result="mono" />
+        <feComponentTransfer in="mono">
+          <feFuncA type="table" tableValues="0 0.22" />
+        </feComponentTransfer>
+      </filter>
+      <filter id="crayon-grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" seed="11" result="n" />
+        <feColorMatrix in="n" type="saturate" values="0" result="g" />
+        <feComponentTransfer in="g" result="a">
+          <feFuncA type="table" tableValues="0 0.14" />
+        </feComponentTransfer>
+        <feBlend in="SourceGraphic" in2="a" mode="multiply" />
+      </filter>
+    </svg>
+
+    <div class="app">
+      <section class="stage" id="top">
+        <div class="stage-glows" aria-hidden="true">
+          <div class="glow glow-a">
+            <img src="./assets/glow-ellipse-346.svg" width="1101" height="960" alt="" />
+          </div>
+          <div class="glow glow-b">
+            <img src="./assets/glow-ellipse-347.svg" width="1301" height="1160" alt="" />
+          </div>
+          <div class="glow glow-c">
+            <img src="./assets/glow-ellipse-348.svg" width="1301" height="1160" alt="" />
+          </div>
+        </div>
+
+        <canvas class="dots" aria-hidden="true"></canvas>
+
+        <header class="chrome">
+          <a class="brand" href="./" aria-label="Playground home">
+            <img
+              class="brand-mark"
+              src="./assets/brand-mark.svg"
+              width="41.9997"
+              height="38.1818"
+              alt=""
+            />
+            <span>Playground_.</span>
+          </a>
+
+          <div class="actions">
+            <button
+              id="ui-components"
+              class="pill"
+              type="button"
+              aria-pressed="false"
+              aria-label="UI Components"
+            >
+              <span class="pill-material" aria-hidden="true">
+                <span class="pill-refract"></span>
+                <span class="pill-frost"></span>
+                <span class="pill-noise"></span>
+                <span class="pill-rim"></span>
+                <span class="pill-spec"></span>
+              </span>
+              <span class="pill-goo" aria-hidden="true">
+                <span class="pill-trail"></span>
+                <span class="pill-fill"></span>
+              </span>
+              <span class="pill-label" data-for="components">UI Components</span>
+              <span class="pill-label" data-for="prints">Prints</span>
+              <span class="pill-blob">
+                <span class="pill-well">
+                  <img
+                    class="pill-icon"
+                    data-for="components"
+                    src="./assets/icon-park-solid_components.svg?v=4"
+                    width="24"
+                    height="24"
+                    alt=""
+                  />
+                  <img
+                    class="pill-icon"
+                    data-for="prints"
+                    src="./assets/ion-finger-print-outline.svg?v=4"
+                    width="24"
+                    height="24"
+                    alt=""
+                  />
+                </span>
+              </span>
+            </button>
+            <button id="cart" class="cart" type="button" aria-label="Cart" aria-expanded="false" aria-controls="cart-drawer">
+              <img src="./assets/coolicons_shopping-cart-fill-round.svg" width="42" height="42" alt="" />
+              <span class="cart-count" data-cart-count hidden>0</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="hero-band">
+          <div class="hero" data-dot-safe data-dot-pad="8" data-dot-fade="72">
+            <p class="hero-kicker">Paper &amp; Goods_.</p>
+            <h1 class="hero-title" data-hero-title>UI, live</h1>
+            <img
+              class="hero-rule"
+              src="./assets/vector-hero-line.svg"
+              width="462"
+              height="0.5"
+              alt=""
+            />
+            <p class="hero-sub" data-hero-sub>Components you can buy, then copy — source arrives after checkout.</p>
+          </div>
+          <div
+            class="hero-human"
+            data-node-id="57:898"
+            aria-hidden="true"
+          >
+            <div
+              class="hero-human-figure"
+              data-node-id="57:899"
+              data-dot-sparse
+              data-dot-pad="8"
+              data-dot-keep="0.58"
+            >
+              <svg
+                width="58.4029"
+                height="90.9998"
+                viewBox="0 0 58.4029 90.9998"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                overflow="visible"
+                aria-hidden="true"
+              >
+                <g class="hero-human-head">
+                  <circle cx="14.9403" cy="14.9403" r="14.9403" fill="#F3F3EF" />
+                  <path
+                    d="M1.90064 12.5128C1.90064 11.8844 2.41005 11.375 3.03844 11.375C3.66682 11.375 4.17624 11.8844 4.17624 12.5128V14.7872C4.17624 15.4156 3.66682 15.925 3.03844 15.925C2.41005 15.925 1.90064 15.4156 1.90064 14.7872V12.5128Z"
+                    fill="#414141"
+                  />
+                </g>
+                <path
+                  d="M50.2536 61.7984C54.7543 61.7984 58.5131 58.0808 57.2731 53.7543C55.92 49.0328 53.3849 44.6848 49.85 41.1499C44.3736 35.6735 36.9461 32.597 29.2014 32.597C21.4567 32.597 14.0292 35.6735 8.55291 41.1499C5.01793 44.6848 2.48287 49.0328 1.12975 53.7543C-0.11018 58.0808 3.64854 61.7984 8.14924 61.7984L29.2014 61.7984H50.2536Z"
+                  fill="#F3F3EF"
+                />
+              </svg>
+            </div>
+            <p
+              data-node-id="57:903"
+              data-dot-sparse
+              data-dot-pad="14"
+              data-dot-keep="0.32"
+            >MadebyHuman_</p>
+          </div>
+        </div>
+
+        <div class="ui-gallery" data-ui-gallery data-node-id="25:280-cards">
+          <div class="ui-col">
+            <article class="ui-card" data-node-id="29:308" data-component="folders">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Folders</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="ui-card-preview ui-card-preview-folders ui-fit" data-fit data-fit-w="256" data-fit-h="328" data-fit-inset="4">
+                <iframe
+                  src="./assets/playground/shopify/components.html?v=23"
+                  title="UI components"
+                  loading="lazy"
+                  width="256"
+                  height="328"
+                ></iframe>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" data-add-component="folders" aria-label="Add Field Studies">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article class="ui-card ui-card-settings" data-node-id="32:634" data-component="settings">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">List</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="ui-card-preview ui-card-preview-fit ui-fit" data-fit data-fit-w="310" data-fit-h="284">
+                <iframe
+                  src="./settings-list.html"
+                  title="Settings list"
+                  loading="lazy"
+                  width="310"
+                  height="284"
+                ></iframe>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£21</p>
+                <button class="ui-card-add" type="button" data-add-component="settings" aria-label="Add Settings list">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+          </div>
+
+          <div class="ui-col">
+            <article class="ui-card ui-card-tabs" data-component="tabs">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Tabs</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="ui-card-preview ui-card-preview-tabs ui-fit" data-fit data-fit-w="472" data-fit-h="152">
+                <iframe
+                  src="./components.html?spring=2"
+                  title="Component tabs"
+                  loading="lazy"
+                  width="472"
+                  height="152"
+                ></iframe>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£22</p>
+                <button class="ui-card-add" type="button" data-add-component="tabs" aria-label="Add Tabs">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article class="ui-card ui-card-accordion" data-node-id="32:383" data-component="accordion">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Accordion</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="accordion-preview ui-fit" data-fit data-fit-w="468" data-fit-h="245" data-accordion data-node-id="32:382">
+                <div class="accordion-preview-inner ui-fit-inner">
+                <div class="accordion-list">
+                  <div class="accordion-row">
+                    <button class="accordion-open-head" type="button">
+                      <p>Lorem Ipsum</p>
+                      <span class="accordion-plus" aria-hidden="true"></span>
+                    </button>
+                    <div class="accordion-extra">
+                      <div class="accordion-extra-inner">
+                        <p class="accordion-body">
+                          Lorem ipsum dolor sit amet consectetur. Ornare tortor gravida ornare
+                          ullamcorper amet hac.
+                        </p>
+                        <span class="accordion-cta">Lorem Ipsum</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-row">
+                    <button class="accordion-open-head" type="button">
+                      <p>Lorem Ipsum</p>
+                      <span class="accordion-plus" aria-hidden="true"></span>
+                    </button>
+                    <div class="accordion-extra">
+                      <div class="accordion-extra-inner">
+                        <p class="accordion-body">
+                          Lorem ipsum dolor sit amet consectetur. Ornare tortor gravida ornare
+                          ullamcorper amet hac.
+                        </p>
+                        <span class="accordion-cta">Lorem Ipsum</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-row">
+                    <button class="accordion-open-head" type="button">
+                      <p>Lorem Ipsum</p>
+                      <span class="accordion-plus" aria-hidden="true"></span>
+                    </button>
+                    <div class="accordion-extra">
+                      <div class="accordion-extra-inner">
+                        <p class="accordion-body">
+                          Lorem ipsum dolor sit amet consectetur. Ornare tortor gravida ornare
+                          ullamcorper amet hac.
+                        </p>
+                        <span class="accordion-cta">Lorem Ipsum</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="accordion-row is-open">
+                    <button class="accordion-open-head" type="button">
+                      <p>Lorem Ipsum</p>
+                      <span class="accordion-plus" aria-hidden="true"></span>
+                    </button>
+                    <div class="accordion-extra">
+                      <div class="accordion-extra-inner">
+                        <p class="accordion-body">
+                          Lorem ipsum dolor sit amet consectetur. Ornare tortor gravida ornare
+                          ullamcorper amet hac.
+                        </p>
+                        <span class="accordion-cta">Lorem Ipsum</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="accordion-panel" aria-hidden="true">
+                  <img
+                    src="./assets/playground/shopify/assets/scenes/forest.jpg"
+                    alt=""
+                    style="object-position: 50% 40%"
+                  />
+                  <img
+                    src="./assets/playground/shopify/assets/scenes/coast.jpg"
+                    alt=""
+                    style="object-position: 50% 58%"
+                  />
+                  <img
+                    src="./assets/playground/shopify/assets/scenes/canyon.jpg"
+                    alt=""
+                    style="object-position: 50% 45%"
+                  />
+                  <img
+                    class="is-active"
+                    src="./assets/playground/shopify/assets/scenes/lake.jpg"
+                    alt=""
+                    style="object-position: 50% 42%"
+                  />
+                </div>
+                </div>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£21</p>
+                <button class="ui-card-add" type="button" data-add-component="accordion" aria-label="Add Accordion">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article class="ui-card ui-card-carousel" data-node-id="32:663" data-component="carousel">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Carousel</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="carousel-preview" data-carousel>
+                <div class="carousel-viewport">
+                  <div class="carousel-track">
+                    <div class="carousel-shot">
+                      <img src="./assets/carousel-photo.jpg" style="object-position: 50% 8%" alt="" />
+                      <p>Lorem Ipsum</p>
+                    </div>
+                    <div class="carousel-shot">
+                      <img src="./assets/carousel-photo-2.jpg" style="object-position: 50% 28%" alt="" />
+                      <p>Lorem Ipsum</p>
+                    </div>
+                    <div class="carousel-shot">
+                      <img src="./assets/carousel-photo.jpg" style="object-position: 50% 52%" alt="" />
+                      <p>Lorem Ipsum</p>
+                    </div>
+                    <div class="carousel-shot">
+                      <img src="./assets/carousel-photo-2.jpg" style="object-position: 50% 72%" alt="" />
+                      <p>Lorem Ipsum</p>
+                    </div>
+                    <div class="carousel-shot">
+                      <img src="./assets/carousel-photo.jpg" style="object-position: 50% 94%" alt="" />
+                      <p>Lorem Ipsum</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="carousel-pager" data-pager aria-hidden="true">
+                  <span class="pager-dot is-active"></span>
+                  <span class="pager-dot"></span>
+                  <span class="pager-dot"></span>
+                  <span class="pager-dot"></span>
+                  <span class="pager-dot"></span>
+                </div>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£23</p>
+                <button class="ui-card-add" type="button" data-add-component="carousel" aria-label="Add Carousel">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+          </div>
+
+          <div class="ui-col">
+            <article class="ui-card ui-card-frame" data-node-id="32:490" data-component="wayfinding">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Nav</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="ui-card-preview ui-card-preview-nav ui-fit" data-fit data-fit-w="539" data-fit-h="367">
+              <iframe
+                  src="./navigation.html?v=5"
+                title="Wayfinding"
+                loading="lazy"
+                width="539"
+                height="367"
+              ></iframe>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" data-add-component="wayfinding" aria-label="Add Wayfinding">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article class="ui-card ui-card-stack" data-node-id="32:602" data-component="stack">
+              <header class="ui-card-head">
+                <span class="ui-card-badge">Stack</span>
+                <p class="ui-card-kind">Digital · code after checkout</p>
+              </header>
+              <div class="stack-preview ui-fit" data-fit data-fit-w="558" data-fit-h="378" data-fit-inset="8">
+                <div class="stack-preview-inner ui-fit-inner">
+                <div class="stack-stage">
+                  <div class="stack-card stack-card-back">
+                    <p>Lorem Ipsum</p>
+                  </div>
+                  <div class="stack-card stack-card-left">
+                    <p>Lorem Ipsum</p>
+                  </div>
+                  <div class="stack-card stack-card-right">
+                    <p>Lorem Ipsum</p>
+                  </div>
+                </div>
+                <img
+                  class="carousel-dots"
+                  src="./assets/carousel-dots.svg"
+                  width="59.483"
+                  height="5.948"
+                  alt=""
+                />
+                </div>
+              </div>
+              <footer class="ui-card-foot">
+                <p class="ui-card-price">£22</p>
+                <button class="ui-card-add" type="button" data-add-component="stack" aria-label="Add Card stack">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+
+        <div class="prints-gallery" data-prints-gallery aria-hidden="true">
+          <div class="prints-mockups">
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="esquinas-002"
+              data-room="bedroom"
+              aria-label="Esquinas print in a bedroom"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-bedroom.jpg?v=2" alt="" />
+                <div class="mockup-hang mockup-hang-bedroom">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-esquinas.jpg?v=2" alt="ESQUINAS’ /002" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Bedroom</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" aria-label="Open Esquinas print in bedroom">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="mirage-227"
+              data-room="nook"
+              aria-label="Mirage print in a reading nook"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-nook.jpg?v=2" alt="" />
+                <div class="mockup-hang mockup-hang-nook">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-mirage.jpg" alt="MIRAGE’ /227" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Reading nook</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" aria-label="Open Mirage print in reading nook">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="sheet-002"
+              data-room="studio"
+              aria-label="002 print in a studio"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-studio.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-studio">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-002.jpg" alt="002" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Studio</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£22</p>
+                <button class="ui-card-add" type="button" aria-label="Open 002 print in studio">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="esc-027"
+              data-room="hall"
+              aria-label="ESC print in a hall"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-hall.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-hall">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-esc.jpg?v=2" alt="ESC 027" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Hall</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£21</p>
+                <button class="ui-card-add" type="button" aria-label="Open ESC print in hall">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="miu-063-ii"
+              data-room="kitchen"
+              aria-label="MIU 063 print in a kitchen"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-kitchen.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-kitchen">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-miu-063.jpg" alt="MIU’ 063" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Kitchen</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£23</p>
+                <button class="ui-card-add" type="button" aria-label="Open MIU 063 print in kitchen">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="miu-063"
+              data-room="study"
+              aria-label="MIU print in a study"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-study.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-study">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-miu.jpg" alt="MIU’ 063" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Study</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£23</p>
+                <button class="ui-card-add" type="button" aria-label="Open MIU print in study">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="cadence-0236"
+              data-room="dining"
+              aria-label="Cadence print in a dining room"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-dining.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-dining">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-cadence.jpg?v=2" alt="CADENCE’ /0236" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Dining</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£25</p>
+                <button class="ui-card-add" type="button" aria-label="Open Cadence print in dining room">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="mirage-227-ii"
+              data-room="living"
+              aria-label="Mirage 227 print in a living room"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-living.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-living">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-mirage-227.jpg" alt="MIRAGE’ /227" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Living</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" aria-label="Open Mirage 227 print in living room">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="mirage-228"
+              data-room="landing"
+              aria-label="Mirage 228 print in a landing"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-landing.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-landing">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-mirage-228.jpg" alt="MIRAGE’ /228" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Landing</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" aria-label="Open Mirage 228 print in landing">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+
+            <article
+              class="print-card print-mockup is-mono"
+              data-print-open="mirage-229"
+              data-room="library"
+              aria-label="Mirage 229 print in a library"
+            >
+              <div class="mockup-scene">
+                <img class="mockup-room" src="./assets/room-library.jpg" alt="" />
+                <div class="mockup-hang mockup-hang-library">
+                  <div class="mockup-frame is-black">
+                    <div class="mockup-mat">
+                      <img src="./assets/print-mirage-229.jpg" alt="MIRAGE’ /229" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <header class="print-card-head">
+                <span class="ui-card-badge">Library</span>
+                <span class="mockup-stamp" data-node-id="41:924">
+                  <img
+                    src="./assets/madebyhuman-figure.svg"
+                    width="25.6715"
+                    height="39.9998"
+                    alt=""
+                    data-node-id="41:920"
+                  />
+                  <span data-node-id="41:923">MadebyHuman_</span>
+                </span>
+              </header>
+              <footer class="print-card-foot">
+                <p class="ui-card-price">£24</p>
+                <button class="ui-card-add" type="button" aria-label="Open Mirage 229 print in library">
+                  <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer">
+        <div class="footer-content">
+          <div class="footer-identity">
+            <img
+              class="footer-mark"
+              src="./assets/brand-mark-dark.svg"
+              width="41.9997"
+              height="38.1818"
+              alt=""
+            />
+            <div class="footer-name">
+              <p class="footer-wordmark">Playground_.</p>
+              <p class="footer-desc">A space for design experiments.</p>
+              <p class="human-sign">MadebyHuman_</p>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <div class="footer-col">
+              <button class="footer-link" type="button" data-footer-action="components">
+                UI Components
+              </button>
+              <span class="prints-row">
+                <button class="footer-link" type="button" data-footer-action="prints">Prints</button>
+                <span class="prints-face" aria-hidden="true">
+                  <span class="prints-pet">
+                    <span class="prints-face-head">
+                      <img src="./assets/footer-face-eye.svg" width="7.01299" height="7.01299" alt="" />
+                      <img src="./assets/footer-face-eye.svg" width="7.01299" height="7.01299" alt="" />
+                    </span>
+                    <span class="prints-face-legs">
+                      <span></span>
+                      <span></span>
+                    </span>
+                  </span>
+                </span>
+              </span>
+            </div>
+            <a class="footer-link back-top" href="#top">Back to top ↑</a>
+          </div>
+        </div>
+
+        <img
+          class="footer-hyacinth"
+          src="./assets/footer-hyacinth.svg"
+          width="91"
+          height="91"
+          alt=""
+        />
+        <div class="footer-flower">
+          <img src="./assets/footer-flower.svg" width="29.4361" height="45.2716" alt="" />
+        </div>
+      </footer>
+    </div>
+
+    <div class="print-detail" data-print-detail hidden>
+      <aside
+        class="print-detail-sheet"
+        data-node-id="58:953"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="print-detail-title"
+      >
+        <header class="print-detail-chrome" data-node-id="58:961">
+          <button
+            class="print-detail-back print-liquid-btn"
+            type="button"
+            data-print-close
+            data-node-id="58:940"
+            aria-label="Back"
+          >
+            <span class="print-liquid" aria-hidden="true">
+              <span class="print-liquid-mass"></span>
+              <span class="print-liquid-drip print-liquid-drip-a"></span>
+              <span class="print-liquid-drip print-liquid-drip-b"></span>
+            </span>
+            <img src="./assets/akar-icons-arrow-back.svg" width="14" height="12.6667" alt="" />
+          </button>
+          <div class="print-detail-human" data-node-id="58:955" aria-hidden="true">
+            <img
+              src="./assets/madebyhuman-figure.svg"
+              width="25.6715"
+              height="39.9998"
+              alt=""
+            />
+            <p data-node-id="58:960">MadebyHuman_</p>
+          </div>
+        </header>
+
+        <div class="print-detail-body" data-node-id="58:952">
+          <div class="print-sheet" data-print-sheet data-node-id="54:137">
+            <img class="print-sheet-art" data-print-art alt="" />
+          </div>
+
+          <div class="print-detail-copy" data-node-id="58:931">
+            <div class="print-detail-copy-top">
+              <p class="print-detail-edition" data-print-edition>063</p>
+              <h2 id="print-detail-title" data-print-title>MIU’</h2>
+              <p class="print-detail-note" data-print-note></p>
+            </div>
+            <div class="print-detail-copy-bottom">
+              <dl class="print-detail-facts">
+                <div>
+                  <dt>SHEET</dt>
+                  <dd data-print-size>420 × 594 mm</dd>
+                </div>
+                <div>
+                  <dt>PAPER</dt>
+                  <dd data-print-paper>310gsm archival cotton rag</dd>
+                </div>
+              </dl>
+              <p class="print-care">
+                Printed to order on archival cotton rag, packed flat, and posted by the print shop
+                after Shopify checkout. This page does not generate a shipping label.
+              </p>
+              <p class="print-detail-price" data-print-price>£24</p>
+              <div class="print-size-switch" data-print-sizes data-node-id="58:927">
+                <button type="button" data-size-pick="A4">A4</button>
+                <button type="button" data-size-pick="A3">A3</button>
+                <button type="button" data-size-pick="A2">A2</button>
+                <button type="button" data-size-pick="A1">A1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="print-detail-cart" data-node-id="58:954">
+          <button
+            class="print-detail-cart-btn print-liquid-btn"
+            type="button"
+            aria-label="Add print to cart"
+            data-print-add
+            data-node-id="58:937"
+          >
+            <span class="print-liquid" aria-hidden="true">
+              <span class="print-liquid-mass"></span>
+              <span class="print-liquid-drip print-liquid-drip-a"></span>
+              <span class="print-liquid-drip print-liquid-drip-b"></span>
+            </span>
+            <img
+              src="./assets/coolicons_shopping-cart-fill-round.svg"
+              width="42"
+              height="42"
+              alt=""
+            />
+          </button>
+        </footer>
+      </aside>
+    </div>
+
+    <div class="component-detail" data-component-detail hidden>
+      <aside
+        class="print-detail-sheet component-detail-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="component-detail-title"
+      >
+        <header class="print-detail-chrome">
+          <button
+            class="print-detail-back print-liquid-btn"
+            type="button"
+            data-component-close
+            aria-label="Back"
+          >
+            <span class="print-liquid" aria-hidden="true">
+              <span class="print-liquid-mass"></span>
+              <span class="print-liquid-drip print-liquid-drip-a"></span>
+              <span class="print-liquid-drip print-liquid-drip-b"></span>
+            </span>
+            <img src="./assets/akar-icons-arrow-back.svg" width="14" height="12.6667" alt="" />
+          </button>
+          <p class="component-detail-flag">Digital</p>
+        </header>
+
+        <div class="print-detail-body component-detail-body">
+          <div class="component-detail-copy">
+            <p class="print-detail-edition" data-component-badge>Folders</p>
+            <h2 id="component-detail-title" data-component-title>Field Studies</h2>
+            <p class="print-detail-note" data-component-note></p>
+            <p class="print-detail-price" data-component-price>£24</p>
+            <p class="code-gate">
+              Full source is delivered after Shopify checkout as a download or gated snippet link —
+              not generated on this page.
+            </p>
+          </div>
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span>Snippet preview</span>
+              <button type="button" data-code-copy disabled>Copy · after checkout</button>
+            </div>
+            <pre><code data-code-teaser></code></pre>
+          </div>
+        </div>
+
+        <footer class="print-detail-cart">
+          <button
+            class="print-detail-cart-btn print-liquid-btn"
+            type="button"
+            aria-label="Add component to cart"
+            data-component-add
+          >
+            <span class="print-liquid" aria-hidden="true">
+              <span class="print-liquid-mass"></span>
+              <span class="print-liquid-drip print-liquid-drip-a"></span>
+              <span class="print-liquid-drip print-liquid-drip-b"></span>
+            </span>
+            <img
+              src="./assets/coolicons_shopping-cart-fill-round.svg"
+              width="42"
+              height="42"
+              alt=""
+            />
+          </button>
+        </footer>
+      </aside>
+    </div>
+
+    <div class="cart-drawer" data-cart-drawer hidden>
+      <aside
+        id="cart-drawer"
+        class="cart-drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+      >
+        <header class="cart-drawer-head">
+          <h2 id="cart-drawer-title">Cart</h2>
+          <button class="cart-drawer-close" type="button" data-cart-close aria-label="Close cart">
+            Close
+          </button>
+        </header>
+        <p class="cart-empty" data-cart-empty>Nothing in the cart yet.</p>
+        <div class="cart-lines" data-cart-lines hidden></div>
+        <footer class="cart-drawer-foot">
+          <p class="cart-subtotal">Subtotal <span data-cart-subtotal>£0</span></p>
+          <p class="cart-note">
+            Checkout opens aplayground.myshopify.com. This page keeps the cart UI; Shopify takes
+            payment. Prints ship from the print shop after payment. Component source is emailed
+            after checkout.
+          </p>
+          <p class="cart-status" data-cart-status hidden></p>
+          <button class="cart-checkout" type="button" data-cart-checkout disabled>Checkout</button>
+        </footer>
+      </aside>
+    </div>
+
+    <script src="./navigation.js?v=4"></script>
+    <script type="module" src="./main.js?v=72"></script>
+  </body>
+</html>

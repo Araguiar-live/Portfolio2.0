@@ -9,11 +9,14 @@
     "preview:5173": "vite preview --port 5173 --strictPort",
     "preview:netlify": "bun scripts/serve-netlify-production.ts",
     "sync:netlify": "bun scripts/sync-netlify-production.ts",
-    "build": "vite build",
+    "build": "vite build --config playground/shopify/vite.config.js && vite build && bun run copy:render",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "build:playground": "vite build --config playground/shopify/vite.config.js",
+    "build:render": "vite build --config playground/shopify/vite.config.js && bun run copy:render",
+    "copy:render": "bun scripts/copy-render-build.js || node scripts/copy-render-build.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -1,0 +1,251 @@
+.nav-card {
+  width: 539px;
+  height: 367px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 12px;
+  border-radius: 32px;
+  background: #f7f6f2;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.fab-cluster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 254px;
+  height: 144px;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.fab-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fab-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.fab-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-bottom: 24px;
+  border-radius: 60px;
+  flex-shrink: 0;
+}
+
+.fab-hub-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 56px;
+  flex-shrink: 0;
+}
+
+.fab-glass {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 64px;
+  background-color: rgba(255, 255, 255, 0.62);
+  background-image: linear-gradient(
+    90.454deg,
+    rgba(246, 209, 209, 0.3) 17.14%,
+    rgba(205, 206, 226, 0.3) 50.402%
+  );
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+
+.fab-glass::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0) 46%
+  );
+  pointer-events: none;
+}
+
+.fab-glass-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 8px;
+  border-radius: 64px;
+  background: rgba(236, 236, 236, 0.1);
+  pointer-events: none;
+}
+
+.fab-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.fab-icon img,
+.fab-hub img,
+.nav-add img {
+  display: block;
+  max-width: none;
+}
+
+.fab-image {
+  display: flex;
+  align-items: center;
+  height: 20px;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.fab-image-asset {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.fab-image-asset > div {
+  position: absolute;
+  inset: -3.75%;
+}
+
+.fab-action {
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.fab-action[data-action="location"] {
+  transform: translate(0, 88px) scale(0);
+}
+
+.fab-action[data-action="voice"] {
+  transform: translate(80px, 24px) scale(0);
+}
+
+.fab-action[data-action="image"] {
+  transform: translate(-80px, 24px) scale(0);
+}
+
+.fab-cluster[data-state="default"] .fab-action {
+  pointer-events: none;
+}
+
+.fab-hub {
+  display: flex;
+  align-items: center;
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 46px;
+  background: #313131;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.fab-glass:focus,
+.fab-hub:focus,
+.nav-add:focus {
+  outline: none;
+}
+
+.fab-glass:focus-visible,
+.fab-hub:focus-visible,
+.nav-add:focus-visible {
+  outline: 2px solid #313131;
+  outline-offset: 3px;
+}
+
+.nav-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.nav-price {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 69px;
+  align-self: stretch;
+  margin: 0;
+  font-family: Inter, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: normal;
+  color: #000;
+  text-align: center;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.nav-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 44px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 30px;
+  background: #c4c4c4;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab-action,
+  .fab-hub {
+    will-change: auto;
+  }
+}

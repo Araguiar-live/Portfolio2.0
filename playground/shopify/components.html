@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Component Tab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="component-tab.css" />
+  <script>
+    if (window.self !== window.top) document.documentElement.classList.add("is-embed");
+  </script>
+  <style>
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #7a7a7a;
+    }
+
+    html.is-embed,
+    html.is-embed body {
+      min-height: 100%;
+      height: 100%;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <section class="component-tab" data-node-id="17:74" aria-label="Component tab">
+    <div class="tab-track" data-node-id="17:73">
+      <div class="tab-row" role="tablist" aria-label="Site sections" data-node-id="17:135">
+        <div class="tab-lens" data-node-id="17:136" aria-hidden="true">
+          <div class="tab-lens-inner" data-node-id="17:143"></div>
+        </div>
+        <button type="button" class="tab-btn" role="tab" id="tab-work" aria-selected="true" tabindex="0" data-node-id="17:69">Work</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-home" aria-selected="false" tabindex="-1" data-node-id="17:70">Home</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-journal" aria-selected="false" tabindex="-1" data-node-id="17:71">Journal</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-contact" aria-selected="false" tabindex="-1" data-node-id="17:72">Contact</button>
+      </div>
+    </div>
+    <p class="tab-hint" data-node-id="17:152">
+      <span class="tab-hint-icon" data-node-id="17:147">
+        <img src="assets/basil-arrow-left-outline.svg" alt="" />
+      </span>
+      <span data-node-id="17:144">Click a tab or drag a lens</span>
+      <span class="tab-hint-icon" data-node-id="17:151">
+        <img src="assets/basil-arrow-right-outline.svg" alt="" />
+      </span>
+    </p>
+  </section>
+  <script src="component-tab.js?v=2"></script>
+</body>
+</html>

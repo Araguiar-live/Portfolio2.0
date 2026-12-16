@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="navigation.css?v=4" />
+  <script>
+    if (window.self !== window.top) document.documentElement.classList.add("is-embed");
+  </script>
+  <style>
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #7a7a7a;
+    }
+
+    html.is-embed,
+    html.is-embed body {
+      min-height: 100%;
+      height: 100%;
+      background: transparent;
+    }
+
+    html.is-embed .nav-card {
+      width: 100%;
+      height: 100%;
+    }
+
+    html.is-embed .nav-footer {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <section class="nav-card" data-node-id="32:490" aria-label="Wayfinding">
+    <div class="fab-cluster" data-state="default" data-node-id="32:548">
+      <div class="fab-top" data-node-id="32:526">
+        <button
+          type="button"
+          class="fab-glass fab-action"
+          data-action="location"
+          aria-label="Location"
+          aria-hidden="true"
+          tabindex="-1"
+          data-node-id="32:526"
+        >
+          <span class="fab-glass-inner" data-node-id="32:527">
+            <span class="fab-icon" data-node-id="32:528">
+              <img src="./assets/boxicons-location-alt-filled.svg" width="24" height="24" alt="" />
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="fab-row" data-node-id="32:546">
+        <div class="fab-side" data-node-id="32:533">
+          <button
+            type="button"
+            class="fab-glass fab-action"
+            data-action="voice"
+            aria-label="Voice"
+            aria-hidden="true"
+            tabindex="-1"
+            data-node-id="32:534"
+          >
+            <span class="fab-glass-inner" data-node-id="32:535">
+              <span class="fab-icon" data-node-id="32:536">
+                <img src="./assets/ic-sharp-keyboard-voice.svg" width="24" height="24" alt="" />
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div class="fab-hub-wrap" data-node-id="32:523">
+          <button
+            type="button"
+            class="fab-hub"
+            aria-label="Toggle navigation"
+            aria-expanded="false"
+            data-node-id="32:537"
+          >
+            <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+          </button>
+        </div>
+
+        <div class="fab-side" data-node-id="32:529">
+          <button
+            type="button"
+            class="fab-glass fab-action"
+            data-action="image"
+            aria-label="Image"
+            aria-hidden="true"
+            tabindex="-1"
+            data-node-id="32:530"
+          >
+            <span class="fab-glass-inner" data-node-id="32:531">
+              <span class="fab-image" data-node-id="32:532">
+                <span class="fab-image-asset" data-node-id="I32:532;32:439">
+                  <div>
+                    <img src="./assets/akar-icons-image.svg" width="21.5" height="21.5" alt="" />
+                  </div>
+                </span>
+              </span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="nav-footer" data-node-id="32:514">
+      <p class="nav-price" data-node-id="32:515">£23</p>
+      <button type="button" class="nav-add" aria-label="Add" data-node-id="32:516">
+        <img src="./assets/akar-icons-plus.svg" width="24" height="24" alt="" />
+      </button>
+    </footer>
+  </section>
+  <script src="navigation.js"></script>
+</body>
+</html>

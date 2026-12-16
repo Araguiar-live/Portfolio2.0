@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="22" viewBox="0 0 118 22" fill="none">
+  <circle cx="9" cy="8" r="5.2" stroke="#272727" stroke-width="1.15" />
+  <circle cx="7.2" cy="7.1" r="0.75" fill="#272727" />
+  <circle cx="10.8" cy="7.1" r="0.75" fill="#272727" />
+  <path d="M6.8 10.2c.7.7 2.1.7 2.8.05" stroke="#272727" stroke-width="1" stroke-linecap="round" />
+  <path d="M5.4 13.4c1.1 3.2 6.2 3.2 7.2 0" stroke="#272727" stroke-width="1.1" stroke-linecap="round" />
+  <text x="20" y="13.5" fill="#272727" font-family="Fragment Mono, ui-monospace, monospace" font-size="9">MadebyHuman_</text>
+</svg>

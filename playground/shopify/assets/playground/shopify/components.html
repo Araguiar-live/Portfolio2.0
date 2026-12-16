@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frosted Folders</title>
+  <script>
+    if (window.self !== window.top) document.documentElement.classList.add("is-embed");
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+      background: #e9e7e3;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1f2328;
+    }
+
+    html.is-embed,
+    html.is-embed body {
+      min-height: 100%;
+      height: 100%;
+      padding: 40px 14px 12px;
+      background: transparent;
+      overflow: hidden;
+      place-items: center;
+      align-content: center;
+    }
+
+    html.is-embed .folder-grid {
+      --folder-w: 204px;
+      grid-template-columns: var(--folder-w);
+      gap: 0;
+    }
+
+    html.is-embed .folder-title {
+      font-size: 13px;
+    }
+
+    html.is-embed .folder-meta {
+      font-size: 11px;
+    }
+
+    html.is-embed .action-btn {
+      width: 28px;
+      height: 28px;
+    }
+
+    html.is-embed .folder-front {
+      padding: 10px 12px;
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px) saturate(1.05);
+      -webkit-backdrop-filter: blur(10px) saturate(1.05);
+    }
+
+    html.is-embed .fan-card {
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+      opacity: 1;
+    }
+
+    html.is-embed .fan-card::after {
+      height: 38%;
+      background: linear-gradient(180deg, rgba(12, 10, 8, 0.28), transparent);
+    }
+
+    .folder-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .folder-grid {
+      --folder-w: 260px;
+      display: grid;
+      grid-template-columns: var(--folder-w);
+      justify-content: center;
+      justify-items: center;
+      align-items: end;
+      gap: 0;
+    }
+
+    .folder-wrap {
+      position: relative;
+      width: var(--folder-w);
+      padding-top: calc(var(--folder-w) * 97 / 260);
+      perspective: 900px;
+      overflow: visible;
+    }
+
+    .folder-3d {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      overflow: visible;
+    }
+
+    .folder-3d.is-tilting {
+      transition: transform 0.08s ease-out;
+    }
+
+    .folder-back {
+      position: relative;
+      width: 100%;
+      height: calc(var(--folder-w) * 198 / 260);
+      aspect-ratio: 260 / 198;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .folder-shape {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .folder-shape-fill {
+      fill: rgba(247, 246, 242, 0.5);
+    }
+
+    .folder-back.dark .folder-shape-fill {
+      fill: url(#folderFillDark);
+    }
+
+    .folder-tab-face {
+      fill: rgba(255, 255, 255, 0.42);
+    }
+
+    .folder-back.dark .folder-tab-face {
+      fill: #2d2129;
+    }
+
+    .fan-cards {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 6px;
+      bottom: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .fan-card {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--folder-w) * 38 / 260);
+      width: 78%;
+      height: calc(var(--folder-w) * 106 / 260);
+      border-radius: 12px;
+      padding: 0;
+      overflow: hidden;
+      background: #1c1916;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      opacity: 0.92;
+      color: #f6f1e8;
+      font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fan-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+    }
+
+    .fan-card::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 58%;
+      background: linear-gradient(180deg, rgba(12, 10, 8, 0.62), transparent);
+      pointer-events: none;
+    }
+
+    .fan-card-meta {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 8px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fan-card-meta strong {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+    }
+
+    .fan-card-meta span {
+      opacity: 0.72;
+      font-weight: 500;
+    }
+
+    .fan-card.is-paper {
+      background: #fff;
+      color: #111;
+      padding: 10px 12px;
+      text-transform: none;
+      letter-spacing: 0.02em;
+    }
+
+    .fan-card.is-paper::after {
+      display: none;
+    }
+
+    .fan-card.is-paper .fan-card-meta {
+      position: static;
+      left: auto;
+      right: auto;
+      top: auto;
+    }
+
+    .fan-card.is-paper .fan-card-meta span {
+      opacity: 0.55;
+      color: #111;
+    }
+
+    .fan-card:nth-child(1) {
+      transform: translateX(-72%) translateY(-18px) rotate(-14deg);
+      animation: folder-fan-1 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .fan-card:nth-child(2) {
+      transform: translateX(-46%) translateY(-36px) rotate(-3deg);
+      animation: folder-fan-2 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    .fan-card:nth-child(3) {
+      transform: translateX(-28%) translateY(-16px) rotate(8deg);
+      animation: folder-fan-3 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes folder-fan-1 {
+      0%,
+      16%,
+      100% {
+        transform: translateX(-72%) translateY(-18px) rotate(-14deg);
+      }
+      40%,
+      64% {
+        transform: translateX(-84%) translateY(-52px) rotate(-16deg);
+      }
+    }
+
+    @keyframes folder-fan-2 {
+      0%,
+      16%,
+      100% {
+        transform: translateX(-46%) translateY(-36px) rotate(-3deg);
+      }
+      40%,
+      64% {
+        transform: translateX(-52%) translateY(-78px) rotate(-4deg);
+      }
+    }
+
+    @keyframes folder-fan-3 {
+      0%,
+      16%,
+      100% {
+        transform: translateX(-28%) translateY(-16px) rotate(8deg);
+      }
+      40%,
+      64% {
+        transform: translateX(-22%) translateY(-44px) rotate(9deg);
+      }
+    }
+
+    .folder-wrap.is-active {
+      z-index: 3;
+    }
+
+    .folder-wrap:hover:not(.is-locked) .fan-card,
+    .folder-wrap.is-active:not(.is-locked) .fan-card {
+      opacity: 1;
+      animation: none;
+    }
+
+    .folder-wrap:hover:not(.is-locked) .fan-card:nth-child(1),
+    .folder-wrap.is-active:not(.is-locked) .fan-card:nth-child(1) {
+      transform: translateX(-84%) translateY(-52px) rotate(-16deg);
+    }
+
+    .folder-wrap:hover:not(.is-locked) .fan-card:nth-child(2),
+    .folder-wrap.is-active:not(.is-locked) .fan-card:nth-child(2) {
+      transform: translateX(-52%) translateY(-78px) rotate(-4deg);
+    }
+
+    .folder-wrap:hover:not(.is-locked) .fan-card:nth-child(3),
+    .folder-wrap.is-active:not(.is-locked) .fan-card:nth-child(3) {
+      transform: translateX(-22%) translateY(-44px) rotate(9deg);
+    }
+
+    .folder-front {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      margin: calc(var(--folder-w) * -132 / 260) 0 0;
+      height: calc(var(--folder-w) * 132 / 260);
+      padding: 16px 18px;
+      border-radius: 24px;
+      background: rgba(247, 246, 242, 0.5);
+      border: 1px solid rgba(247, 246, 242, 0.45);
+      backdrop-filter: blur(16px) saturate(1.2);
+      -webkit-backdrop-filter: blur(16px) saturate(1.2);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 12px 26px rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      color: #1e2024;
+      overflow: visible;
+    }
+
+    .folder-front.dark {
+      background: linear-gradient(180deg, rgba(38, 32, 37, 0.68), rgba(20, 17, 20, 0.85));
+      border-color: rgba(255, 255, 255, 0.18);
+      color: #f5f5f6;
+    }
+
+    .folder-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .folder-meta {
+      margin: 2px 0 0;
+      font-size: 12px;
+      opacity: 0.65;
+    }
+
+    .action-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      margin: 0;
+      line-height: 0;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.35);
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      overflow: visible;
+    }
+
+    .lock-icon {
+      width: 15px;
+      height: 17px;
+      display: block;
+      overflow: visible;
+    }
+
+    .moon-icon {
+      display: block;
+    }
+
+    .lock-shackle {
+      transform-box: view-box;
+      transform-origin: 5px 9.5px;
+      transform: translate(1.8px, -2.2px) rotate(18deg);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .folder-wrap.is-locked .lock-shackle {
+      transform: translate(0px, 0px) rotate(0deg);
+    }
+
+    .folder-wrap.is-locked .folder-meta::after {
+      content: " · Locked";
+    }
+
+    .folder-lock {
+      position: absolute;
+      top: calc(var(--folder-w) * 99 / 260);
+      left: calc(var(--folder-w) * 48 / 260);
+      z-index: 6;
+      width: 26px;
+      height: 26px;
+      color: #f7f6f2;
+      background: #111;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 1px 2px 0 #111, 0 3px 8px rgba(0, 0, 0, 0.28);
+      transform: rotate(-11deg) translate(3px, -2px);
+    }
+
+    .folder-lock .lock-icon path {
+      stroke: currentColor;
+      fill: currentColor;
+    }
+
+    .folder-lock .lock-shackle path {
+      fill: none;
+    }
+
+    @media (max-width: 740px) {
+      .folder-grid {
+        grid-template-columns: minmax(180px, var(--folder-w));
+      }
+
+      .folder-wrap:first-child {
+        grid-column: auto;
+      }
+
+      html.is-embed .folder-grid {
+        grid-template-columns: var(--folder-w);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .folder-3d,
+      .fan-card,
+      .lock-shackle {
+        transition: none;
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="folder-defs" aria-hidden="true">
+    <defs>
+      <linearGradient id="folderFillLight" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="#f4f2ee" />
+      </linearGradient>
+      <linearGradient id="folderFillDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#4b2b3d" />
+        <stop offset="100%" stop-color="#1b171b" />
+      </linearGradient>
+      <path
+        id="folderSilhouette"
+        d="M18 2H74C88 3 96 15 97 26V34C106 38 118 46 136 48H236C254 50 262 66 260 88V158C258 176 242 182 220 180H22C6 178 0 162 2 140V24C2 10 8 1 18 2Z"
+      />
+      <path
+        id="folderTabFace"
+        d="M18 2H74C88 3 96 15 97 26V34C106 38 118 46 136 48H2V24C2 10 8 1 18 2Z"
+      />
+    </defs>
+  </svg>
+
+  <div class="folder-grid">
+    <div class="folder-wrap">
+      <div class="folder-3d">
+        <div class="folder-back">
+          <svg class="folder-shape" viewBox="0 0 260 180" preserveAspectRatio="none">
+            <use href="#folderSilhouette" class="folder-shape-fill" />
+            <use href="#folderTabFace" class="folder-tab-face" />
+          </svg>
+          <div class="fan-cards">
+            <div class="fan-card">
+              <img src="assets/scenes/canyon.jpg" alt="" />
+              <div class="fan-card-meta">
+                <strong>SCAN 041</strong>
+                <span>WARM STUDY</span>
+              </div>
+            </div>
+            <div class="fan-card">
+              <img src="assets/scenes/forest.jpg" alt="" />
+              <div class="fan-card-meta">
+                <strong>NOTES</strong>
+                <span>GRID + TYPE</span>
+              </div>
+            </div>
+            <div class="fan-card">
+              <img src="assets/scenes/range.jpg" alt="" />
+              <div class="fan-card-meta">
+                <strong>SHEET 09</strong>
+                <span>COLOR TEST</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="folder-front">
+          <div>
+            <h2 class="folder-title">Field Studies</h2>
+            <p class="folder-meta">6 items</p>
+          </div>
+          <button class="action-btn" type="button" aria-label="Add to Field Studies">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const wraps = [...document.querySelectorAll(".folder-wrap")];
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    wraps.forEach((wrap) => {
+      const card3d = wrap.querySelector(".folder-3d");
+      if (!card3d) return;
+
+      wrap.addEventListener("pointermove", (e) => {
+        if (reduceMotion.matches) return;
+        const rect = wrap.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card3d.classList.add("is-tilting");
+        card3d.style.transform = `rotateX(${(-ny * 10).toFixed(2)}deg) rotateY(${(nx * 12).toFixed(2)}deg)`;
+      });
+
+      wrap.addEventListener("pointerleave", () => {
+        card3d.classList.remove("is-tilting");
+        card3d.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    });
+  </script>
+</body>
+</html>

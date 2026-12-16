@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 300" fill="none">
+  <filter id="ink" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.82 0.64" numOctaves="2" seed="7" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" />
+  </filter>
+  <path
+    fill="#ebe4d6"
+    fill-rule="evenodd"
+    d="M0 0H240V300H0Z M40 42H200V254H40Z"
+  />
+  <path
+    stroke="#1b1b1b"
+    stroke-width="1.35"
+    stroke-linejoin="round"
+    d="M18 16C14 11 28 8 42 9H198C214 8 226 14 224 32V266C226 282 214 292 196 291H42C22 293 14 280 16 262V38C15 24 20 18 18 16Z"
+    filter="url(#ink)"
+  />
+  <path
+    stroke="#2a2a2a"
+    stroke-width="0.7"
+    d="M40 42H200V254H40Z"
+    filter="url(#ink)"
+  />
+  <g fill="#1a1a1a" opacity="0.42">
+    <circle cx="26" cy="28" r="0.7" />
+    <circle cx="34" cy="22" r="0.5" />
+    <circle cx="48" cy="18" r="0.45" />
+    <circle cx="212" cy="26" r="0.6" />
+    <circle cx="220" cy="44" r="0.5" />
+    <circle cx="28" cy="270" r="0.55" />
+    <circle cx="52" cy="286" r="0.45" />
+    <circle cx="206" cy="280" r="0.6" />
+    <circle cx="188" cy="292" r="0.4" />
+    <circle cx="22" cy="88" r="0.45" />
+    <circle cx="20" cy="140" r="0.5" />
+    <circle cx="24" cy="198" r="0.4" />
+    <circle cx="222" cy="120" r="0.45" />
+    <circle cx="218" cy="176" r="0.5" />
+    <circle cx="70" cy="24" r="0.35" />
+    <circle cx="150" cy="20" r="0.4" />
+  </g>
+</svg>
