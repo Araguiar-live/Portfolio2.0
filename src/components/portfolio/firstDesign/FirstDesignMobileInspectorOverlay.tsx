@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { DesignFileDotGrid } from "@/components/portfolio/firstDesign/DesignFileDotGrid";
@@ -36,6 +36,23 @@ const COLLAPSED = {
 } as const;
 
 const SCROLL_HINT_TRACK_W = 64;
+/** Let the previous frame's compositor layers drop before the next screen mounts. */
+const FRAME_RELEASE_MS = 480;
+
+function FrameReleaseGate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const timer = window.setTimeout(() => {
+      raf = requestAnimationFrame(() => setReady(true));
+    }, FRAME_RELEASE_MS);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return ready ? <>{children}</> : null;
+}
 
 /** 64×4px thumb track + caption — sits 8px below the spec card rail. */
 function SpecCardsScrollHint({
@@ -210,7 +227,7 @@ function InspectorSheetBody({
           >
             <div
               ref={phoneRef}
-              className="absolute left-0 top-0 origin-top-left will-change-transform transition-transform duration-300 ease-out motion-reduce:transition-none"
+              className="absolute left-0 top-0 origin-top-left transition-transform duration-300 ease-out motion-reduce:transition-none"
               style={{
                 width: PHONE_W,
                 height: PHONE_H,
@@ -218,13 +235,15 @@ function InspectorSheetBody({
               }}
             >
               <ProductiveWireframePhone>
-                <ProductiveFrameScreen
-                  frameId={frame.id}
-                  standalone={false}
-                  devMode={devMode}
-                  highlightHotspotId={devMode ? activeAnnotationId : null}
-                  onHotspotHover={onActiveChange}
-                />
+                <FrameReleaseGate key={frame.id}>
+                  <ProductiveFrameScreen
+                    frameId={frame.id}
+                    standalone={false}
+                    devMode={devMode}
+                    highlightHotspotId={devMode ? activeAnnotationId : null}
+                    onHotspotHover={onActiveChange}
+                  />
+                </FrameReleaseGate>
               </ProductiveWireframePhone>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { OdicciBrowserFrame } from "@/components/portfolio/OdicciBrowserFrame";
 import odicciLogo from "@/assets/odicci/odicci-logo-wordmark.png";
 import odicciBadgeMark from "@/assets/odicci/odicci-badge-mark.svg";
-import signupBg from "@/assets/odicci/signup-bg.png";
+import signupBg from "@/assets/odicci/signup-bg.jpg";
 import googleG from "@/assets/odicci/google-g.svg";
 
 /**
@@ -166,7 +166,7 @@ function AuthArtboard({
   return (
     <div className="relative size-full overflow-hidden">
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <img alt="" src={signupBg} className="absolute inset-0 size-full object-cover" />
+        <img alt="" src={signupBg} decoding="async" className="absolute inset-0 size-full object-cover" />
         {!isDark && <div className="absolute inset-0 bg-white/25" />}
       </div>
 

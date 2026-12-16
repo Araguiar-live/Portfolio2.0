@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
+import type { ComponentProps } from "react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import arrowChevronIcon from "@/assets/crcle/arrow-chevron.svg";
 import arrowForwardIcon from "@/assets/crcle/arrow-forward.svg";
@@ -72,6 +73,12 @@ export type RadarIntent = "romantic" | "professional" | "social" | "balanced";
 
 const FONT = "Montserrat, ui-sans-serif, system-ui, sans-serif";
 const SPRING = { type: "spring", stiffness: 380, damping: 22, mass: 0.8 } as const;
+/**
+ * Drag release. framer-motion spreads `dragTransition` over its inertia config, so the
+ * `type: "spring"` here is what actually runs. The cast only satisfies the prop's inertia type.
+ */
+type DragTransition = NonNullable<ComponentProps<typeof motion.div>["dragTransition"]>;
+const DRAG_RELEASE = SPRING as unknown as DragTransition;
 /** Match portfolio Dock — soft bounce magnification */
 const DOCK_SPRING = { type: "spring", stiffness: 90, damping: 10, mass: 0.65 } as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -868,7 +875,7 @@ export function CrcleRadar({
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.25}
-                dragTransition={SPRING}
+                dragTransition={DRAG_RELEASE}
                 onDragEnd={onSwipeDragEnd}
               >
                 <AnimatePresence mode="wait" custom={direction} initial={false}>

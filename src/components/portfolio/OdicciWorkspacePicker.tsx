@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { OdicciSignUp } from "@/components/portfolio/OdicciSignUp";
 import { OdicciBrowserFrame } from "@/components/portfolio/OdicciBrowserFrame";
 import { OdicciDemoChrome } from "@/components/portfolio/OdicciDemoChrome";
+import { OdicciAtmosphereGlow, OdicciLiveMesh } from "@/components/portfolio/OdicciMobileLayout";
 import { useOdicciDemo } from "@/components/portfolio/useOdicciDemo";
 import odicciLogo from "@/assets/odicci/odicci-logo-wordmark.png";
 import workspaceGradientPattern from "@/assets/odicci/workspace-gradient-pattern.svg";
@@ -196,7 +197,7 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
             }}
           >
             {/* Gradient Pattern (636:103678) */}
-            <div className="absolute left-[-498px] top-[-233px] h-[1448px] w-[2508px]">
+            <div className="odicci-oversized-art absolute left-[-498px] top-[-233px] h-[1448px] w-[2508px]">
               <div className="absolute inset-[-24.52%_-10.37%_-8.43%_-4.78%]">
                 <img
                   src={workspaceGradientPattern}
@@ -208,7 +209,7 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
             {/* Dark wash (65:94026) */}
             <div className="absolute inset-0 bg-[rgba(0,17,26,0.6)] backdrop-blur-[100px]" />
             {/* Gradient 2 (636:103687) */}
-            <div className="absolute left-[-172px] top-[-156px] h-[588px] w-[1908px]">
+            <div className="odicci-oversized-art absolute left-[-172px] top-[-156px] h-[588px] w-[1908px]">
               <div className="absolute inset-[-65.99%_-15.72%_-51.02%_-19.39%]">
                 <img
                   src={workspaceGradient2}
@@ -217,6 +218,7 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
                 />
               </div>
             </div>
+            <OdicciAtmosphereGlow />
           </div>
         </div>
 
@@ -224,11 +226,7 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
           Mesh + Odicci icons (65:94027) — MUST be inlined (not <img>) so
           foreignObject backdrop-filter blurs the atmosphere behind the marks.
         */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[1176px] w-[1565px] -translate-x-1/2 -translate-y-1/2 [&_svg]:block [&_svg]:size-full [&_svg]:max-w-none"
-          dangerouslySetInnerHTML={{ __html: workspaceDiamondMeshSvg }}
-        />
+            <OdicciLiveMesh svg={workspaceDiamondMeshSvg} />
 
         {/* Light-mode wash (theme toggle) — Secondary 200 */}
         <div

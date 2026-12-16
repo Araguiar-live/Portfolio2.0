@@ -69,8 +69,9 @@ interface OdicciBrowserFrameProps {
   };
   /** Mobile embed — hover the browser shell to arm PhoneDevInspection (same as CRCLE preview card). */
   prototypeDevHover?: {
-    onPointerEnter: (event: PointerEvent<HTMLElement>) => void;
-    onPointerLeave: (event: PointerEvent<HTMLElement>) => void;
+    onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
+    onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
+    onPointerUp?: (event: PointerEvent<HTMLElement>) => void;
   };
   children: ReactNode;
 }

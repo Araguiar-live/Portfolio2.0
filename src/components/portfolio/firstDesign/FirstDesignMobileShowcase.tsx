@@ -46,9 +46,12 @@ function useStripPhoneScale() {
 function MobileStripPhone({
   frameIndex,
   onOpen,
+  suspended,
 }: {
   frameIndex: number;
   onOpen: (index: number) => void;
+  /** Inspector is open — drop the screen so its layers are not live under the sheet. */
+  suspended: boolean;
 }) {
   const frame = INSPECTOR_FRAMES[frameIndex];
   const { ref, scale } = useStripPhoneScale();
@@ -73,22 +76,35 @@ function MobileStripPhone({
         }}
       >
         <ProductiveWireframePhone className="ml-0 pointer-events-none">
-          {/* Only phones on or near the strip mount their screen; the rest show the loading state.
-              The strip scrolls horizontally, so the margin is on the x axis. */}
-          <MountWhenVisible fill rootMargin="0px 240px">
-            <ProductiveFrameScreen frameId={frame.id} compact standalone />
-          </MountWhenVisible>
+          {/* Only the phone actually in view mounts its screen. A side margin kept
+              neighbors alive and stacked their backdrop layers. */}
+          {suspended ? null : (
+            <MountWhenVisible fill rootMargin="0px">
+              <ProductiveFrameScreen frameId={frame.id} compact standalone />
+            </MountWhenVisible>
+          )}
         </ProductiveWireframePhone>
       </div>
     </div>
   );
 }
 
-function MobileBrowseStrip({ onOpenFrame }: { onOpenFrame: (index: number) => void }) {
+function MobileBrowseStrip({
+  onOpenFrame,
+  suspended,
+}: {
+  onOpenFrame: (index: number) => void;
+  suspended: boolean;
+}) {
   return (
     <ProductiveDesignFileFrame strip>
       {MOBILE_STRIP_ORDER.map((index) => (
-        <MobileStripPhone key={INSPECTOR_FRAMES[index].id} frameIndex={index} onOpen={onOpenFrame} />
+        <MobileStripPhone
+          key={INSPECTOR_FRAMES[index].id}
+          frameIndex={index}
+          onOpen={onOpenFrame}
+          suspended={suspended}
+        />
       ))}
     </ProductiveDesignFileFrame>
   );
@@ -126,7 +142,7 @@ export function FirstDesignMobileShowcase() {
         aria-label="Productive wireframe preview"
         className="productive-mobile-showcase relative w-full min-w-0 overflow-hidden rounded-[20px] border border-white/10 bg-[#1b1b1b] shadow-[0_10px_20px_rgba(0,0,0,0.28)] p-0"
       >
-        <MobileBrowseStrip onOpenFrame={openFrame} />
+        <MobileBrowseStrip onOpenFrame={openFrame} suspended={inspectOpen} />
       </section>
 
       <FirstDesignMobileInspectorOverlay

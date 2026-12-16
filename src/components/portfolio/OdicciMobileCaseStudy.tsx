@@ -68,23 +68,24 @@ function MobileEditorialSpecs({ copy }: { copy: OdicciMobileCopy }) {
   );
 }
 
+/** Time the previous prototype's GPU layers get to leave before the next one is created. */
+const PROTOTYPE_RELEASE_MS = 480;
+
 /**
- * Holds the next prototype back for two animation frames. Mounted under a key per tab, so the
- * previous prototype has already unmounted (its layers and listeners are gone) before this gate
- * opens, and the browser gets two frames to release its compositor memory first.
+ * Holds the next prototype back after the previous one has unmounted. Two frames is not enough
+ * for mobile Safari to free backdrop-filter textures; this wait is what stops the switch crash.
  */
 function PrototypeTransitionGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => setReady(true));
-    });
+    let raf = 0;
+    const timer = window.setTimeout(() => {
+      raf = requestAnimationFrame(() => setReady(true));
+    }, PROTOTYPE_RELEASE_MS);
     return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
     };
   }, []);
 

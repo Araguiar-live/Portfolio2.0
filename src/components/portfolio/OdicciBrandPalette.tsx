@@ -6,6 +6,7 @@ import workspaceGradientPattern from "@/assets/odicci/workspace-gradient-pattern
 import workspaceGradient2 from "@/assets/odicci/workspace-gradient-2.svg";
 import workspaceDiamondMeshSvg from "@/assets/odicci/workspace-diamond-mesh.svg?raw";
 import workspaceMark from "@/assets/odicci/workspace-mark.png";
+import { OdicciAtmosphereGlow, OdicciLiveMesh } from "@/components/portfolio/OdicciMobileLayout";
 import { OdicciPreviewMark } from "@/components/portfolio/OdicciPreviewMark";
 
 /**
@@ -102,25 +103,22 @@ export function OdicciBrandPalette({
               "linear-gradient(90deg, rgba(51, 51, 51, 0.4) 0%, rgba(51, 51, 51, 0.4) 100%), linear-gradient(190.642deg, rgba(255, 255, 255, 0.64) 11.686%, rgba(0, 24, 58, 0.8) 100%)",
           }}
         >
-          <div className="absolute left-[-498px] top-[-233px] h-[1448px] w-[2508px]">
+          <div className="odicci-oversized-art absolute left-[-498px] top-[-233px] h-[1448px] w-[2508px]">
             <div className="absolute inset-[-24.52%_-10.37%_-8.43%_-4.78%]">
               <img src={workspaceGradientPattern} alt="" className="block size-full max-w-none" />
             </div>
           </div>
           <div className="absolute inset-0 bg-[rgba(0,17,26,0.6)] backdrop-blur-[100px]" />
-          <div className="absolute left-[-172px] top-[-156px] h-[588px] w-[1908px]">
+          <div className="odicci-oversized-art absolute left-[-172px] top-[-156px] h-[588px] w-[1908px]">
             <div className="absolute inset-[-65.99%_-15.72%_-51.02%_-19.39%]">
               <img src={workspaceGradient2} alt="" className="block size-full max-w-none" />
             </div>
           </div>
+          <OdicciAtmosphereGlow />
         </div>
       </div>
 
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[1176px] w-[1565px] -translate-x-1/2 -translate-y-1/2 [&_svg]:block [&_svg]:size-full [&_svg]:max-w-none"
-        dangerouslySetInnerHTML={{ __html: workspaceDiamondMeshSvg }}
-      />
+      <OdicciLiveMesh svg={workspaceDiamondMeshSvg} />
 
       <img
         src={odicciLogo}

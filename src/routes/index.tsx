@@ -88,7 +88,9 @@ function usePrefetchCaseStudies() {
       void import("@/components/portfolio/OdicciTemplateLibrary");
       void import("@/components/portfolio/FoodForThought");
     };
-    const idle = window.requestIdleCallback;
+    // Typed as optional: Safari lacks requestIdleCallback, and the lib typings don't say so.
+    const idle: typeof window.requestIdleCallback | undefined =
+      "requestIdleCallback" in window ? window.requestIdleCallback : undefined;
     const id = idle ? idle(load, { timeout: 1500 }) : window.setTimeout(load, 300);
     return () => {
       if (idle) window.cancelIdleCallback(id as number);

@@ -12,17 +12,16 @@ import {
 import { OdicciCreateExperiencesModal } from "@/components/portfolio/OdicciCreateExperiencesModal";
 import { OdicciAppSidebar } from "@/components/portfolio/OdicciAppSidebar";
 import odicciBadge from "@/assets/odicci/odicci-badge-mark.svg";
-import cardSporty from "@/assets/odicci/template-library/card-sporty.png";
-import cardForest from "@/assets/odicci/template-library/card-forest.png";
-import cardFestive from "@/assets/odicci/template-library/card-festive.png";
-import cardSummer from "@/assets/odicci/template-library/card-summer.png";
-import cardBeauty from "@/assets/odicci/template-library/card-beauty.png";
-import cardCoffee from "@/assets/odicci/template-library/card-coffee.png";
-import cardStreetwear from "@/assets/odicci/template-library/card-streetwear.png";
-import cardFitness from "@/assets/odicci/template-library/card-fitness.png";
-import cardTech from "@/assets/odicci/template-library/card-tech.png";
-import previewPhone from "@/assets/odicci/template-library/preview-phone.png";
-import previewStage from "@/assets/odicci/template-library/preview-stage.png";
+import cardSporty from "@/assets/odicci/template-library/card-sporty.jpg";
+import cardForest from "@/assets/odicci/template-library/card-forest.jpg";
+import cardFestive from "@/assets/odicci/template-library/card-festive.jpg";
+import cardSummer from "@/assets/odicci/template-library/card-summer.jpg";
+import cardBeauty from "@/assets/odicci/template-library/card-beauty.jpg";
+import cardCoffee from "@/assets/odicci/template-library/card-coffee.jpg";
+import cardStreetwear from "@/assets/odicci/template-library/card-streetwear.jpg";
+import cardFitness from "@/assets/odicci/template-library/card-fitness.jpg";
+import cardTech from "@/assets/odicci/template-library/card-tech.jpg";
+import previewStage from "@/assets/odicci/template-library/preview-stage.jpg";
 import qrPreview from "@/assets/odicci/template-library/qr-preview.svg";
 import iconGameboy from "@/assets/odicci/template-library/icon-gameboy.svg";
 import iconGameboyLight from "@/assets/odicci/template-library/icon-gameboy-light.svg";
@@ -67,8 +66,6 @@ const CATEGORIES = [
 type TemplateCard = {
   id: string;
   image: string;
-  preview: string;
-  previewPosition: string;
   badge: "light" | "dark";
   label: string;
   metric: string;
@@ -78,8 +75,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "summer",
     image: cardSummer,
-    preview: cardSummer,
-    previewPosition: "object-[center_45%]",
     badge: "light",
     label: "Spin to win",
     metric: "+41K",
@@ -87,8 +82,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "beauty",
     image: cardBeauty,
-    preview: cardBeauty,
-    previewPosition: "object-[center_40%]",
     badge: "light",
     label: "Product quiz",
     metric: "+18K",
@@ -96,8 +89,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "coffee",
     image: cardCoffee,
-    preview: cardCoffee,
-    previewPosition: "object-[center_42%]",
     badge: "dark",
     label: "Scratch & win",
     metric: "+33K",
@@ -105,8 +96,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "streetwear",
     image: cardStreetwear,
-    preview: cardStreetwear,
-    previewPosition: "object-[center_38%]",
     badge: "dark",
     label: "Tap to unlock",
     metric: "+52K",
@@ -114,8 +103,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "fitness",
     image: cardFitness,
-    preview: cardFitness,
-    previewPosition: "object-[center_40%]",
     badge: "light",
     label: "7-day challenge",
     metric: "+29K",
@@ -123,8 +110,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "tech",
     image: cardTech,
-    preview: cardTech,
-    previewPosition: "object-[center_35%]",
     badge: "dark",
     label: "Flash deal",
     metric: "+64K",
@@ -132,8 +117,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "sporty",
     image: cardSporty,
-    preview: cardSporty,
-    previewPosition: "object-[center_35%]",
     badge: "light",
     label: "Shake to reveal",
     metric: "+27K",
@@ -141,8 +124,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "forest",
     image: cardForest,
-    preview: cardForest,
-    previewPosition: "object-[center_40%]",
     badge: "dark",
     label: "Tap to reveal",
     metric: "+22K",
@@ -150,8 +131,6 @@ const TEMPLATE_CARDS: readonly TemplateCard[] = [
   {
     id: "festive",
     image: cardFestive,
-    preview: previewPhone,
-    previewPosition: "object-top",
     badge: "dark",
     label: "Scratch to reveal",
     metric: "+27K",
@@ -607,6 +586,7 @@ function TemplateSection({
                 src={card.image}
                 className="absolute inset-0 size-full object-cover"
                 draggable={false}
+                decoding="async"
               />
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -711,6 +691,7 @@ function PreviewSidebar({
           src={previewStage}
           className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover"
           draggable={false}
+          decoding="async"
         />
         <div
           ref={phoneRef}

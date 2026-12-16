@@ -643,15 +643,24 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   }
 
   /*
-   * Mobile Safari: the 40–100px backdrop blurs on the Odicci atmosphere layers are the main GPU and
-   * memory cost, and they repeatedly crash the tab. Cap the large radii inside the mobile prototype.
-   * Small radii (2–22px) are left alone.
+   * Every backdrop-filter inside the scaled artboard is sampled at the pre-scale size.
+   * The atmosphere blur is already in the PNG. Flat fills stay; no live blur.
    */
-  .odicci-mobile-prototype-host .backdrop-blur-\[40px\],
-  .odicci-mobile-prototype-host .backdrop-blur-\[60px\],
-  .odicci-mobile-prototype-host .backdrop-blur-\[70px\],
-  .odicci-mobile-prototype-host .backdrop-blur-\[100px\] {
-    --tw-backdrop-blur: blur(24px);
+  .odicci-mobile-prototype-host,
+  .odicci-mobile-prototype-host * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .odicci-mobile-prototype-host foreignObject {
+    display: none !important;
+  }
+
+  /* These decorations are laid out at ~2500px, then scaled with the frame. Mobile Safari
+     rasterizes them before the scale. The gradient fill behind them stays. */
+  .odicci-mobile-prototype-host .odicci-oversized-art,
+  .odicci-mobile-prototype-host img[src*="workspace-gradient"] {
+    display: none !important;
   }
 
   /* Dev inspect — single backdrop + wireframe lift; prototype + dock stay crisp. */
@@ -751,6 +760,19 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
     flex-shrink: 0;
     margin-inline: 0 !important;
     /* zoom: min(calc((100cqh - 24px) / 874px), 0.46); */
+  }
+
+  /*
+   * Productive artboards are ~1000px, then scaled into the strip and the inspector.
+   * Backdrop-filter on those layers is what spikes the GPU when a phone opens or the
+   * frame changes. The translucent fills stay; desktop is outside this media query.
+   */
+  .productive-mobile-showcase,
+  .productive-mobile-showcase *,
+  .productive-mobile-inspector-overlay,
+  .productive-mobile-inspector-overlay * {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   /* Figma 2238:175039 — offset 24px dot field (DesignFileDotGrid); lift on small screens. */
