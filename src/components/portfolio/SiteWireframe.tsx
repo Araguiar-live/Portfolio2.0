@@ -123,130 +123,136 @@ function Tile({
   );
 }
 
-/** Equal-flex row of 1× tiles (Figma h-88 rows). */
-function TileRow({
-  count,
-  marks,
-  className = "",
+/** One cell on the 14-column jenga. Columns are 1-based. */
+function GridTile({
+  mark = "dot",
+  column,
+  row,
+  columnSpan = 1,
+  rowSpan = 1,
 }: {
-  count: number;
-  marks?: Partial<Record<number, Mark>>;
-  className?: string;
+  mark?: Mark;
+  column: number;
+  row: number;
+  columnSpan?: number;
+  rowSpan?: number;
 }) {
   return (
-    <div className={"flex min-h-0 w-full flex-1 gap-[2px] " + className}>
-      {Array.from({ length: count }, (_, i) => (
-        <Tile key={i} mark={marks?.[i] ?? "dot"} className="min-h-0 min-w-0 flex-1 self-stretch" />
-      ))}
-    </div>
+    <Tile
+      key={`${row}-${column}`}
+      mark={mark}
+      className="min-h-0 min-w-0"
+      style={{
+        gridColumn: `${column} / span ${columnSpan}`,
+        gridRow: `${row} / span ${rowSpan}`,
+      }}
+    />
   );
 }
 
+function GridTileRun({
+  row,
+  column,
+  count,
+  marks,
+}: {
+  row: number;
+  column: number;
+  count: number;
+  marks?: Partial<Record<number, Mark>>;
+}) {
+  return Array.from({ length: count }, (_, i) => (
+    <GridTile key={`${row}-${column + i}`} mark={marks?.[i] ?? "dot"} column={column + i} row={row} />
+  ));
+}
+
 /**
- * Figma 530:151777 — nested flex jenga (not a uniform square CSS grid).
- * Locked to 1258/630 so it never stretches when the canvas aspect changes.
- * Marks are fixed in the grid. Nothing is moved after paint, so a wider
- * production viewport cannot slide a mark onto a neighbouring tile.
+ * Figma 530:151777 — 14 columns × the authored row tracks (88, 88, 88, 90, 88, 88, 88).
+ * A shared grid keeps every seam on the same lines. Nested flex groups drifted
+ * by a few pixels once the band left the 1258px Figma width, so the first row
+ * no longer met the tiles under it.
+ * Marks stay in their cells. Nothing is moved after paint.
  */
 function JengaCellBand() {
   return (
     <div
-      className="relative w-full shrink-0"
-      style={{ aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}` }}
+      className="relative grid w-full shrink-0 gap-[2px]"
+      style={{
+        aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}`,
+        gridTemplateColumns: "repeat(14, minmax(0, 1fr))",
+        gridTemplateRows: "88fr 88fr 88fr 90fr 88fr 88fr 88fr",
+      }}
     >
-      <div className="absolute inset-0 flex flex-col gap-[2px]">
-        {/* Row 1 — 14 × 1 */}
-        <div className="flex min-h-0 w-full flex-[88] gap-[2px]">
-          <TileRow
-            count={14}
-            marks={{
-              0: "house",
-              2: "none",
-              4: "none",
-              5: "modules-grid",
-              7: "none",
-              9: "none",
-              11: "modules-l",
-              13: "none",
-            }}
-          />
-        </div>
+      <GridTileRun
+        row={1}
+        column={1}
+        count={14}
+        marks={{
+          0: "house",
+          2: "none",
+          4: "none",
+          5: "modules-grid",
+          7: "none",
+          9: "none",
+          11: "modules-l",
+          13: "none",
+        }}
+      />
 
-        {/* Middle jenga — 270 units */}
-        <div className="flex min-h-0 w-full flex-[270] gap-[2px]">
-          <div className="flex min-h-0 min-w-0 flex-[1168] flex-col gap-[2px]">
-            {/* Upper 178: 7 | tall(88×178) | 5 */}
-            <div className="flex min-h-0 flex-[178] gap-[2px]">
-              <div className="flex min-h-0 min-w-0 flex-[630] flex-col gap-[2px]">
-                <TileRow count={7} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
-                <TileRow count={7} marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }} />
-              </div>
-              <Tile className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[446] flex-col gap-[2px]">
-                <TileRow count={5} marks={{ 0: "none", 3: "house" }} />
-                <TileRow count={5} marks={{ 1: "none", 2: "modules-l", 4: "none" }} />
-              </div>
-            </div>
+      {/* Upper 178: 7 | tall | 5. Tall tile and the right tower keep their spans. */}
+      <GridTileRun row={2} column={1} count={7} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
+      <GridTileRun row={3} column={1} count={7} marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }} />
+      <GridTile mark="none" column={8} row={2} rowSpan={2} />
+      <GridTileRun row={2} column={9} count={5} marks={{ 0: "none", 3: "house" }} />
+      <GridTileRun row={3} column={9} count={5} marks={{ 1: "none", 2: "modules-l", 4: "none" }} />
+      <GridTile mark="none" column={14} row={2} rowSpan={3} />
 
-            {/* Lower 90: 4 | wide(178) | 7 */}
-            <div className="flex min-h-0 flex-[90] gap-[2px]">
-              <div className="flex min-h-0 min-w-0 flex-[358] gap-[2px]">
-                <TileRow count={4} marks={{ 0: "none", 2: "modules-grid" }} />
-              </div>
-              <Tile className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[628] gap-[2px]">
-                <TileRow count={7} marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }} />
-              </div>
-            </div>
-          </div>
+      {/* Lower 90: 4 | wide | 7, beside the tower. */}
+      <GridTileRun row={4} column={1} count={4} marks={{ 0: "none", 2: "modules-grid" }} />
+      <GridTile mark="none" column={5} row={4} columnSpan={2} />
+      <GridTileRun
+        row={4}
+        column={7}
+        count={7}
+        marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }}
+      />
 
-          {/* Far-right tower 88×270 */}
-          <Tile className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
-        </div>
+      <GridTileRun
+        row={5}
+        column={1}
+        count={14}
+        marks={{
+          1: "none",
+          3: "modules-l",
+          5: "none",
+          7: "none",
+          9: "modules-grid",
+          11: "none",
+          12: "none",
+        }}
+      />
 
-        {/* Lower band — 268 units */}
-        <div className="flex min-h-0 w-full flex-[268] flex-col gap-[2px]">
-          <div className="flex min-h-0 flex-[88]">
-            <TileRow
-              count={14}
-              marks={{
-                1: "none",
-                3: "modules-l",
-                5: "none",
-                7: "none",
-                9: "modules-grid",
-                11: "none",
-                12: "none",
-              }}
-            />
-          </div>
-          <div className="flex min-h-0 flex-[178] flex-col gap-[2px]">
-            <div className="flex min-h-0 flex-1 gap-[2px]">
-              <Tile className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[1078] gap-[2px]">
-                <TileRow
-                  count={12}
-                  marks={{ 1: "modules", 3: "none", 5: "none", 8: "none", 10: "modules-grid" }}
-                />
-              </div>
-            </div>
-            <div className="flex min-h-0 flex-1">
-              <TileRow
-                count={14}
-                marks={{
-                  0: "none",
-                  2: "modules-grid",
-                  4: "none",
-                  6: "none",
-                  8: "modules-l",
-                  10: "none",
-                  13: "none",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <GridTile mark="none" column={1} row={6} columnSpan={2} />
+      <GridTileRun
+        row={6}
+        column={3}
+        count={12}
+        marks={{ 1: "modules", 3: "none", 5: "none", 8: "none", 10: "modules-grid" }}
+      />
+      <GridTileRun
+        row={7}
+        column={1}
+        count={14}
+        marks={{
+          0: "none",
+          2: "modules-grid",
+          4: "none",
+          6: "none",
+          8: "modules-l",
+          10: "none",
+          13: "none",
+        }}
+      />
     </div>
   );
 }
