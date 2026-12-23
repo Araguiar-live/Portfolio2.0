@@ -576,7 +576,7 @@ function Index() {
                 <BouncyHeadline lab={designOn} />
 
                 <div
-                  className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-2.5 max-md:scale-[0.77] max-sm:pb-[3px] ${chromeClass}`}
+                  className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-2.5 max-sm:pb-[3px] ${chromeClass}`}
                   aria-hidden={isMobile ? false : !showChrome}
                 >
                   <DesignToggle on={designOn} onToggle={() => setDesignOn((v) => !v)} />
