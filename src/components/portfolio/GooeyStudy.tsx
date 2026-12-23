@@ -369,8 +369,8 @@ function mountGooeyStudy(root: HTMLElement) {
     reduceMotion.removeEventListener("change", onMotion);
     canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas.removeEventListener("webglcontextrestored", onContextRestored);
-    // Free the GPU context right away instead of waiting for garbage collection.
-    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    // Do not call WEBGL_lose_context here: forcing the loss on unmount also killed the next
+    // study's context in WebKit, which left the card blank. Let the browser reclaim it.
   };
 }
 
