@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import footerLogo from "@/assets/portfolio/footer/logo.svg";
 import arrowUpRight from "@/assets/portfolio/footer/arrow-up-right.svg";
-import mobileGradient from "@/assets/portfolio/footer/gradient-pattern-mobile.svg";
 import { cn } from "@/lib/utils";
 
 /**
@@ -92,10 +91,10 @@ function FooterBrandIntro({ compact = false }: { compact?: boolean }) {
         />
         <p
           className={cn(
-            "font-medium leading-none tracking-tight text-white",
+            "font-medium leading-none tracking-tight text-black",
             compact
-              ? "text-[16px] tracking-normal text-[#f8fafc]"
-              : "text-[24px] max-sm:leading-[30px] max-sm:tracking-normal max-sm:text-[#f8fafc]",
+              ? "text-[16px] tracking-normal"
+              : "text-[24px] max-sm:leading-[30px] max-sm:tracking-normal",
           )}
         >
           Portfolio.
@@ -103,7 +102,7 @@ function FooterBrandIntro({ compact = false }: { compact?: boolean }) {
       </div>
       <p
         className={cn(
-          compact ? "text-[10px] font-extralight leading-[1.4] text-white/90" : "text-[14px] leading-[1.5] text-[#94a3b8]",
+          compact ? "text-[10px] font-extralight leading-[1.4] text-black" : "text-[14px] leading-[1.5] text-black",
         )}
       >
         Designing fluid digital experiences, interactive prototypes, and design systems for
@@ -112,10 +111,10 @@ function FooterBrandIntro({ compact = false }: { compact?: boolean }) {
       <a
         href={`mailto:${EMAIL}`}
         className={cn(
-          "inline-flex items-center justify-center gap-2 rounded-full border border-white/70 bg-white/[0.04] font-light backdrop-blur-[4px] transition-colors hover:bg-white/[0.08] hover:text-white",
+          "inline-flex items-center justify-center gap-2 rounded-full border border-black bg-[#272727] font-light text-white transition-colors hover:bg-[#3a3a3a]",
           compact
-            ? "gap-1.5 px-3 py-1.5 text-[11px] text-[#f8fafc]"
-            : "px-4 py-2.5 text-[13px] max-sm:border-white max-sm:text-[#f8fafc] max-sm:self-end",
+            ? "gap-1.5 px-3 py-1.5 text-[11px]"
+            : "px-4 py-2.5 text-[13px] max-sm:self-end",
         )}
       >
         Get in touch
@@ -124,7 +123,7 @@ function FooterBrandIntro({ compact = false }: { compact?: boolean }) {
           alt=""
           width={16}
           height={16}
-          className={cn("object-contain opacity-70", compact ? "size-3.5" : "size-4")}
+          className={cn("object-contain brightness-0 invert", compact ? "size-3.5" : "size-4")}
         />
       </a>
     </div>
@@ -149,14 +148,10 @@ export function Footer({
 
   return (
     <footer
-      className="relative w-full overflow-hidden bg-black px-8 pb-3 pt-16 text-slate-200 max-sm:bg-[var(--portfolio-bottom-surface,#0a0d11)] max-sm:px-8 max-sm:pb-3 max-sm:pt-8"
+      className="relative w-full overflow-hidden border border-black bg-[#f3f4f6] px-8 pb-3 pt-16 text-black max-sm:px-8 max-sm:pb-3 max-sm:pt-8"
       data-name="portfolio-footer"
     >
-      {/* Gradient Pattern — Figma 605:1386 (bottom-right, 664×563) */}
-      <FooterGradientPattern />
-      <MobileGradientPattern />
-
-      <div className="relative z-10 flex w-full flex-col gap-12 text-white/70 max-sm:gap-10 max-sm:text-[#94a3b8]">
+      <div className="relative z-10 flex w-full flex-col gap-12 text-black max-sm:gap-10">
         <div className="flex flex-col gap-12 max-md:gap-6 max-md:pt-4 max-sm:gap-6 max-sm:pt-4 xl:flex-row xl:items-start xl:justify-between">
           {/* Phones — compact brand beside Jenga (Figma 597:35531). */}
           <div className="flex w-full items-end justify-between gap-4 md:hidden">
@@ -179,7 +174,7 @@ export function Footer({
                   key={col.title}
                   className="flex w-full max-w-[160px] flex-col gap-4 max-sm:max-w-none max-sm:items-center max-sm:text-center"
                 >
-                  <p className="text-[12px] font-bold uppercase tracking-wide text-white max-sm:tracking-normal max-sm:text-[#f8fafc]">
+                  <p className="text-[12px] font-bold uppercase tracking-wide text-black max-sm:tracking-normal">
                     {col.title}
                   </p>
                   <ul className="flex flex-col gap-3 text-[14px] leading-[1.4] max-sm:items-center">
@@ -197,12 +192,12 @@ export function Footer({
               ))}
 
               <div className="flex min-w-0 flex-col gap-4 lg:min-w-[220px]">
-                <p className="text-[12px] font-bold uppercase tracking-wide text-white max-sm:tracking-normal max-sm:text-[#f8fafc]">
+                <p className="text-[12px] font-bold uppercase tracking-wide text-black max-sm:tracking-normal">
                   Get in touch
                 </p>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="whitespace-nowrap text-[14px] font-medium underline decoration-solid underline-offset-2 transition-opacity hover:text-white hover:opacity-100 max-sm:text-[#f8fafc]"
+                  className="whitespace-nowrap text-[14px] font-medium text-black underline decoration-solid underline-offset-2 transition-opacity hover:opacity-70"
                 >
                   {EMAIL}
                 </a>
@@ -219,16 +214,16 @@ export function Footer({
           </div>
         </div>
 
-        <div className="h-px w-full bg-white/10" />
+        <BouncingMascot />
 
         <div className="relative z-20 flex flex-col gap-3 max-sm:items-center max-sm:gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[12px] max-sm:text-[#64748b]">
+          <p className="text-[12px] text-black">
             © 2026 Portfolio. All rights reserved.
           </p>
-          <p className="text-[11px]">{clock}</p>
+          <p className="text-[11px] text-black">{clock}</p>
         </div>
 
-        <p className="text-center text-[8px] leading-[1.35] text-white/50">
+        <p className="text-center text-[8px] leading-[1.35] text-black">
           Deuteronomy 28:12 — The LORD shall open unto thee his good treasure, the heaven to give
           the rain unto thy land in his season, and to bless all the work of thine hand: and thou
           shalt lend unto many nations, and thou shalt not borrow.
@@ -247,7 +242,7 @@ function FooterNavLink({
   onSelectProject?: (slug: string) => void;
   onOpenSidebar?: () => void;
 }) {
-  const className = "text-left transition-colors hover:text-white";
+  const className = "text-left text-black transition-colors hover:opacity-70";
 
   if (link.slug && onSelectProject) {
     return (
@@ -325,10 +320,10 @@ function JengaPattern() {
                 gridTemplateRows: "max-content max-content",
               }}
             >
-              <span className="size-[3.444px] rounded-[0.574px] bg-[#d1d5db]/90" />
-              <span className="size-[3.444px] rounded-[0.574px] bg-[#d1d5db]/90" />
-              <span className="size-[3.444px] rounded-[0.574px] bg-[#d1d5db]/90" />
-              <span className="col-start-1 size-[3.444px] rounded-[0.574px] bg-[#d1d5db]/90" />
+              <span className="size-[3.444px] rounded-[0.574px] bg-white" />
+              <span className="size-[3.444px] rounded-[0.574px] bg-white" />
+              <span className="size-[3.444px] rounded-[0.574px] bg-white" />
+              <span className="col-start-1 size-[3.444px] rounded-[0.574px] bg-white" />
             </div>
           </motion.div>
 
@@ -339,8 +334,8 @@ function JengaPattern() {
             {...splay(4, -3, 0.55)}
           >
             <span aria-hidden className="relative z-[1] block size-[11px]">
-              <span className="absolute left-1/2 top-0 h-full w-[1.5px] -translate-x-1/2 rounded-full bg-[#d1d5db]/90" />
-              <span className="absolute left-0 top-1/2 h-[1.5px] w-full -translate-y-1/2 rounded-full bg-[#d1d5db]/90" />
+              <span className="absolute left-1/2 top-0 h-full w-[1.5px] -translate-x-1/2 rounded-full bg-white" />
+              <span className="absolute left-0 top-1/2 h-[1.5px] w-full -translate-y-1/2 rounded-full bg-white" />
             </span>
           </motion.div>
         </div>
@@ -359,57 +354,67 @@ function JengaPattern() {
         style={{ ["--outline-delay" as string]: "0.35s" }}
         {...splay(5, 0, 0.15)}
       >
-        <span className="relative z-[1] size-[2.3px] rounded-full bg-[#d1d5db] shadow-[0_0_6px_rgba(255,255,255,0.55)]" />
+        <span className="relative z-[1] size-[2.3px] rounded-full bg-white" />
       </motion.div>
     </div>
   );
 }
 
-/** Figma Gradient Pattern 605:1386 — bottom-right, shifted 60px lower */
-function FooterGradientPattern() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute z-0 h-[563px] w-[664px] opacity-80 max-sm:hidden"
-      style={{ right: "-8%", bottom: "calc(-8% - 120px)" }}
-      data-name="Gradient Pattern"
-    >
-      <div
-        className="absolute left-[8%] top-[12%] h-[479px] w-[520px] rounded-full opacity-90 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(255,90,31,0.55) 0%, rgba(255,120,60,0.22) 38%, transparent 68%)",
-        }}
-      />
-      <div
-        className="absolute right-[6%] top-[4%] h-[325px] w-[380px] rounded-full opacity-80 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(70,150,165,0.42) 0%, rgba(50,110,140,0.16) 45%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute bottom-[10%] left-[18%] h-[360px] w-[411px] rounded-full opacity-70 blur-3xl"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(220,70,40,0.35) 0%, transparent 65%)",
-        }}
-      />
-    </div>
-  );
+const MASCOT_W = 56;
+const MASCOT_H = 46;
+const MASCOT_HOPS = 3;
+const MASCOT_HOP_HEIGHT = 16;
+const MASCOT_HOP_S = 0.55;
+const MASCOT_REST_S = 1.2;
+
+/** Three hops in place, then a rest, repeating. Vertical only. */
+function buildMascotPath() {
+  const hopsTotal = MASCOT_HOPS * MASCOT_HOP_S;
+  const total = hopsTotal + MASCOT_REST_S;
+  const y: number[] = [];
+  const times: number[] = [];
+  const steps = MASCOT_HOPS * 2;
+  for (let i = 0; i <= steps; i++) {
+    times.push((i / steps) * hopsTotal / total);
+    y.push(i % 2 === 1 ? -MASCOT_HOP_HEIGHT : 0);
+  }
+  times.push(1);
+  y.push(0);
+  return { y, times, total };
 }
 
-/** Figma 605:1386 + 598:1316 on phones — top-left glow behind a heavy frosted veil. */
-function MobileGradientPattern() {
+const MASCOT_PATH = buildMascotPath();
+
+/** Small mascot that bounces up and down in place. */
+function BouncingMascot() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { margin: "120px" });
+  const reduceMotion = useReducedMotion();
+  const running = !reduceMotion && inView;
+
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden sm:hidden">
-      <div className="absolute left-[-120px] top-[-120px] h-[563px] w-[664px]">
-        <div className="absolute inset-[-21.31%_-18.07%] blur-[60px]">
-          <img src={mobileGradient} alt="" className="block size-full max-w-none" />
+    <div ref={ref} className="relative h-[62px] w-full" aria-hidden>
+      <motion.div
+        data-name="Footer Mascot"
+        className="absolute left-0 flex flex-col"
+        style={{ top: MASCOT_HOP_HEIGHT, width: MASCOT_W, height: MASCOT_H }}
+        initial={{ y: 0 }}
+        animate={running ? { y: MASCOT_PATH.y } : { y: 0 }}
+        transition={
+          running
+            ? { duration: MASCOT_PATH.total, times: MASCOT_PATH.times, ease: "easeInOut", repeat: Infinity }
+            : { duration: 0 }
+        }
+      >
+        <div className="flex h-[40px] w-full items-center justify-between rounded-[22px] bg-[#272727] px-[15px]">
+          <img src="/aerial-assets/figma/eye.svg" alt="" width={9} height={9} className="block size-[9px]" />
+          <img src="/aerial-assets/figma/eye.svg" alt="" width={9} height={9} className="block size-[9px]" />
         </div>
-      </div>
-      <div className="absolute inset-0 bg-[rgba(10,13,17,0.85)]" />
-      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[var(--portfolio-bottom-surface,#0a0d11)] to-transparent" />
+        <div className="flex w-[19px] justify-between self-center">
+          <span className="block size-[6px] rounded-b-full bg-[#272727]" />
+          <span className="block size-[6px] rounded-b-full bg-[#272727]" />
+        </div>
+      </motion.div>
     </div>
   );
 }

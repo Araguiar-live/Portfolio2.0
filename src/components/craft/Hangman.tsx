@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import hangmanBg from "@/assets/hero/hangman-bg.jpg";
 
 const FRAME = 178;
 const SVG_W = 104.205;
@@ -79,7 +80,7 @@ function freshPendulum(): Pendulum {
 }
 
 /**
- * The Figma logo hangman. The orange sphere, its tether, and the black mark
+ * The Figma logo hangman. The orange sphere, its tether, and the white mark
  * share one pendulum pivoted where the string meets the gantry.
  * The rAF loop writes the rotation on a ref — no React re-render per frame.
  */
@@ -267,12 +268,13 @@ export function Hangman({ embedded = false }: HangmanProps) {
   return (
     <div
       role="group"
-      aria-label="Logo pendulum. Drag the orange sphere or the black mark to swing them."
+      aria-label="Logo pendulum. Drag the orange sphere or the white mark to swing them."
       className={
         embedded
-          ? "relative h-full w-full overflow-visible bg-white"
-          : "relative h-[178px] w-[178px] max-w-full touch-none select-none overflow-visible rounded-[12px] bg-white"
+          ? "relative h-full w-full overflow-hidden rounded-[12px] bg-cover bg-center"
+          : "relative h-[178px] w-[178px] max-w-full touch-none select-none overflow-visible rounded-[12px] bg-cover bg-center"
       }
+      style={{ backgroundImage: `url(${hangmanBg})` }}
     >
       <svg
         ref={svgRef}
@@ -286,7 +288,7 @@ export function Hangman({ embedded = false }: HangmanProps) {
         }}
         fill="none"
       >
-        <path d={GANTRY_D} stroke="black" strokeWidth="0.409449" />
+        <path d={GANTRY_D} stroke="white" strokeWidth="0.409449" />
         <g
           ref={pendulumRef}
           style={{
@@ -300,7 +302,7 @@ export function Hangman({ embedded = false }: HangmanProps) {
             y1={PIVOT_Y}
             x2={PIVOT_X}
             y2={STRING_END_Y}
-            stroke="black"
+            stroke="white"
             strokeWidth="0.409449"
           />
           <path d={BOB_D} fill="#FF5126" />
@@ -319,7 +321,7 @@ export function Hangman({ embedded = false }: HangmanProps) {
           <path
             ref={logoHitRef}
             d={LOGO_D}
-            fill="black"
+            fill="white"
             role="button"
             tabIndex={0}
             aria-label="Drag or swipe the logo mark"
