@@ -1,7 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Hangman } from "@/components/craft/Hangman";
 import { HeroTileField } from "@/components/portfolio/SiteWireframe";
-import heroMark from "@/assets/hero/hero-mark.svg";
+import {
+  heroGridPlan,
+  PHONE_CELL_TARGET,
+  type GridPlan,
+} from "@/components/portfolio/tileGridPlan";
+import logoBlob from "@/assets/hero/hero-logo-subtract.png";
+import logoDot from "@/assets/hero/hero-logo-dot.png";
 import toggleKnobHover from "@/assets/hero/hero-toggle-knob-hover.svg";
 import toggleRest from "@/assets/hero/hero-toggle-rest.svg";
 const HEADLINE = "Looking for a designer?";
@@ -47,44 +53,6 @@ function gridGeometry(width: number, height: number) {
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
-
-type GridPlan = { cols: number; rows: number; gapX: number; gapY: number };
-
-const PLAN_GAP_MIN = 1.5;
-const PLAN_GAP_MAX = 3;
-const PLAN_COLS_MAX = 48;
-const PLAN_ROWS_MAX = 64;
-
-/**
- * Finds a cols × rows grid of square cells that fills the frame exactly. Gaps stay between
- * PLAN_GAP_MIN and PLAN_GAP_MAX so the 2px rhythm holds. The cell size is pulled toward a target
- * (about 1/14 of the width, clamped), so the density stays steady across screens. `width`/`height`
- * are the outer size of the stack box, padding included.
- */
-function heroGridPlan(width: number, height: number): GridPlan | null {
-  const W = width - GRID_PAD * 2;
-  const H = height - GRID_PAD * 2;
-  if (W < 16 || H < 16) return null;
-  const target = clamp(W / 14, 56, 140);
-  let best: (GridPlan & { score: number }) | null = null;
-  for (let cols = 2; cols <= PLAN_COLS_MAX; cols++) {
-    const loW = (W - (cols - 1) * PLAN_GAP_MAX) / cols;
-    const hiW = (W - (cols - 1) * PLAN_GAP_MIN) / cols;
-    for (let rows = 2; rows <= PLAN_ROWS_MAX; rows++) {
-      const loH = (H - (rows - 1) * PLAN_GAP_MAX) / rows;
-      const hiH = (H - (rows - 1) * PLAN_GAP_MIN) / rows;
-      const lo = Math.max(loW, loH);
-      const hi = Math.min(hiW, hiH);
-      if (lo > hi || hi <= 0) continue;
-      const s = clamp(target, lo, hi);
-      const gapX = (W - cols * s) / (cols - 1);
-      const gapY = (H - rows * s) / (rows - 1);
-      const score = Math.abs(s - target) / target + 0.25 * (Math.abs(gapX - GRID_GAP) + Math.abs(gapY - GRID_GAP));
-      if (!best || score < best.score) best = { cols, rows, gapX, gapY, score };
-    }
-  }
-  return best ? { cols: best.cols, rows: best.rows, gapX: best.gapX, gapY: best.gapY } : null;
-}
 
 /** `roundRect` throws on negative radii and is missing before iOS 16. */
 function roundRectPath(
@@ -155,6 +123,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   const remeasureRef = useRef<(() => void) | null>(null);
 
   // Solve the tile grid for the frame before first paint, so the pattern fills it with square cells.
+  // Phones use the wireframe stage's cell size (about 78px) so both read as one pattern.
   useLayoutEffect(() => {
     const host = hostRef.current;
     const jengaEl = host?.querySelector<HTMLElement>(".interactive-hero__jenga");
@@ -162,7 +131,8 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     const update = () => {
       const w = jengaEl.clientWidth;
       const h = jengaEl.clientHeight;
-      const next = w > 0 && h > 0 ? heroGridPlan(w, h) : null;
+      const phone = window.innerWidth < MOBILE_MAX_W;
+      const next = w > 0 && h > 0 ? heroGridPlan(w, h, phone ? PHONE_CELL_TARGET : undefined) : null;
       setGridPlan((prev) => {
         if (!prev && !next) return prev;
         if (
@@ -981,7 +951,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         } as CSSProperties
       }
     >
-      <div aria-hidden className="interactive-hero__jenga">
+      <div aria-hidden className="interactive-hero__jenga max-md:[&_[data-wire-tile]]:rounded-[8.76px]">
         <HeroTileField
           cols={gridPlan?.cols ?? 14}
           rows={gridPlan?.rows ?? 7}
@@ -1002,9 +972,11 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       <nav className="pointer-events-none absolute inset-0 z-10 sm:pointer-events-auto sm:relative sm:inset-auto sm:flex sm:w-full sm:items-center sm:justify-between sm:px-9 sm:pt-[139px]">
         <span
           aria-hidden
-          className="interactive-hero__mark absolute bottom-[max(31px,env(safe-area-inset-bottom))] left-[max(2rem,env(safe-area-inset-left))] shrink-0 sm:hidden"
-          style={{ maskImage: `url("${heroMark}")`, WebkitMaskImage: `url("${heroMark}")` }}
-        />
+          className="interactive-hero__logo absolute bottom-[max(31px,env(safe-area-inset-bottom))] left-[max(2rem,env(safe-area-inset-left))] flex shrink-0 items-start gap-[1.8px] sm:hidden"
+        >
+          <img src={logoBlob} alt="" width={43.2} height={54} className="block h-[54px] w-[43.2px] max-w-none" />
+          <img src={logoDot} alt="" width={14.4} height={14.4} className="block size-[14.4px] max-w-none" />
+        </span>
         <div className="absolute right-[max(18px,env(safe-area-inset-right))] top-[max(3.5rem,env(safe-area-inset-top))] flex flex-col gap-0.5 text-center font-sans leading-normal text-[rgba(255,255,255,0.6)] sm:static sm:ml-auto sm:gap-0 sm:text-right">
           <p className="text-[20px]">Ana.R Design</p>
           <p className="text-[12px]">Product Designer</p>
@@ -1016,7 +988,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
           <h1 className="w-full text-balance text-[clamp(32px,9.5vw,40px)] font-normal leading-normal text-[rgba(255,255,255,0.6)] sm:text-[clamp(36px,6vw,56px)]">
             {HEADLINE}
           </h1>
-          <p className="max-w-[min(34rem,calc(100vw-36px))] text-balance px-1 text-sm font-normal leading-6 text-[rgba(255,255,255,0.4)] sm:px-0 sm:text-base sm:leading-7">
+          <p className="max-sm:hidden max-w-[min(34rem,calc(100vw-36px))] text-balance px-1 text-sm font-normal leading-6 text-[rgba(255,255,255,0.4)] sm:px-0 sm:text-base sm:leading-7">
             {LEDE}
           </p>
         </div>

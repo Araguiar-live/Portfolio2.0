@@ -1,8 +1,9 @@
-import { type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import windowControls from "@/assets/portfolio/window-controls.svg";
 import logoIcon from "@/assets/portfolio/logo-icon.svg";
 import statusInfo from "@/assets/portfolio/status-info.svg";
 import { DesignLabBackdrop } from "@/components/portfolio/DesignLabBackdrop";
+import { heroGridPlan, PHONE_CELL_TARGET, type GridPlan } from "@/components/portfolio/tileGridPlan";
 
 /**
  * Exact Figma site-wireframe structure (530:151045 / 552:158232):
@@ -223,6 +224,7 @@ function GridTileRun({
 export function JengaCellBand({
   tone = "light",
   cellSize,
+  className = "",
 }: {
   tone?: TileTone;
   /**
@@ -230,11 +232,12 @@ export function JengaCellBand({
    * so every cell stays square at any screen size. Omit it for the Figma 1258:630 ratio.
    */
   cellSize?: number;
+  className?: string;
 }) {
   const hero = tone === "hero";
   return (
     <div
-      className="relative grid shrink-0 gap-[2px]"
+      className={`relative grid shrink-0 gap-[2px] ${className}`}
       style={{
         ...(cellSize !== undefined
           ? {
@@ -356,6 +359,61 @@ function heroMarkAt(r: number, c: number): Mark {
 }
 
 /**
+ * Phones: a square-cell tile field sized to the frame (about the stage's 78px cells), filling it
+ * exactly with 2px gaps and 4px corners. Measures its own box, so it follows the stage height.
+ */
+export function PhoneTileField({
+  tone = "light",
+  className = "",
+}: {
+  tone?: TileTone;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [plan, setPlan] = useState<GridPlan | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const next = heroGridPlan(el.clientWidth, el.clientHeight, PHONE_CELL_TARGET);
+      setPlan((prev) =>
+        prev &&
+        next &&
+        prev.cols === next.cols &&
+        prev.rows === next.rows &&
+        Math.abs(prev.gapX - next.gapX) < 0.01 &&
+        Math.abs(prev.gapY - next.gapY) < 0.01
+          ? prev
+          : next,
+      );
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      className={`absolute inset-0 overflow-hidden [&_[data-wire-tile]]:rounded-[8.76px] ${className}`}
+    >
+      {plan ? (
+        <div className="absolute inset-[2px]">
+          <HeroTileField
+            cols={plan.cols}
+            rows={plan.rows}
+            gapX={plan.gapX}
+            gapY={plan.gapY}
+            tone={tone}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * Hero pattern: a cols × rows grid of square cells that fills its frame exactly. The grid is solved
  * per screen (see InteractiveHero), so it has no margins and no stretching.
  */
@@ -364,11 +422,13 @@ export function HeroTileField({
   rows,
   gapX,
   gapY,
+  tone = "hero",
 }: {
   cols: number;
   rows: number;
   gapX: number;
   gapY: number;
+  tone?: TileTone;
 }) {
   const tiles: ReactNode[] = [];
   for (let r = 0; r < rows; r++) {
@@ -377,7 +437,7 @@ export function HeroTileField({
       tiles.push(
         <Tile
           key={`${r}-${c}`}
-          tone="hero"
+          tone={tone}
           mark={heroMarkAt(r, c)}
           dim={dim}
           className="min-h-0 min-w-0"
@@ -562,15 +622,14 @@ export function WireframeStage({
           aria-hidden
           className={`pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#f3f4f6] ${fillTiles ? "" : "max-md:hidden"}`}
         >
-          <div className="absolute inset-x-0 top-0 flex w-full flex-col gap-[2px] p-[2px] max-sm:w-[1113px]">
+          {/* Phones: whole bands that fit the stage width and height, no crops. */}
+          <PhoneTileField tone="light" className="sm:hidden" />
+          <div className="absolute inset-x-0 top-0 flex w-full flex-col gap-[2px] p-[2px] max-sm:hidden">
             {fillTiles ? (
               Array.from({ length: 6 }, (_, i) => <JengaCellBand key={i} />)
             ) : (
               <>
                 <JengaCellBand />
-                <div className="contents sm:hidden">
-                  <JengaCellBand />
-                </div>
                 <div className="contents max-sm:hidden">
                   <BrowserPlate />
                 </div>
