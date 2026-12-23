@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Hangman } from "@/components/craft/Hangman";
 import { JengaCellBand } from "@/components/portfolio/SiteWireframe";
 import heroMark from "@/assets/hero/hero-mark.svg";
@@ -47,6 +47,21 @@ function gridGeometry(width: number, height: number) {
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
+
+type BandPlan = { count: number; height: number };
+
+/**
+ * One jenga band is a 2:1 block (14 tiles wide, 7 rows tall). Stack as many bands as fit the stack
+ * box, then stretch them so the stack ends exactly on its padding edges. Nothing is cut off at the
+ * bottom and the top and bottom insets match. `width`/`height` are the outer size of the stack box.
+ */
+function heroBandPlan(width: number, height: number): BandPlan {
+  const innerW = Math.max(1, width - GRID_PAD * 2);
+  const innerH = Math.max(1, height - GRID_PAD * 2);
+  const blockH = innerW / 2;
+  const count = Math.max(1, Math.round((innerH + GRID_GAP) / (blockH + GRID_GAP)));
+  return { count, height: (innerH - GRID_GAP * (count - 1)) / count };
+}
 
 /** `roundRect` throws on negative radii and is missing before iOS 16. */
 function roundRectPath(
@@ -113,6 +128,37 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   const hangmanRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: -1000, y: -1000, active: false });
+  const [bandPlan, setBandPlan] = useState<BandPlan | null>(null);
+  const remeasureRef = useRef<(() => void) | null>(null);
+
+  // Size the jenga stack to the frame before first paint. The stack's own box is used so the mobile
+  // fixed-width band (926px, centred) is fitted the same way as the desktop full-width band.
+  useLayoutEffect(() => {
+    const host = hostRef.current;
+    const jengaEl = host?.querySelector<HTMLElement>(".interactive-hero__jenga");
+    if (!host || !jengaEl) return;
+    const update = () => {
+      const w = jengaEl.clientWidth;
+      const h = jengaEl.clientHeight;
+      const next = w > 0 && h > 0 ? heroBandPlan(w, h) : null;
+      setBandPlan((prev) => {
+        if (!prev && !next) return prev;
+        if (prev && next && prev.count === next.count && Math.abs(prev.height - next.height) < 0.01) {
+          return prev;
+        }
+        return next;
+      });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(jengaEl);
+    return () => ro.disconnect();
+  }, []);
+
+  // Band count/height changed the DOM tiles: measure them again so the physics follows the new tiles.
+  useLayoutEffect(() => {
+    remeasureRef.current?.();
+  }, [bandPlan]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -835,6 +881,11 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       if (visible) render();
     });
 
+    remeasureRef.current = () => {
+      measureHeroTiles();
+      if (visible) render();
+    };
+
     const boot = requestAnimationFrame(() => {
       for (const b of blobs) buildSprite(b.r);
       resize();
@@ -881,6 +932,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     return () => {
       cancelAnimationFrame(boot);
       teardown();
+      remeasureRef.current = null;
     };
   }, []);
 
@@ -901,9 +953,17 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       }
     >
       <div aria-hidden className="interactive-hero__jenga">
-        <JengaCellBand tone="hero" />
-        <JengaCellBand tone="hero" />
-        <JengaCellBand tone="hero" />
+        {bandPlan ? (
+          Array.from({ length: bandPlan.count }, (_, i) => (
+            <JengaCellBand key={i} tone="hero" fitHeight={bandPlan.height} />
+          ))
+        ) : (
+          <>
+            <JengaCellBand tone="hero" />
+            <JengaCellBand tone="hero" />
+            <JengaCellBand tone="hero" />
+          </>
+        )}
       </div>
       <canvas
         ref={canvasRef}

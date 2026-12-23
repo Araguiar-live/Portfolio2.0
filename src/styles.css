@@ -322,7 +322,7 @@
 
   /* Badge tucks under top-right of calc (same stack as mobile). */
   #work .portfolio-deco-calculator--frame .portfolio-deco-spin {
-    top: -40px;
+    top: -48px;
     right: -10px;
     left: auto;
     bottom: auto;
@@ -344,7 +344,7 @@
     }
 
     #work .portfolio-deco-calculator--frame .portfolio-deco-spin {
-      top: -42px;
+      top: -49px;
       translate: 28px 24%;
     }
   }
@@ -1181,7 +1181,7 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   }
 
   #work .portfolio-deco-calculator--mobile .portfolio-deco-spin--mobile {
-    top: -52px;
+    top: -61px;
     bottom: auto;
     right: -8px;
     left: auto;

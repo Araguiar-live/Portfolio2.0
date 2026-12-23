@@ -182,12 +182,23 @@ function TileRow({
  * Marks are fixed in the grid. Nothing is moved after paint, so a wider
  * production viewport cannot slide a mark onto a neighbouring tile.
  */
-export function JengaCellBand({ tone = "light" }: { tone?: TileTone }) {
+export function JengaCellBand({
+  tone = "light",
+  fitHeight,
+}: {
+  tone?: TileTone;
+  /** Hero only: stretch the band to an exact height so the stack fills its frame with no clipping. */
+  fitHeight?: number;
+}) {
   const hero = tone === "hero";
   return (
     <div
       className="relative w-full shrink-0"
-      style={{ aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}` }}
+      style={
+        fitHeight !== undefined
+          ? { height: fitHeight }
+          : { aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}` }
+      }
     >
       <div className="absolute inset-0 flex flex-col gap-[2px]">
         {/* Row 1 — 14 × 1 */}
