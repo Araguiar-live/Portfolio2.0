@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Hangman } from "@/components/craft/Hangman";
-import { JengaCellBand } from "@/components/portfolio/SiteWireframe";
+import { HeroTileField } from "@/components/portfolio/SiteWireframe";
 import heroMark from "@/assets/hero/hero-mark.svg";
 import toggleKnobHover from "@/assets/hero/hero-toggle-knob-hover.svg";
 import toggleRest from "@/assets/hero/hero-toggle-rest.svg";
@@ -48,19 +48,42 @@ function gridGeometry(width: number, height: number) {
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
-type BandPlan = { count: number; height: number };
+type GridPlan = { cols: number; rows: number; gapX: number; gapY: number };
+
+const PLAN_GAP_MIN = 1.5;
+const PLAN_GAP_MAX = 3;
+const PLAN_COLS_MAX = 48;
+const PLAN_ROWS_MAX = 64;
 
 /**
- * One jenga band is a 2:1 block (14 tiles wide, 7 rows tall). Stack as many bands as fit the stack
- * box, then stretch them so the stack ends exactly on its padding edges. Nothing is cut off at the
- * bottom and the top and bottom insets match. `width`/`height` are the outer size of the stack box.
+ * Finds a cols × rows grid of square cells that fills the frame exactly. Gaps stay between
+ * PLAN_GAP_MIN and PLAN_GAP_MAX so the 2px rhythm holds. The cell size is pulled toward a target
+ * (about 1/14 of the width, clamped), so the density stays steady across screens. `width`/`height`
+ * are the outer size of the stack box, padding included.
  */
-function heroBandPlan(width: number, height: number): BandPlan {
-  const innerW = Math.max(1, width - GRID_PAD * 2);
-  const innerH = Math.max(1, height - GRID_PAD * 2);
-  const blockH = innerW / 2;
-  const count = Math.max(1, Math.round((innerH + GRID_GAP) / (blockH + GRID_GAP)));
-  return { count, height: (innerH - GRID_GAP * (count - 1)) / count };
+function heroGridPlan(width: number, height: number): GridPlan | null {
+  const W = width - GRID_PAD * 2;
+  const H = height - GRID_PAD * 2;
+  if (W < 16 || H < 16) return null;
+  const target = clamp(W / 14, 56, 140);
+  let best: (GridPlan & { score: number }) | null = null;
+  for (let cols = 2; cols <= PLAN_COLS_MAX; cols++) {
+    const loW = (W - (cols - 1) * PLAN_GAP_MAX) / cols;
+    const hiW = (W - (cols - 1) * PLAN_GAP_MIN) / cols;
+    for (let rows = 2; rows <= PLAN_ROWS_MAX; rows++) {
+      const loH = (H - (rows - 1) * PLAN_GAP_MAX) / rows;
+      const hiH = (H - (rows - 1) * PLAN_GAP_MIN) / rows;
+      const lo = Math.max(loW, loH);
+      const hi = Math.min(hiW, hiH);
+      if (lo > hi || hi <= 0) continue;
+      const s = clamp(target, lo, hi);
+      const gapX = (W - cols * s) / (cols - 1);
+      const gapY = (H - rows * s) / (rows - 1);
+      const score = Math.abs(s - target) / target + 0.25 * (Math.abs(gapX - GRID_GAP) + Math.abs(gapY - GRID_GAP));
+      if (!best || score < best.score) best = { cols, rows, gapX, gapY, score };
+    }
+  }
+  return best ? { cols: best.cols, rows: best.rows, gapX: best.gapX, gapY: best.gapY } : null;
 }
 
 /** `roundRect` throws on negative radii and is missing before iOS 16. */
@@ -128,11 +151,10 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   const hangmanRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: -1000, y: -1000, active: false });
-  const [bandPlan, setBandPlan] = useState<BandPlan | null>(null);
+  const [gridPlan, setGridPlan] = useState<GridPlan | null>(null);
   const remeasureRef = useRef<(() => void) | null>(null);
 
-  // Size the jenga stack to the frame before first paint. The stack's own box is used so the mobile
-  // fixed-width band (926px, centred) is fitted the same way as the desktop full-width band.
+  // Solve the tile grid for the frame before first paint, so the pattern fills it with square cells.
   useLayoutEffect(() => {
     const host = hostRef.current;
     const jengaEl = host?.querySelector<HTMLElement>(".interactive-hero__jenga");
@@ -140,10 +162,17 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     const update = () => {
       const w = jengaEl.clientWidth;
       const h = jengaEl.clientHeight;
-      const next = w > 0 && h > 0 ? heroBandPlan(w, h) : null;
-      setBandPlan((prev) => {
+      const next = w > 0 && h > 0 ? heroGridPlan(w, h) : null;
+      setGridPlan((prev) => {
         if (!prev && !next) return prev;
-        if (prev && next && prev.count === next.count && Math.abs(prev.height - next.height) < 0.01) {
+        if (
+          prev &&
+          next &&
+          prev.cols === next.cols &&
+          prev.rows === next.rows &&
+          Math.abs(prev.gapX - next.gapX) < 0.01 &&
+          Math.abs(prev.gapY - next.gapY) < 0.01
+        ) {
           return prev;
         }
         return next;
@@ -155,10 +184,10 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     return () => ro.disconnect();
   }, []);
 
-  // Band count/height changed the DOM tiles: measure them again so the physics follows the new tiles.
+  // The grid changed the DOM tiles: measure them again so the physics follows the new tiles.
   useLayoutEffect(() => {
     remeasureRef.current?.();
-  }, [bandPlan]);
+  }, [gridPlan]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -953,17 +982,12 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       }
     >
       <div aria-hidden className="interactive-hero__jenga">
-        {bandPlan ? (
-          Array.from({ length: bandPlan.count }, (_, i) => (
-            <JengaCellBand key={i} tone="hero" fitHeight={bandPlan.height} />
-          ))
-        ) : (
-          <>
-            <JengaCellBand tone="hero" />
-            <JengaCellBand tone="hero" />
-            <JengaCellBand tone="hero" />
-          </>
-        )}
+        <HeroTileField
+          cols={gridPlan?.cols ?? 14}
+          rows={gridPlan?.rows ?? 7}
+          gapX={gridPlan?.gapX ?? GRID_GAP}
+          gapY={gridPlan?.gapY ?? GRID_GAP}
+        />
       </div>
       <canvas
         ref={canvasRef}

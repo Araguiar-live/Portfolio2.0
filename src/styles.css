@@ -91,6 +91,11 @@
     padding-bottom: 0;
   }
 
+  /* The lab column is not scaled, so the toggle stays at 1×. */
+  #work > .wireframe-stage-design-lab .work-closed-column .work-headline-toggle {
+    transform: none;
+  }
+
   /* Same 32px side inset as the Contact Me pill. Vertical auto margins centre the grid. */
   #work > .wireframe-stage-design-lab .design-lab-bento {
     width: calc(100% - 64px);
@@ -179,6 +184,12 @@
       scale(var(--work-closed-scale));
     transform-origin: center center;
     gap: var(--work-column-gap);
+  }
+
+  /* The closed column is already scaled by --work-closed-scale (and is the backdrop root), so this
+     counter-scale only brings the design toggle back to the same size as in the Design Lab. */
+  #work .work-closed-column .work-headline-toggle {
+    transform: scale(calc(1 / var(--work-closed-scale)));
   }
 
   @media (max-height: 900px) {
@@ -4100,6 +4111,8 @@ html.dark .thought-body-gradient {
   z-index: 0;
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: 2px;
   padding: 2px;
   overflow: hidden;
@@ -4113,11 +4126,12 @@ html.dark .thought-body-gradient {
 
 /* Keep the displaced 14-column band readable on phones instead of shrinking every tile. */
 @media (max-width: 767px) {
+  /* The pattern fills the whole frame on mobile too, so the stack is not pinned to a fixed width. */
   .interactive-hero__jenga {
-    left: 50%;
-    right: auto;
-    width: 926px;
-    transform: translateX(-50%);
+    left: 0;
+    right: 0;
+    width: auto;
+    transform: none;
   }
 }
 

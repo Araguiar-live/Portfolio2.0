@@ -22,6 +22,9 @@ export const SITE_WIREFRAME_H_EXPANDED = 1522;
 
 const CELL_BAND_W = 1258;
 const CELL_BAND_H = 630;
+/** Jenga grid: 14 columns × 7 rows of cells, 2px gaps. */
+export const BAND_COLS = 14;
+export const BAND_ROWS = 7;
 const BROWSER_PLATE_W = 1258;
 const BROWSER_PLATE_H = 800;
 
@@ -147,163 +150,252 @@ function Tile({
   );
 }
 
-/** Equal-flex row of 1× tiles (Figma h-88 rows). */
-function TileRow({
+/** One cell of the 14-column jenga, placed on explicit grid lines (1-based). */
+function GridTile({
+  column,
+  row,
+  columnSpan = 1,
+  rowSpan = 1,
+  mark = "dot",
+  tone = "light",
+  dim = false,
+}: {
+  column: number;
+  row: number;
+  columnSpan?: number;
+  rowSpan?: number;
+  mark?: Mark;
+  tone?: TileTone;
+  dim?: boolean | "mid";
+}) {
+  return (
+    <Tile
+      mark={mark}
+      tone={tone}
+      dim={dim}
+      className="min-h-0 min-w-0"
+      style={{
+        gridColumn: `${column} / span ${columnSpan}`,
+        gridRow: `${row} / span ${rowSpan}`,
+      }}
+    />
+  );
+}
+
+/** A run of 1-wide tiles starting at `column` on `row`. `marks` and `dims` are indexed within the run. */
+function GridTileRun({
+  row,
+  column,
   count,
   marks,
   dims,
-  className = "",
   tone = "light",
 }: {
+  row: number;
+  column: number;
   count: number;
   marks?: Partial<Record<number, Mark>>;
   dims?: Partial<Record<number, boolean | "mid">>;
-  className?: string;
   tone?: TileTone;
 }) {
   return (
-    <div className={"flex min-h-0 w-full flex-1 gap-[2px] " + className}>
+    <>
       {Array.from({ length: count }, (_, i) => (
-        <Tile
-          key={i}
+        <GridTile
+          key={`${row}-${column + i}`}
+          row={row}
+          column={column + i}
           mark={marks?.[i] ?? "dot"}
           dim={dims?.[i] ?? false}
           tone={tone}
-          className="min-h-0 min-w-0 flex-1 self-stretch"
         />
       ))}
-    </div>
+    </>
   );
 }
 
 /**
- * Figma 530:151777 — nested flex jenga (not a uniform square CSS grid).
- * Locked to 1258/630 so it never stretches when the canvas aspect changes.
- * Marks are fixed in the grid. Nothing is moved after paint, so a wider
- * production viewport cannot slide a mark onto a neighbouring tile.
+ * Figma 530:151777 — 14 columns × 7 authored rows (88, 88, 88, 90, 88, 88, 88).
+ * One shared CSS grid keeps every seam on the same lines. Nested flex groups
+ * drifted by a few pixels, so the top row stopped meeting the rows under it.
+ * Marks stay in their cells. Nothing is moved after paint.
  */
 export function JengaCellBand({
   tone = "light",
-  fitHeight,
+  cellSize,
 }: {
   tone?: TileTone;
-  /** Hero only: stretch the band to an exact height so the stack fills its frame with no clipping. */
-  fitHeight?: number;
+  /**
+   * Hero only: square cell size in px. The band is sized from it (14 columns × 7 rows, 2px gaps),
+   * so every cell stays square at any screen size. Omit it for the Figma 1258:630 ratio.
+   */
+  cellSize?: number;
 }) {
   const hero = tone === "hero";
   return (
     <div
-      className="relative w-full shrink-0"
-      style={
-        fitHeight !== undefined
-          ? { height: fitHeight }
-          : { aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}` }
-      }
+      className="relative grid shrink-0 gap-[2px]"
+      style={{
+        ...(cellSize !== undefined
+          ? {
+              width: BAND_COLS * cellSize + (BAND_COLS - 1) * 2,
+              height: BAND_ROWS * cellSize + (BAND_ROWS - 1) * 2,
+            }
+          : { width: "100%", aspectRatio: `${CELL_BAND_W} / ${CELL_BAND_H}` }),
+        gridTemplateColumns: `repeat(${BAND_COLS}, minmax(0, 1fr))`,
+        gridTemplateRows: `repeat(${BAND_ROWS}, minmax(0, 1fr))`,
+      }}
     >
-      <div className="absolute inset-0 flex flex-col gap-[2px]">
-        {/* Row 1 — 14 × 1 */}
-        <div className="flex min-h-0 w-full flex-[88] gap-[2px]">
-          <TileRow
-            count={14}
-            tone={tone}
-            dims={hero ? { 8: true } : undefined}
-            marks={{
-              0: "house",
-              2: "none",
-              4: "none",
-              5: "modules-grid",
-              7: "none",
-              9: "none",
-              11: "modules-l",
-              13: "none",
-            }}
-          />
-        </div>
+      {/* Row 1 — 14 × 1 */}
+      <GridTileRun
+        row={1}
+        column={1}
+        count={14}
+        tone={tone}
+        dims={hero ? { 8: true } : undefined}
+        marks={{
+          0: "house",
+          2: "none",
+          4: "none",
+          5: "modules-grid",
+          7: "none",
+          9: "none",
+          11: "modules-l",
+          13: "none",
+        }}
+      />
 
-        {/* Middle jenga — 270 units */}
-        <div className="flex min-h-0 w-full flex-[270] gap-[2px]">
-          <div className="flex min-h-0 min-w-0 flex-[1168] flex-col gap-[2px]">
-            {/* Upper 178: 7 | tall(88×178) | 5 */}
-            <div className="flex min-h-0 flex-[178] gap-[2px]">
-              <div className="flex min-h-0 min-w-0 flex-[630] flex-col gap-[2px]">
-                <TileRow tone={tone} count={7} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
-                <TileRow tone={tone} count={7} marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }} />
-              </div>
-              <Tile tone={tone} dim={hero ? "mid" : false} className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[446] flex-col gap-[2px]">
-                <TileRow tone={tone} count={5} marks={{ 0: "none", 3: "house" }} />
-                <TileRow tone={tone} count={5} marks={{ 1: "none", 2: "modules-l", 4: "none" }} />
-              </div>
-            </div>
+      {/* Upper 178: 7 | tall (1 col, rows 2–3) | 5. Right tower (col 14) spans rows 2–4. */}
+      <GridTileRun row={2} column={1} count={7} tone={tone} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
+      <GridTileRun
+        row={3}
+        column={1}
+        count={7}
+        tone={tone}
+        marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }}
+      />
+      <GridTile tone={tone} dim={hero ? "mid" : false} mark="none" column={8} row={2} rowSpan={2} />
+      <GridTileRun row={2} column={9} count={5} tone={tone} marks={{ 0: "none", 3: "house" }} />
+      <GridTileRun
+        row={3}
+        column={9}
+        count={5}
+        tone={tone}
+        marks={{ 1: "none", 2: "modules-l", 4: "none" }}
+      />
+      <GridTile tone={tone} mark="none" column={14} row={2} rowSpan={3} />
 
-            {/* Lower 90: 4 | wide(178) | 7 */}
-            <div className="flex min-h-0 flex-[90] gap-[2px]">
-              <div className="flex min-h-0 min-w-0 flex-[358] gap-[2px]">
-                <TileRow tone={tone} count={4} marks={{ 0: "none", 2: "modules-grid" }} />
-              </div>
-              <Tile tone={tone} className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[628] gap-[2px]">
-                <TileRow
-                  tone={tone}
-                  count={7}
-                  marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }}
-                />
-              </div>
-            </div>
-          </div>
+      {/* Lower 90: 4 | wide (2 cols) | 7 */}
+      <GridTileRun row={4} column={1} count={4} tone={tone} marks={{ 0: "none", 2: "modules-grid" }} />
+      <GridTile tone={tone} mark="none" column={5} row={4} columnSpan={2} />
+      <GridTileRun
+        row={4}
+        column={7}
+        count={7}
+        tone={tone}
+        marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }}
+      />
 
-          {/* Far-right tower 88×270 */}
-          <Tile tone={tone} className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
-        </div>
+      {/* Lower band row 5 — 14 × 1 */}
+      <GridTileRun
+        row={5}
+        column={1}
+        count={14}
+        tone={tone}
+        dims={hero ? { 11: "mid" } : undefined}
+        marks={{
+          1: "none",
+          3: "modules-l",
+          5: "none",
+          7: "none",
+          9: "modules-grid",
+          11: "none",
+          12: "none",
+        }}
+      />
 
-        {/* Lower band — 268 units */}
-        <div className="flex min-h-0 w-full flex-[268] flex-col gap-[2px]">
-          <div className="flex min-h-0 flex-[88]">
-            <TileRow
-              tone={tone}
-              count={14}
-              dims={hero ? { 11: "mid" } : undefined}
-              marks={{
-                1: "none",
-                3: "modules-l",
-                5: "none",
-                7: "none",
-                9: "modules-grid",
-                11: "none",
-                12: "none",
-              }}
-            />
-          </div>
-          <div className="flex min-h-0 flex-[178] flex-col gap-[2px]">
-            <div className="flex min-h-0 flex-1 gap-[2px]">
-              <Tile tone={tone} className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
-              <div className="flex min-h-0 min-w-0 flex-[1078] gap-[2px]">
-                <TileRow
-                  tone={tone}
-                  count={12}
-                  marks={{ 1: "modules", 3: "none", 5: "none", 8: "none", 10: "modules-grid" }}
-                />
-              </div>
-            </div>
-            <div className="flex min-h-0 flex-1">
-              <TileRow
-                tone={tone}
-                count={14}
-                dims={hero ? { 4: true } : undefined}
-                marks={{
-                  0: "none",
-                  2: "modules-grid",
-                  4: "none",
-                  6: "none",
-                  8: "modules-l",
-                  10: "none",
-                  13: "none",
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Row 6: wide (2 cols) | 12 */}
+      <GridTile tone={tone} mark="none" column={1} row={6} columnSpan={2} />
+      <GridTileRun
+        row={6}
+        column={3}
+        count={12}
+        tone={tone}
+        marks={{ 1: "modules", 3: "none", 5: "none", 8: "none", 10: "modules-grid" }}
+      />
+
+      {/* Row 7 — 14 × 1 */}
+      <GridTileRun
+        row={7}
+        column={1}
+        count={14}
+        tone={tone}
+        dims={hero ? { 4: true } : undefined}
+        marks={{
+          0: "none",
+          2: "modules-grid",
+          4: "none",
+          6: "none",
+          8: "modules-l",
+          10: "none",
+          13: "none",
+        }}
+      />
+    </div>
+  );
+}
+
+/** Deterministic hero marks so a generated grid keeps the same look on every reload. */
+function heroMarkAt(r: number, c: number): Mark {
+  const k = (r * 7 + c * 13 + ((r * c) % 5)) % 17;
+  if (k === 0) return "modules-grid";
+  if (k === 4) return "modules-l";
+  if (k === 9) return "house";
+  if (k === 3 || k === 12) return "none";
+  return "dot";
+}
+
+/**
+ * Hero pattern: a cols × rows grid of square cells that fills its frame exactly. The grid is solved
+ * per screen (see InteractiveHero), so it has no margins and no stretching.
+ */
+export function HeroTileField({
+  cols,
+  rows,
+  gapX,
+  gapY,
+}: {
+  cols: number;
+  rows: number;
+  gapX: number;
+  gapY: number;
+}) {
+  const tiles: ReactNode[] = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const dim: boolean | "mid" = (r * 3 + c * 5) % 11 === 0 ? true : (r + c) % 13 === 0 ? "mid" : false;
+      tiles.push(
+        <Tile
+          key={`${r}-${c}`}
+          tone="hero"
+          mark={heroMarkAt(r, c)}
+          dim={dim}
+          className="min-h-0 min-w-0"
+        />,
+      );
+    }
+  }
+  return (
+    <div
+      className="relative grid h-full w-full"
+      style={{
+        gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+        gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
+        columnGap: `${gapX}px`,
+        rowGap: `${gapY}px`,
+      }}
+    >
+      {tiles}
     </div>
   );
 }
