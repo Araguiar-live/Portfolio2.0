@@ -1,0 +1,683 @@
+@font-face {
+  font-family: "Azeret Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/aerial-assets/AzeretMono-Regular.ttf") format("truetype");
+}
+
+.aerial-sdk {
+  --paper: #f7f6f2;
+  --field: #f7f6f2;
+  --dot: #91908d;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 1512 / 982;
+  overflow: clip;
+  background: #f7f6f2;
+  color: #3b3b3b;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: auto;
+  border-radius: 32px;
+}
+
+.aerial-sdk * {
+  box-sizing: border-box;
+}
+
+.aerial-sdk::before {
+  content: none;
+}
+
+.aerial-sdk-exit {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  z-index: 8;
+  width: 87px;
+  pointer-events: auto;
+}
+
+.aerial-sdk-desktop {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+}
+
+.aerial-sdk-window {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 32px;
+  overflow: hidden;
+  background: #f7f6f2;
+  border: 0;
+  box-shadow: none;
+}
+
+.aerial-sdk-titlebar {
+  height: 42px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 12px;
+  background: #161616;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.aerial-sdk-traffic {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+}
+
+.aerial-sdk-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.aerial-sdk-dots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: block;
+}
+
+.aerial-sdk-dots i:nth-child(1) { background: #ff5f57; }
+.aerial-sdk-dots i:nth-child(2) { background: #febc2e; }
+.aerial-sdk-dots i:nth-child(3) { background: #28c840; }
+
+.aerial-sdk-nav {
+  display: flex;
+  gap: 2px;
+  margin-left: 8px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.aerial-sdk-nav svg {
+  width: 16px;
+  height: 16px;
+}
+
+.aerial-sdk-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.aerial-sdk-title-end {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.aerial-sdk-title-end svg {
+  width: 15px;
+  height: 15px;
+}
+
+.aerial-sdk-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: transparent;
+  overflow: clip;
+  touch-action: none;
+  cursor: grab;
+}
+
+.aerial-sdk-stage.is-panning {
+  cursor: grabbing;
+}
+
+.aerial-sdk-loupe-btn,
+.aerial-sdk-guide,
+.aerial-sdk-chat {
+  touch-action: auto;
+}
+
+.aerial-sdk-stage::before {
+  content: none;
+}
+
+.aerial-sdk-view {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 1;
+}
+
+.aerial-sdk-board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1512px;
+  height: 982px;
+  transform-origin: 0 0;
+  z-index: 2;
+}
+
+.aerial-sdk-world {
+  position: absolute;
+  inset: 0;
+}
+
+.aerial-sdk-stage.is-loupe .aerial-sdk-board .aerial-sdk-world {
+  -webkit-mask-image: radial-gradient(circle at var(--lx) var(--ly), transparent var(--lr), #000 calc(var(--lr) + 0.6px));
+  mask-image: radial-gradient(circle at var(--lx) var(--ly), transparent var(--lr), #000 calc(var(--lr) + 0.6px));
+}
+
+.aerial-sdk-sprite {
+  position: absolute;
+  display: block;
+  max-width: none;
+}
+
+.aerial-sdk-sway {
+  transform-origin: 50% 100%;
+  animation-name: aerial-breeze;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.aerial-sdk-sway-tree { animation-duration: 6.4s; animation-delay: -1.4s; }
+.aerial-sdk-sway-hyacinth { animation-duration: 5.2s; animation-delay: -2.6s; }
+.aerial-sdk-sway-flower { animation-duration: 4.1s; animation-delay: -0.5s; }
+
+@keyframes aerial-breeze {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.6deg); }
+}
+
+.aerial-sdk-cloud-drift {
+  animation: aerial-cloud-shift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes aerial-cloud-shift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(28px, -4px, 0); }
+}
+
+.aerial-sdk-mascot {
+  position: absolute;
+  left: 704px;
+  top: 454px;
+  width: 104px;
+  height: 74.076px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.aerial-sdk-mascot-motion {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  animation: aerial-hop 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes aerial-hop {
+  0%, 100% { transform: translate3d(-5px, 0.8px, 0) scale(1.028, 0.972); }
+  50% { transform: translate3d(5px, -0.6px, 0) scale(0.984, 1.022); }
+}
+
+.aerial-sdk-mascot-body {
+  width: 104px;
+  height: 64.831px;
+  background: #272727;
+  border-radius: 43.221px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 27.733px;
+}
+
+.aerial-sdk-mascot-body img {
+  width: 16.2078px;
+  height: 16.2078px;
+  display: block;
+}
+
+.aerial-sdk-mascot-feet {
+  width: 34.667px;
+  height: 9.244px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.aerial-sdk-mascot-feet i {
+  width: 9.244px;
+  height: 9.244px;
+  display: block;
+  background: #272727;
+  border-bottom-left-radius: 27.733px;
+  border-bottom-right-radius: 27.733px;
+}
+
+.aerial-sdk-headline {
+  position: absolute;
+  left: 59px;
+  top: 74px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: 520px;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #3b3b3b;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "Azeret Mono", ui-monospace, monospace;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.aerial-sdk-caret {
+  width: 17px;
+  height: 34px;
+  flex: none;
+  background: #3b3b3b;
+  opacity: 1;
+  border-radius: 0;
+  will-change: opacity;
+  order: -1;
+  margin-right: 9px;
+}
+
+.aerial-sdk-caret.is-done {
+  opacity: 0;
+  transition: opacity 480ms ease;
+}
+
+.aerial-sdk-loupe-btn {
+  position: absolute;
+  left: 50%;
+  top: auto;
+  bottom: 28px;
+  z-index: 6;
+  width: 72.689px;
+  height: 79.308px;
+  padding: 14.4px;
+  border: 0;
+  border-radius: 14.4px;
+  background: #272727;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.aerial-sdk-loupe-btn img {
+  width: 39.754px;
+  height: 46.375px;
+  display: block;
+  filter: brightness(0) invert(1);
+}
+
+.aerial-sdk-loupe-btn:hover {
+  background: #333333;
+  transform: translateX(-50%) translate3d(0, -3px, 0) scale(1.04);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
+}
+
+.aerial-sdk-loupe-btn:active {
+  background: #1e1e1e;
+  transform: translateX(-50%) scale(0.98);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.aerial-sdk-loupe-btn:focus-visible {
+  outline: 2px solid #f7f6f2;
+  outline-offset: 3px;
+}
+
+.aerial-sdk-loupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 11px #f7f6f2,
+    0 12px 28px rgba(0, 0, 0, 0.28);
+  background: transparent;
+  will-change: transform, opacity;
+}
+
+.aerial-sdk-loupe.is-on {
+  opacity: 1;
+}
+
+.aerial-sdk-loupe canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+.aerial-sdk-stage.is-loupe {
+  cursor: none;
+}
+
+.aerial-sdk-stage.is-loupe .aerial-sdk-loupe-btn,
+.aerial-sdk-stage.is-loupe .aerial-sdk-guide,
+.aerial-sdk-stage.is-loupe .aerial-sdk-chat {
+  cursor: pointer;
+}
+
+.aerial-sdk-guide {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 6;
+  width: 46.8px;
+  height: 46.8px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #272727;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(40, 48, 60, 0.12);
+}
+
+.aerial-sdk-guide-motion {
+  width: 31.5px;
+  height: 34.2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 50%;
+  animation: aerial-guide-bob 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes aerial-guide-bob {
+  0%, 100% { transform: translate3d(0, 1px, 0); }
+  50% { transform: translate3d(0, -1px, 0); }
+}
+
+.aerial-sdk-guide-pixel {
+  width: 31.5px;
+  height: 34.2px;
+  display: block;
+  image-rendering: pixelated;
+  filter: brightness(0) invert(1);
+}
+
+.aerial-sdk-guide:focus-visible {
+  outline: 2px solid #f7f6f2;
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+.aerial-sdk-guide[aria-expanded="true"] {
+  outline: 2px solid #f7f6f2;
+  outline-offset: 3px;
+}
+
+.aerial-sdk-chat {
+  position: absolute;
+  top: 78px;
+  right: 16px;
+  z-index: 6;
+  width: min(440px, calc(100% - 32px));
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1c1917;
+  box-shadow: none;
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  transform-origin: 100% 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  will-change: transform, opacity;
+}
+
+.aerial-sdk-chat.is-open {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.aerial-sdk-note {
+  background: #fff;
+  border-radius: 20px;
+  padding: 14px 16px 16px;
+  box-shadow: 0 10px 28px rgba(20, 24, 32, 0.12);
+}
+
+.aerial-sdk-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.aerial-sdk-note-title {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+}
+
+.aerial-sdk-note-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #8e8e93;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.aerial-sdk-note-close svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.aerial-sdk-note-close:hover {
+  color: #1d1d1f;
+}
+
+.aerial-sdk-note-close:focus-visible {
+  outline: 2px solid #1d1d1f;
+  outline-offset: 2px;
+}
+
+.aerial-sdk-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.aerial-sdk-bubble {
+  margin: 0;
+  max-width: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: #1d1d1f;
+  white-space: pre-line;
+}
+
+@media (max-width: 767px) {
+  .aerial-sdk {
+    aspect-ratio: auto;
+    min-height: 460px;
+    height: 460px;
+  }
+}
+
+@media (max-width: 640px) {
+  .aerial-sdk-desktop {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .aerial-sdk-window {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .aerial-sdk-titlebar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-width: 0;
+  }
+
+  .aerial-sdk-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .aerial-sdk-guide {
+    top: 24px;
+    right: 24px;
+  }
+
+  .aerial-sdk-loupe-btn {
+    left: 50%;
+    top: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 58.5px;
+    height: 63.9px;
+    padding: 10.8px;
+    transform: translateX(-50%);
+    z-index: 30;
+  }
+
+  .aerial-sdk-loupe-btn img {
+    width: 32.4px;
+    height: 37.8px;
+  }
+
+  .aerial-sdk-loupe-btn:hover {
+    transform: translateX(-50%) translate3d(0, -3px, 0) scale(1.04);
+  }
+
+  .aerial-sdk-loupe-btn:active {
+    transform: translateX(-50%) scale(0.98);
+  }
+
+  .aerial-sdk-chat {
+    position: absolute;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 7;
+    width: auto;
+    max-height: min(460px, 68svh);
+    margin: 0;
+    padding: 18px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-radius: 0;
+    background: rgba(228, 230, 235, 0.86);
+    color: #1d1d1f;
+    box-shadow: 0 -12px 36px rgba(20, 24, 32, 0.12);
+    /* Small blur: the sprites behind it animate, so a large radius re-blurs every frame on phones. */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transform: translate3d(0, 100%, 0);
+    transform-origin: 50% 100%;
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .aerial-sdk-chat.is-open {
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+  }
+
+  .aerial-sdk-note {
+    border-radius: 18px;
+    padding: 14px 16px 16px;
+    box-shadow: 0 8px 24px rgba(20, 24, 32, 0.06);
+  }
+
+  .aerial-sdk-chat-log {
+    max-height: min(240px, 36svh);
+  }
+
+  .aerial-sdk-exit {
+    top: 8px;
+    left: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aerial-sdk-sway,
+  .aerial-sdk-mascot-motion,
+  .aerial-sdk-guide-motion,
+  .aerial-sdk-cloud-drift {
+    animation: none;
+  }
+
+  .aerial-sdk-caret {
+    opacity: 0;
+    transition: none;
+  }
+
+  .aerial-sdk-chat,
+  .aerial-sdk-loupe-btn {
+    transition: none;
+  }
+}

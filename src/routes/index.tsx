@@ -1,8 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion, useAnimationControls, useInView, useReducedMotion } from "framer-motion";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, useCallback, useEffect, useRef, useState } from "react";
 import girlPleaseLogo from "@/assets/girl-please.svg";
 import designToggleKnob from "@/assets/portfolio/design-toggle-knob.svg";
+import { AerialSdkCanvas } from "@/components/portfolio/AerialSdkCanvas";
+import { GooeyStudy } from "@/components/portfolio/GooeyStudy";
+import { MountWhenVisible, PrototypeErrorBoundary } from "@/components/portfolio/PrototypeBoundary";
 import { ProjectBentoStack, type Project } from "@/components/portfolio/ProjectAccordion";
 import { Dock } from "@/components/portfolio/Dock";
 import { ProjectDock } from "@/components/portfolio/ProjectDock";
@@ -46,9 +49,6 @@ const OdicciTemplateLibrary = lazy(() =>
     default: m.OdicciTemplateLibrary,
   })),
 );
-const FoodForThought = lazy(() =>
-  import("@/components/portfolio/FoodForThought").then((m) => ({ default: m.FoodForThought })),
-);
 import { InteractiveHero } from "@/components/portfolio/InteractiveHero";
 import { SpatialDotBadge } from "@/components/portfolio/SpatialDotBadge";
 import { AiPlaygroundFolder } from "@/components/portfolio/AiPlaygroundFolder";
@@ -86,7 +86,6 @@ function usePrefetchCaseStudies() {
       void import("@/components/portfolio/OdicciColourPalette");
       void import("@/components/portfolio/OdicciSignUp");
       void import("@/components/portfolio/OdicciTemplateLibrary");
-      void import("@/components/portfolio/FoodForThought");
     };
     // Typed as optional: Safari lacks requestIdleCallback, and the lib typings don't say so.
     const idle: typeof window.requestIdleCallback | undefined =
@@ -309,6 +308,9 @@ export const DOCK_ITEMS = [
   { label: "03", slug: "odicci" },
 ];
 
+/** Design-lab cards keep their footprint while the study is unmounted (1512:982 on desktop, 460px on mobile). */
+const designLabCardHeight = (width: number) => (width < 768 ? 460 : (width * 982) / 1512);
+
 const HEADLINE_LINES = [
   {
     words: ["Hi.."],
@@ -321,20 +323,33 @@ const HEADLINE_LINES = [
   },
 ] as const;
 
+const LAB_HEADLINE_LINES = [
+  {
+    words: ["This", "is"],
+    className:
+      "block max-md:relative max-md:left-[42px] max-sm:relative max-sm:left-[42px]",
+  },
+  {
+    words: ["my", "Lab."],
+    className: "block max-md:mt-0.5 max-md:text-[32px] max-md:leading-[38px] max-sm:mt-0.5",
+  },
+] as const;
+
 /** Words land one after another with a spring, then replay the next time the headline appears. */
-function BouncyHeadline() {
+function BouncyHeadline({ lab = false }: { lab?: boolean }) {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLHeadingElement>(null);
   const inView = useInView(ref, { amount: 0.6 });
+  const lines = lab ? LAB_HEADLINE_LINES : HEADLINE_LINES;
   let order = 0;
 
   return (
     <h1
       ref={ref}
-      aria-label="Hi.. I do Design."
+      aria-label={lab ? "This is my Lab." : "Hi.. I do Design."}
       className="text-center text-[40px] font-medium leading-[48px] tracking-[-1.5px] text-[#111] max-md:text-[34px] max-md:leading-[41px] sm:text-[48px] sm:leading-[56px]"
     >
-      {HEADLINE_LINES.map((line) => (
+      {lines.map((line) => (
         <span key={line.words[0]} className={line.className}>
           {line.words.map((word, index) => {
             const delay = order * 0.32;
@@ -482,19 +497,21 @@ function Index() {
       </div>
 
       {/* App-icon project dock — pinned top-left once the hero hands off to #work */}
-      <div
-        className={`fixed top-6 left-6 z-50 max-sm:hidden sm:left-8 ${chromeClass}`}
-        aria-hidden={!showChrome}
-      >
-        <ProjectDock onPlus={() => setSidebarOpen(true)} />
-      </div>
+      {designOn ? null : (
+        <div
+          className={`fixed top-6 left-6 z-50 max-sm:hidden sm:left-8 ${chromeClass}`}
+          aria-hidden={!showChrome}
+        >
+          <ProjectDock onPlus={() => setSidebarOpen(true)} />
+        </div>
+      )}
 
       <div
         aria-hidden
         className={`portfolio-mobile-tile-row pointer-events-none absolute inset-x-0 top-0 z-0 hidden max-md:block ${chromeClass}`}
       />
 
-      {/* Top-right cluster. The note hangs under Contact Me so the two never overlap. */}
+      {/* Top-right cluster: profile menu and Contact Me. */}
       <div
         className={`fixed top-6 right-8 z-[110] flex origin-top-right flex-col items-end gap-3 max-md:left-1/2 max-md:right-auto max-md:top-4 max-md:z-[130] max-md:w-[min(350px,calc(100%-32px))] max-md:-translate-x-1/2 max-md:items-end max-md:gap-0 max-md:scale-100 ${chromeClass}`}
         aria-hidden={!showChrome}
@@ -522,11 +539,6 @@ function Index() {
             Contact Me
           </a>
         </div>
-        {showChrome ? (
-          <Suspense fallback={null}>
-            <FoodForThought className="hidden md:block" />
-          </Suspense>
-        ) : null}
       </div>
 
       {/*
@@ -540,7 +552,11 @@ function Index() {
         id="work"
         className="relative z-10 scroll-mt-0 overflow-x-hidden max-md:relative max-md:z-[1] max-md:w-full max-md:max-w-[100vw] max-md:isolate max-md:bg-transparent"
       >
-        <WireframeStage expanded={isExpanded} decorations={<WorkStageDecorations />}>
+        <WireframeStage
+          expanded={isExpanded}
+          designLab={designOn}
+          decorations={designOn ? undefined : <WorkStageDecorations />}
+        >
           <div
             className={
               isExpanded
@@ -548,16 +564,16 @@ function Index() {
                 : "work-closed-column @container pointer-events-auto absolute flex flex-col items-center overflow-visible max-md:relative max-md:left-auto max-md:top-auto max-md:mx-auto max-md:h-auto max-md:min-h-[calc(100dvh-7.5rem)] max-md:w-full max-md:max-w-[calc(100vw-32px)] max-md:items-stretch max-md:gap-8 max-md:px-0 max-md:pb-6 max-md:pt-24 max-sm:min-h-[calc(100dvh-6.5rem)] max-sm:gap-[37px] max-sm:pb-8"
             }
           >
-            <MobileWorkMouseDeco />
+            {designOn ? null : <MobileWorkMouseDeco />}
             <header className="flex w-full max-w-[720px] shrink-0 flex-col items-center gap-5 text-center max-md:relative max-md:z-[1] max-md:mt-3 max-md:gap-4 max-sm:mt-3 max-sm:gap-4">
               <p className="text-[11px] font-bold uppercase tracking-[2px] text-[#76767a] max-md:text-[9px] max-md:tracking-[1.5px] max-sm:tracking-normal">
-                Selected Work • Portfolio
+                {designOn ? "Design Lab • Personal Studies" : "Selected Work • Portfolio"}
               </p>
 
               <div className="flex items-end justify-center gap-[15px] max-md:gap-2.5 max-sm:gap-2.5">
                 <div className="hidden w-[87px] shrink-0 pb-2.5 sm:block" aria-hidden />
 
-                <BouncyHeadline />
+                <BouncyHeadline lab={designOn} />
 
                 <div
                   className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-2.5 max-md:scale-[0.77] max-sm:pb-[3px] ${chromeClass}`}
@@ -568,39 +584,64 @@ function Index() {
               </div>
 
               <p className="max-w-[580px] text-[14px] leading-[22px] text-[#76767a] max-md:max-w-[277px] max-md:text-[12px] max-md:leading-[19px] max-sm:max-w-[277px]">
-                <span className="sm:hidden">
-                  A single, fluidly scrolling page. Expand any project to step through the exploration,
-                  the iteration, and a live interactive prototype.
-                </span>
-                <span className="hidden sm:inline">
-                  Multidisciplinary, self-sufficient designer. I build complex B2B platforms, design
-                  systems, and code-backed prototypes from zero to one.
-                </span>
+                {designOn ? (
+                  "Personal studies, experiments, and things I am trying out."
+                ) : (
+                  <>
+                    <span className="sm:hidden">
+                      A single, fluidly scrolling page. Expand any project to step through the exploration,
+                      the iteration, and a live interactive prototype.
+                    </span>
+                    <span className="hidden sm:inline">
+                      Multidisciplinary, self-sufficient designer. I build complex B2B platforms, design
+                      systems, and code-backed prototypes from zero to one.
+                    </span>
+                  </>
+                )}
               </p>
             </header>
 
-            <div
-              className={`portfolio-mini-folder-slot relative mx-auto w-[92%] min-w-0 max-w-[92%] shrink-0 overflow-visible max-md:absolute max-md:bottom-[max(30px,env(safe-area-inset-bottom))] max-md:left-4 max-md:z-10 max-md:w-auto max-md:max-w-none max-md:pt-0 max-md:pb-0 ${
-                isExpanded ? "" : "md:mt-[2px]"
-              }`}
-            >
-              <div className="portfolio-mobile-folder-scale max-md:flex max-md:w-full max-md:justify-start max-md:overflow-visible md:contents">
-                <div className="w-full max-md:pl-4 max-md:pr-0 md:hidden">
-                  <MiniPlaygroundFolder onOpen={openMobileFolderMenu} />
-                </div>
-                <div className="hidden w-full md:contents">
-                  <AiPlaygroundFolder>
-                    <ProjectBentoStack
-                      projects={PROJECTS}
-                      openSlug={null}
-                      onToggle={openProject}
-                      rowRefs={rowRefs}
-                      nudgeSignal={nudgeSignal}
-                    />
-                  </AiPlaygroundFolder>
+            {designOn ? (
+              <div className="design-lab-bento pointer-events-auto">
+                <article className="design-lab-bento-card">
+                  <PrototypeErrorBoundary name="design-lab-aerial">
+                    <MountWhenVisible placeholderHeight={designLabCardHeight}>
+                      <AerialSdkCanvas />
+                    </MountWhenVisible>
+                  </PrototypeErrorBoundary>
+                </article>
+                <article className="design-lab-bento-card">
+                  <PrototypeErrorBoundary name="design-lab-gooey">
+                    <MountWhenVisible placeholderHeight={designLabCardHeight}>
+                      <GooeyStudy />
+                    </MountWhenVisible>
+                  </PrototypeErrorBoundary>
+                </article>
+              </div>
+            ) : (
+              <div
+                className={`portfolio-mini-folder-slot relative mx-auto w-[92%] min-w-0 max-w-[92%] shrink-0 overflow-visible max-md:absolute max-md:bottom-[max(30px,env(safe-area-inset-bottom))] max-md:left-4 max-md:z-10 max-md:w-auto max-md:max-w-none max-md:pt-0 max-md:pb-0 ${
+                  isExpanded ? "" : "md:mt-[2px]"
+                }`}
+              >
+                <div className="portfolio-mobile-folder-scale max-md:flex max-md:w-full max-md:justify-start max-md:overflow-visible md:contents">
+                  <div className="w-full max-md:pl-4 max-md:pr-0 md:hidden">
+                    <MiniPlaygroundFolder onOpen={openMobileFolderMenu} />
+                  </div>
+                  <div className="hidden w-full md:contents">
+                    <AiPlaygroundFolder>
+                      <ProjectBentoStack
+                        projects={PROJECTS}
+                        openSlug={null}
+                        onToggle={openProject}
+                        rowRefs={rowRefs}
+                        nudgeSignal={nudgeSignal}
+                      />
+                    </AiPlaygroundFolder>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </WireframeStage>
 
@@ -638,13 +679,12 @@ function Index() {
 
 /**
  * Figma Design toggle — mint ↔ purple.
- * Auto-flips ~every 10s; click still works; bouncy spring + float + occasional shake.
+ * A press opens or closes the design lab. Bouncy spring, float, and occasional shake stay.
  */
 function DesignToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const reduceMotion = useReducedMotion();
   const shakeControls = useAnimationControls();
   const flipControls = useAnimationControls();
-  const pauseUntilRef = useRef(0);
   const onToggleRef = useRef(onToggle);
   onToggleRef.current = onToggle;
 
@@ -663,36 +703,9 @@ function DesignToggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   }, [flipControls, reduceMotion]);
 
   const handleToggle = useCallback(() => {
-    pauseUntilRef.current = Date.now() + 12_000;
     playFlipBounce();
     onToggleRef.current();
   }, [playFlipBounce]);
-
-  // Auto-flip every ~10s (jitter 9–11s). Skips briefly after a manual click.
-  useEffect(() => {
-    if (reduceMotion) return;
-
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-
-    const schedule = () => {
-      const delay = 9000 + Math.random() * 2000;
-      timer = setTimeout(() => {
-        if (cancelled) return;
-        if (Date.now() >= pauseUntilRef.current) {
-          playFlipBounce();
-          onToggleRef.current();
-        }
-        schedule();
-      }, delay);
-    };
-
-    schedule();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [reduceMotion, playFlipBounce]);
 
   // Intro shake + occasional attention shake
   useEffect(() => {

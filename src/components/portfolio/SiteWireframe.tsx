@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import windowControls from "@/assets/portfolio/window-controls.svg";
 import logoIcon from "@/assets/portfolio/logo-icon.svg";
 import statusInfo from "@/assets/portfolio/status-info.svg";
+import { DesignLabBackdrop } from "@/components/portfolio/DesignLabBackdrop";
 
 /**
  * Exact Figma site-wireframe structure (530:151045 / 552:158232):
@@ -31,9 +32,12 @@ type Mark = "dot" | "none" | "house" | "modules" | "modules-tall" | "modules-l" 
 /** Soft chip fill — lighter than #d1d5db so the band reads airier */
 const MARK = "bg-[#e5e7eb]";
 const MARK_SOFT = "bg-[#eceff3]";
+const MARK_HERO = "bg-[#d1d5db33]";
 
-function HouseMark({ soft = false }: { soft?: boolean }) {
-  const chip = soft ? MARK_SOFT : MARK;
+type TileTone = "light" | "hero";
+
+function HouseMark({ soft = false, hero = false }: { soft?: boolean; hero?: boolean }) {
+  const chip = hero ? MARK_HERO : soft ? MARK_SOFT : MARK;
   return (
     <div className="flex w-4 flex-col items-center" aria-hidden>
       <div className={`mb-[-2px] size-1.5 rounded-[1px] ${chip}`} />
@@ -45,8 +49,16 @@ function HouseMark({ soft = false }: { soft?: boolean }) {
   );
 }
 
-function ModulesMark({ tall = false, soft = false }: { tall?: boolean; soft?: boolean }) {
-  const chip = soft ? MARK_SOFT : MARK;
+function ModulesMark({
+  tall = false,
+  soft = false,
+  hero = false,
+}: {
+  tall?: boolean;
+  soft?: boolean;
+  hero?: boolean;
+}) {
+  const chip = hero ? MARK_HERO : soft ? MARK_SOFT : MARK;
   return (
     <div
       className={
@@ -62,8 +74,8 @@ function ModulesMark({ tall = false, soft = false }: { tall?: boolean; soft?: bo
 }
 
 /** Figma 613:1387 — inverted-L of four chips */
-function ModulesLMark({ soft = false }: { soft?: boolean }) {
-  const chip = soft ? MARK_SOFT : MARK;
+function ModulesLMark({ soft = false, hero = false }: { soft?: boolean; hero?: boolean }) {
+  const chip = hero ? MARK_HERO : soft ? MARK_SOFT : MARK;
   return (
     <div
       className="inline-grid shrink-0 gap-0.5"
@@ -82,8 +94,8 @@ function ModulesLMark({ soft = false }: { soft?: boolean }) {
 }
 
 /** Figma 613:1393 — 3×3 chip grid */
-function ModulesGridMark({ soft = false }: { soft?: boolean }) {
-  const chip = soft ? MARK_SOFT : MARK;
+function ModulesGridMark({ soft = false, hero = false }: { soft?: boolean; hero?: boolean }) {
+  const chip = hero ? MARK_HERO : soft ? MARK_SOFT : MARK;
   return (
     <div className="inline-grid grid-cols-3 gap-0.5" aria-hidden>
       {Array.from({ length: 9 }, (_, i) => (
@@ -97,27 +109,39 @@ function Tile({
   mark = "dot",
   className = "",
   style,
+  tone = "light",
+  dim = false,
 }: {
   mark?: Mark;
   className?: string;
   style?: CSSProperties;
+  tone?: TileTone;
+  dim?: boolean | "mid";
 }) {
+  const hero = tone === "hero";
+  const fill = hero
+    ? dim === "mid"
+      ? "bg-[#ffffff12]"
+      : dim
+        ? "bg-[#ffffff0d]"
+        : "bg-[#ffffff1a]"
+    : "bg-white";
   return (
     <div
       data-wire-tile=""
-      className={"relative flex items-center justify-center rounded-[12px] bg-white " + className}
+      className={"relative flex items-center justify-center rounded-[12px] " + fill + " " + className}
       style={style}
     >
       {mark === "none" ? null : mark === "house" ? (
-        <HouseMark />
+        <HouseMark hero={hero} />
       ) : mark === "modules" || mark === "modules-tall" ? (
-        <ModulesMark tall={mark === "modules-tall"} soft={mark === "modules"} />
+        <ModulesMark tall={mark === "modules-tall"} soft={mark === "modules"} hero={hero} />
       ) : mark === "modules-l" ? (
-        <ModulesLMark soft />
+        <ModulesLMark soft hero={hero} />
       ) : mark === "modules-grid" ? (
-        <ModulesGridMark soft />
+        <ModulesGridMark soft hero={hero} />
       ) : (
-        <span className={`size-1 rounded-full ${MARK_SOFT}`} />
+        <span className={`size-1 rounded-full ${hero ? MARK_HERO : MARK_SOFT}`} />
       )}
     </div>
   );
@@ -127,16 +151,26 @@ function Tile({
 function TileRow({
   count,
   marks,
+  dims,
   className = "",
+  tone = "light",
 }: {
   count: number;
   marks?: Partial<Record<number, Mark>>;
+  dims?: Partial<Record<number, boolean | "mid">>;
   className?: string;
+  tone?: TileTone;
 }) {
   return (
     <div className={"flex min-h-0 w-full flex-1 gap-[2px] " + className}>
       {Array.from({ length: count }, (_, i) => (
-        <Tile key={i} mark={marks?.[i] ?? "dot"} className="min-h-0 min-w-0 flex-1 self-stretch" />
+        <Tile
+          key={i}
+          mark={marks?.[i] ?? "dot"}
+          dim={dims?.[i] ?? false}
+          tone={tone}
+          className="min-h-0 min-w-0 flex-1 self-stretch"
+        />
       ))}
     </div>
   );
@@ -148,7 +182,8 @@ function TileRow({
  * Marks are fixed in the grid. Nothing is moved after paint, so a wider
  * production viewport cannot slide a mark onto a neighbouring tile.
  */
-function JengaCellBand() {
+export function JengaCellBand({ tone = "light" }: { tone?: TileTone }) {
+  const hero = tone === "hero";
   return (
     <div
       className="relative w-full shrink-0"
@@ -159,6 +194,8 @@ function JengaCellBand() {
         <div className="flex min-h-0 w-full flex-[88] gap-[2px]">
           <TileRow
             count={14}
+            tone={tone}
+            dims={hero ? { 8: true } : undefined}
             marks={{
               0: "house",
               2: "none",
@@ -178,37 +215,43 @@ function JengaCellBand() {
             {/* Upper 178: 7 | tall(88×178) | 5 */}
             <div className="flex min-h-0 flex-[178] gap-[2px]">
               <div className="flex min-h-0 min-w-0 flex-[630] flex-col gap-[2px]">
-                <TileRow count={7} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
-                <TileRow count={7} marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }} />
+                <TileRow tone={tone} count={7} marks={{ 1: "none", 3: "modules-tall", 5: "none" }} />
+                <TileRow tone={tone} count={7} marks={{ 0: "none", 2: "none", 4: "modules-l", 6: "none" }} />
               </div>
-              <Tile className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
+              <Tile tone={tone} dim={hero ? "mid" : false} className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
               <div className="flex min-h-0 min-w-0 flex-[446] flex-col gap-[2px]">
-                <TileRow count={5} marks={{ 0: "none", 3: "house" }} />
-                <TileRow count={5} marks={{ 1: "none", 2: "modules-l", 4: "none" }} />
+                <TileRow tone={tone} count={5} marks={{ 0: "none", 3: "house" }} />
+                <TileRow tone={tone} count={5} marks={{ 1: "none", 2: "modules-l", 4: "none" }} />
               </div>
             </div>
 
             {/* Lower 90: 4 | wide(178) | 7 */}
             <div className="flex min-h-0 flex-[90] gap-[2px]">
               <div className="flex min-h-0 min-w-0 flex-[358] gap-[2px]">
-                <TileRow count={4} marks={{ 0: "none", 2: "modules-grid" }} />
+                <TileRow tone={tone} count={4} marks={{ 0: "none", 2: "modules-grid" }} />
               </div>
-              <Tile className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
+              <Tile tone={tone} className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
               <div className="flex min-h-0 min-w-0 flex-[628] gap-[2px]">
-                <TileRow count={7} marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }} />
+                <TileRow
+                  tone={tone}
+                  count={7}
+                  marks={{ 1: "none", 3: "none", 5: "modules-grid", 6: "none" }}
+                />
               </div>
             </div>
           </div>
 
           {/* Far-right tower 88×270 */}
-          <Tile className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
+          <Tile tone={tone} className="min-h-0 min-w-0 flex-[88] self-stretch" mark="none" />
         </div>
 
         {/* Lower band — 268 units */}
         <div className="flex min-h-0 w-full flex-[268] flex-col gap-[2px]">
           <div className="flex min-h-0 flex-[88]">
             <TileRow
+              tone={tone}
               count={14}
+              dims={hero ? { 11: "mid" } : undefined}
               marks={{
                 1: "none",
                 3: "modules-l",
@@ -222,9 +265,10 @@ function JengaCellBand() {
           </div>
           <div className="flex min-h-0 flex-[178] flex-col gap-[2px]">
             <div className="flex min-h-0 flex-1 gap-[2px]">
-              <Tile className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
+              <Tile tone={tone} className="min-h-0 min-w-0 flex-[178] self-stretch" mark="none" />
               <div className="flex min-h-0 min-w-0 flex-[1078] gap-[2px]">
                 <TileRow
+                  tone={tone}
                   count={12}
                   marks={{ 1: "modules", 3: "none", 5: "none", 8: "none", 10: "modules-grid" }}
                 />
@@ -232,7 +276,9 @@ function JengaCellBand() {
             </div>
             <div className="flex min-h-0 flex-1">
               <TileRow
+                tone={tone}
                 count={14}
+                dims={hero ? { 4: true } : undefined}
                 marks={{
                   0: "none",
                   2: "modules-grid",
@@ -372,6 +418,7 @@ function BrowserPlate() {
 export function WireframeStage({
   expanded,
   fillTiles = false,
+  designLab = false,
   decorations,
   children,
   className,
@@ -379,6 +426,8 @@ export function WireframeStage({
   expanded: boolean;
   /** Repeat the Figma tile field down the page instead of one band plus a flat fill. */
   fillTiles?: boolean;
+  /** Replace the wireframe field with the design-lab wash and drifting dot clouds. */
+  designLab?: boolean;
   decorations?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -387,40 +436,46 @@ export function WireframeStage({
     fillTiles
       ? "wireframe-stage relative w-full overflow-visible bg-[#f3f4f6] pb-0 pt-[96px]"
       : "wireframe-stage relative w-full overflow-x-hidden bg-[#f3f4f6] pb-0 pt-[96px]";
+  const labClass = designLab ? " wireframe-stage-design-lab" : "";
 
   return (
     <div
       className={
         expanded
-          ? `${expandedStage}${className ? ` ${className}` : ""}`
-          : "wireframe-stage wireframe-stage-closed relative aspect-[1262/847] w-full overflow-hidden bg-[#f3f4f6] max-md:z-10 max-md:aspect-auto max-md:min-h-[100dvh] max-md:overflow-x-hidden max-sm:overflow-visible"
+          ? `${expandedStage}${labClass}${className ? ` ${className}` : ""}`
+          : `wireframe-stage wireframe-stage-closed relative aspect-[1262/847] w-full overflow-hidden bg-[#f3f4f6] max-md:z-10 max-md:aspect-auto max-md:min-h-[100dvh] max-md:overflow-x-hidden max-sm:overflow-visible${labClass}`
       }
     >
         {/*
         Background fills the full stage (including expanded top padding).
         Cell band + browser plate stay top-aligned; solid #f3f4f6 covers the rest.
         A project page repeats the tile band so the field continues under the folder.
+        Design mode swaps that field for the lab wash and dotted clouds.
       */}
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#f3f4f6] ${fillTiles ? "" : "max-md:hidden"}`}
-      >
-        <div className="absolute inset-x-0 top-0 flex w-full flex-col gap-[2px] p-[2px] max-sm:w-[1113px]">
-          {fillTiles ? (
-            Array.from({ length: 6 }, (_, i) => <JengaCellBand key={i} />)
-          ) : (
-            <>
-              <JengaCellBand />
-              <div className="contents sm:hidden">
+      {designLab ? (
+        <DesignLabBackdrop />
+      ) : (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#f3f4f6] ${fillTiles ? "" : "max-md:hidden"}`}
+        >
+          <div className="absolute inset-x-0 top-0 flex w-full flex-col gap-[2px] p-[2px] max-sm:w-[1113px]">
+            {fillTiles ? (
+              Array.from({ length: 6 }, (_, i) => <JengaCellBand key={i} />)
+            ) : (
+              <>
                 <JengaCellBand />
-              </div>
-              <div className="contents max-sm:hidden">
-                <BrowserPlate />
-              </div>
-            </>
-          )}
+                <div className="contents sm:hidden">
+                  <JengaCellBand />
+                </div>
+                <div className="contents max-sm:hidden">
+                  <BrowserPlate />
+                </div>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Content overlay — Figma 530:151856 */}
       {expanded ? (

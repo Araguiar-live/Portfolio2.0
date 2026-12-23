@@ -30,6 +30,85 @@
   margin-right: auto;
 }
 
+/* Design lab: teal wash and dotted clouds replace the wireframe field. */
+.wireframe-stage-design-lab {
+  background: #102026;
+}
+
+.design-lab-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(1480px, 100%);
+  margin-top: 32px;
+}
+
+.design-lab-bento-card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 32px;
+  background: #f7f6f2;
+}
+
+@media (max-width: 767px) {
+  .design-lab-bento {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .design-lab-bento-card,
+  .design-lab-bento-card .aerial-sdk {
+    aspect-ratio: auto;
+    min-height: 460px;
+  }
+}
+
+@media (min-width: 768px) {
+  #work > .wireframe-stage-design-lab.wireframe-stage-closed {
+    height: auto;
+    min-height: min(100dvh, calc(100vw * 847 / 1262));
+    overflow: visible;
+  }
+
+  #work > .wireframe-stage-design-lab.wireframe-stage-closed .wireframe-stage-content {
+    position: relative;
+    inset: auto;
+    overflow: visible;
+  }
+
+  /* Fill the stage height so the bento can centre between the header and the stage's bottom edge. */
+  #work > .wireframe-stage-design-lab .work-closed-column {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: min(100dvh, calc(100vw * 847 / 1262));
+    gap: 0;
+    transform: none;
+    padding-top: 96px;
+    padding-bottom: 0;
+  }
+
+  /* Same 32px side inset as the Contact Me pill. Vertical auto margins centre the grid. */
+  #work > .wireframe-stage-design-lab .design-lab-bento {
+    width: calc(100% - 64px);
+    max-width: none;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+}
+
+.wireframe-stage-design-lab .work-closed-column > header > p:first-of-type,
+.wireframe-stage-design-lab .work-closed-column > header > p:last-of-type {
+  color: rgba(244, 248, 248, 0.78);
+}
+
+.wireframe-stage-design-lab .work-closed-column > header h1 {
+  color: #f7fbfb;
+}
+
 /* Closed work stage: full-bleed tiles; height caps at viewport, width always 100%. */
 @media (min-width: 768px) {
   #work > .wireframe-stage-closed {
@@ -1629,82 +1708,35 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   }
 }
 
-/* Footer jenga glass tiles — refractive chips with specular rim */
+/* Footer jenga tiles — white chips with black outlines */
 .jenga-glass {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.38) 0%,
-    rgba(255, 255, 255, 0.12) 45%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  backdrop-filter: blur(18px) saturate(180%) contrast(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.45) inset,
-    0 -1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 8px 20px rgba(0, 0, 0, 0.35),
-    -2px 0 12px rgba(255, 120, 80, 0.12),
-    2px 0 12px rgba(90, 160, 255, 0.1);
+  background: #272727;
+  border: 1px solid #000000;
+  box-shadow: none;
 }
 
 .jenga-glass--soft {
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(255, 255, 255, 0.03) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.22);
+  background: #272727;
+  border-color: #000000;
 }
 
 .jenga-glass--dim {
-  background: linear-gradient(
-    155deg,
-    rgba(255, 255, 255, 0.32) 0%,
-    rgba(255, 255, 255, 0.14) 42%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  backdrop-filter: blur(28px) saturate(190%) contrast(1.06);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border-color: rgba(255, 255, 255, 0.32);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.4) inset,
-    0 -1px 0 rgba(255, 255, 255, 0.1) inset,
-    0 8px 20px rgba(0, 0, 0, 0.4),
-    -2px 0 12px rgba(255, 120, 80, 0.1),
-    2px 0 12px rgba(90, 160, 255, 0.08);
+  background: #272727;
+  border-color: #000000;
+  box-shadow: none;
 }
 
 .jenga-glass--base {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.2) 0%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    4px 0 10px rgba(255, 96, 38, 0.28) inset,
-    0 8px 22px rgba(0, 0, 0, 0.4),
-    -2px 0 14px rgba(255, 96, 38, 0.18);
+  background: #272727;
+  border-color: #000000;
+  box-shadow: none;
 }
 
 .jenga-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.55) 0%,
-    rgba(255, 255, 255, 0.08) 36%,
-    transparent 58%
-  );
-  opacity: 0.75;
+  content: none;
 }
 
 @property --jenga-outline-angle {
@@ -1719,46 +1751,8 @@ html[data-work-locked] .portfolio-interactive-hero-shell {
   }
 }
 
-/* Traveling prismatic rim — replaces the old sheen spotlight */
 .jenga-glass::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  padding: 1.25px;
-  background: conic-gradient(
-    from var(--jenga-outline-angle),
-    rgba(255, 180, 140, 0.85) 0%,
-    rgba(255, 255, 255, 0.12) 22%,
-    rgba(140, 200, 255, 0.8) 48%,
-    rgba(255, 255, 255, 0.1) 72%,
-    rgba(255, 180, 140, 0.85) 100%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: 0.9;
-  animation: jenga-outline-move 4.5s linear infinite;
-  animation-delay: var(--outline-delay, 0s);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .jenga-glass::after {
-    animation: none;
-    background: linear-gradient(
-      120deg,
-      rgba(255, 180, 140, 0.45) 0%,
-      rgba(255, 255, 255, 0.2) 40%,
-      rgba(140, 200, 255, 0.4) 75%,
-      rgba(255, 255, 255, 0.12) 100%
-    );
-  }
+  content: none;
 }
 
 .mockup-tile-blob-a {
@@ -4024,7 +4018,7 @@ html.dark .thought-body-gradient {
     min-height: var(--hero-mobile-vh, 100dvh);
     overflow: hidden;
     z-index: 10;
-    background-color: #090e15;
+    background-color: #0d1315;
   }
 
   .interactive-hero {
@@ -4040,7 +4034,7 @@ html.dark .thought-body-gradient {
     flex-direction: column;
     justify-content: center;
     align-items: stretch;
-    background-color: #090e15;
+    background-color: #0d1315;
   }
 
   .interactive-hero::after {
@@ -4051,7 +4045,7 @@ html.dark .thought-body-gradient {
     bottom: -1px;
     z-index: 40;
     height: 3px;
-    background: #090e15;
+    background: #0d1315;
     pointer-events: none;
   }
 
@@ -4065,7 +4059,7 @@ html.dark .thought-body-gradient {
   .interactive-hero__grid {
     width: 100%;
     height: 100%;
-    background-color: #090e15;
+    background-color: #0d1315;
   }
 
   #work {
@@ -4097,7 +4091,34 @@ html.dark .thought-body-gradient {
   padding: 2px;
   overflow: hidden;
   pointer-events: none;
-  background-color: #090e15;
+  background-color: #0d1315;
+}
+
+.interactive-hero__jenga {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #0d1315;
+}
+
+.interactive-hero__jenga [data-wire-tile] {
+  will-change: transform;
+}
+
+/* Keep the displaced 14-column band readable on phones instead of shrinking every tile. */
+@media (max-width: 767px) {
+  .interactive-hero__jenga {
+    left: 50%;
+    right: auto;
+    width: 926px;
+    transform: translateX(-50%);
+  }
 }
 
 .interactive-hero__grid > span {
@@ -4141,13 +4162,13 @@ html.dark .thought-body-gradient {
 }
 
 .interactive-hero__frost {
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  opacity: calc(1 - var(--hero-scroll) * 0.35);
-  transform: translate3d(var(--hero-frost-shift-x, 0px), var(--hero-frost-shift-y, 0px), 0);
-  transition: transform 0.14s ease-out;
-  -webkit-mask-image: radial-gradient(92% 82% at 50% 46%, #000 0%, #000000d1 38%, #0000006b 62%, #0000 100%);
-  mask-image: radial-gradient(92% 82% at 50% 46%, #000 0%, #000000d1 38%, #0000006b 62%, #0000 100%);
+  background: rgba(255, 255, 255, 0.02);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.interactive-hero__jenga [data-wire-tile].is-hangman-slot {
+  opacity: 0;
 }
 
 .interactive-hero__mark {
@@ -4246,7 +4267,7 @@ html.dark .thought-body-gradient {
 
 @media (width <= 767px) {
   .interactive-hero__frost {
-    animation: 4.5s ease-in-out infinite interactive-hero-ambient;
+    background: rgba(255, 255, 255, 0.02);
   }
   .interactive-hero__liquid-lens {
     display: none;
@@ -4272,6 +4293,7 @@ html.dark .thought-body-gradient {
   pointer-events: none;
   background: #ffffff1a;
   will-change: transform;
+  border-radius: 12px;
 }
 
 .hero-craft-tile--white {
@@ -5320,7 +5342,7 @@ html.dark .thought-body-gradient {
 
 .hero-craft-tile--span {
   pointer-events: auto;
-  background: #fff;
+  background: transparent;
 }
 
 @media (max-width: 767px) {

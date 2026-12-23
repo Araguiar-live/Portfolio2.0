@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { Hangman } from "@/components/craft/Hangman";
-import { ScannerPillLoop } from "@/components/craft/ScannerPillLoop";
+import { JengaCellBand } from "@/components/portfolio/SiteWireframe";
 import heroMark from "@/assets/hero/hero-mark.svg";
 import toggleKnobHover from "@/assets/hero/hero-toggle-knob-hover.svg";
 import toggleRest from "@/assets/hero/hero-toggle-rest.svg";
@@ -11,9 +11,7 @@ const LEDE =
 const COLS = 14;
 const GRID_PAD = 2;
 const GRID_GAP = 2;
-/** Fallback cells for one tall screen. The canvas replaces this grid on the first frame. */
-const FALLBACK_CELLS = COLS * 18;
-const BG = "#090e15";
+const BG = "#0d1315";
 const MOBILE_MAX_W = 768;
 /** Below this width the grid switches to ~64px tiles instead of a fixed 14 columns. */
 const MOBILE_GRID_MAX_W = 640;
@@ -112,7 +110,6 @@ function lockMobileHeroViewport(host: HTMLElement | null) {
 export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   const hostRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scannerRef = useRef<HTMLDivElement>(null);
   const hangmanRef = useRef<HTMLDivElement>(null);
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: -1000, y: -1000, active: false });
@@ -134,22 +131,6 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    const sizeFallbackGrid = () => {
-      const grid = host.querySelector<HTMLElement>(".interactive-hero__grid");
-      if (!grid) return;
-      const { rows, cols, cellW, cellH } = gridGeometry(host.clientWidth, host.clientHeight);
-      grid.style.gridTemplateColumns = `repeat(${cols}, ${cellW}px)`;
-      grid.style.gridTemplateRows = `repeat(${rows}, ${cellH}px)`;
-    };
-    sizeFallbackGrid();
-    const ro = new ResizeObserver(sizeFallbackGrid);
-    ro.observe(host);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const host = hostRef.current;
     const canvas = canvasRef.current;
     if (!host || !canvas) return;
     const ctx = canvas.getContext("2d");
@@ -159,7 +140,6 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     let frame = 0;
     let running = false;
     let visible = false;
-    let fallbackHidden = false;
     let width = 0;
     let height = 0;
     let isMobile = window.innerWidth < MOBILE_MAX_W;
@@ -175,11 +155,25 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
     let cols = COLS;
     let cornerRadius = 12;
     let hostRect = host.getBoundingClientRect();
-    let scannerIndex = -1;
     let hangmanIndex = -1;
-    let placedKey = "";
     let hangmanKey = "";
-    let blocked: Array<{ l: number; t: number; r: number; b: number }> = [];
+    type TileMotion = {
+      el: HTMLElement;
+      cx: number;
+      cy: number;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      ox: number;
+      oy: number;
+      slot: boolean;
+    };
+    let tileMotion: TileMotion[] = [];
+    let hangmanBox: { x: number; y: number; w: number; h: number } | null = null;
+    let measuredW = 0;
+    let measuredH = 0;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const blobs: Blob[] = [
       { homeX: 0.08, homeY: 0.12, x: 0, y: 0, r: 92, phase: 0 },
@@ -257,67 +251,8 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       cells = next;
       cols = g.cols;
       cornerRadius = g.cols === COLS ? Math.min(12, g.cellW * 0.18) : g.cellW * 0.137;
-      chooseScanner();
       chooseHangman();
-      placedKey = "";
       hangmanKey = "";
-    };
-
-    const measureBlocked = () => {
-      const hostBox = host.getBoundingClientRect();
-      const nodes = [
-        host.querySelector<HTMLElement>(".interactive-hero__content"),
-        host.querySelector<HTMLElement>(".interactive-hero__mark"),
-        host.querySelector<HTMLElement>("nav > div"),
-      ];
-      blocked = [];
-      for (const el of nodes) {
-        if (!el) continue;
-        const box = el.getBoundingClientRect();
-        blocked.push({
-          l: box.left - hostBox.left - 12,
-          t: box.top - hostBox.top - 12,
-          r: box.right - hostBox.left + 12,
-          b: box.bottom - hostBox.top + 12,
-        });
-      }
-    };
-
-    const hitsBlocked = (cell: Cell) =>
-      blocked.some(
-        (box) =>
-          cell.x < box.r && cell.x + cell.w > box.l && cell.y < box.b && cell.y + cell.h > box.t,
-      );
-
-    /** One cell, second row from the bottom and three columns in from the right edge. */
-    const chooseScanner = () => {
-      measureBlocked();
-      if (isMobile || cols < 8 || cells.length === 0) {
-        scannerIndex = -1;
-        return;
-      }
-      const rows = Math.floor(cells.length / cols);
-      const preferRow = Math.max(0, rows - 2);
-      const preferCol = Math.max(0, cols - 3);
-      const preferred = preferRow * cols + preferCol;
-      if (cells[preferred] && !hitsBlocked(cells[preferred])) {
-        scannerIndex = preferred;
-        return;
-      }
-      let best = -1;
-      let bestD = Infinity;
-      for (let row = Math.max(0, rows - 4); row < rows; row++) {
-        for (let col = Math.floor(cols / 2) + 1; col < cols - 1; col++) {
-          const cell = cells[row * cols + col];
-          if (!cell || hitsBlocked(cell)) continue;
-          const distance = Math.abs(row - preferRow) * 4 + Math.abs(col - preferCol);
-          if (distance < bestD) {
-            bestD = distance;
-            best = row * cols + col;
-          }
-        }
-      }
-      scannerIndex = best;
     };
 
     /** Top-left 2×2. The glass mark no longer occupies this corner. */
@@ -330,8 +265,6 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       if (hangmanIndex < 0) return [];
       return [hangmanIndex, hangmanIndex + 1, hangmanIndex + cols, hangmanIndex + cols + 1];
     };
-
-    const coversHangman = (index: number) => hangmanCells().includes(index);
 
     /** Keep the four cells moving as one block so the pendulum stays on the gap. */
     const stickHangman = (list: Offset[]) => {
@@ -354,7 +287,6 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       setKey: (next: string) => void,
       off?: Offset,
       span = 1,
-      white = false,
     ) => {
       if (!tile) return;
       if (index < 0 || !cells[index]) {
@@ -372,19 +304,208 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         tile.style.top = `${cell.y}px`;
         tile.style.width = `${widthPx}px`;
         tile.style.height = `${heightPx}px`;
-        tile.style.borderRadius = white ? "12px" : `${cornerRadius}px`;
+        tile.style.borderRadius = `${cornerRadius}px`;
         tile.style.setProperty("--tile-radius", `${cornerRadius}px`);
       }
-      const glow = off?.glow ?? 0;
       tile.style.transform = `translate3d(${off?.x ?? 0}px, ${off?.y ?? 0}px, 0)`;
-      if (span > 1 || white) {
-        tile.style.backgroundColor = "#ffffff";
-        tile.style.boxShadow = "none";
-      } else {
-        tile.style.backgroundColor = `rgba(255,255,255,${(0.1 + glow * 0.08).toFixed(3)})`;
-        tile.style.boxShadow =
-          glow > 0.05 ? `inset 0 0 0 1px rgba(180,210,255,${(glow * 0.22).toFixed(3)})` : "none";
+      tile.style.backgroundColor = "transparent";
+      tile.style.boxShadow = "none";
+    };
+
+    const placeHangmanSlot = () => {
+      const hangman = hangmanRef.current;
+      hangmanBox = null;
+      for (const tile of tileMotion) {
+        tile.slot = false;
+        tile.el.classList.remove("is-hangman-slot");
       }
+      if (!hangman || isMobile || tileMotion.length === 0) {
+        if (hangman) hangman.style.display = "none";
+        return;
+      }
+      const rows: TileMotion[][] = [];
+      const sorted = [...tileMotion].sort((a, b) => a.y - b.y || a.x - b.x);
+      for (const tile of sorted) {
+        const row = rows.find((entry) => Math.abs(entry[0].y - tile.y) < 2);
+        if (row) row.push(tile);
+        else rows.push([tile]);
+      }
+      const slot = [...(rows[0] ?? []).slice(0, 2), ...(rows[1] ?? []).slice(0, 2)];
+      if (slot.length < 4) {
+        hangman.style.display = "none";
+        return;
+      }
+      const x = Math.min(...slot.map((tile) => tile.x));
+      const y = Math.min(...slot.map((tile) => tile.y));
+      const right = Math.max(...slot.map((tile) => tile.x + tile.w));
+      const bottom = Math.max(...slot.map((tile) => tile.y + tile.h));
+      hangmanBox = { x, y, w: right - x, h: bottom - y };
+      for (const tile of slot) {
+        tile.slot = true;
+        tile.el.classList.add("is-hangman-slot");
+      }
+      hangman.style.display = "block";
+      hangman.style.left = `${x}px`;
+      hangman.style.top = `${y}px`;
+      hangman.style.width = `${right - x}px`;
+      hangman.style.height = `${bottom - y}px`;
+      hangman.style.borderRadius = `${cornerRadius}px`;
+      hangman.style.transform = "";
+    };
+
+    const measureHeroTiles = () => {
+      hostRect = host.getBoundingClientRect();
+      const nodes = host.querySelectorAll<HTMLElement>(
+        ".interactive-hero__jenga [data-wire-tile]",
+      );
+      tileMotion = [];
+      for (const el of nodes) {
+        el.style.transform = "";
+        const rect = el.getBoundingClientRect();
+        const x = rect.left - hostRect.left;
+        const y = rect.top - hostRect.top;
+        tileMotion.push({
+          el,
+          cx: x + rect.width / 2,
+          cy: y + rect.height / 2,
+          x,
+          y,
+          w: rect.width,
+          h: rect.height,
+          ox: 0,
+          oy: 0,
+          slot: false,
+        });
+      }
+      placeHangmanSlot();
+      measuredW = width;
+      measuredH = height;
+    };
+
+    const pushFromPointer = (cx: number, cy: number) => {
+      if (reduceMotion || !pointer.active) return { x: 0, y: 0 };
+      const dist = Math.hypot(cx - pointer.x, cy - pointer.y);
+      const glow = Math.max(0, 1 - dist / PUSH_RADIUS);
+      if (glow <= 0) return { x: 0, y: 0 };
+      const angle = Math.atan2(cy - pointer.y, cx - pointer.x);
+      return {
+        x: Math.cos(angle) * glow * PUSH_STRENGTH,
+        y: Math.sin(angle) * glow * PUSH_STRENGTH,
+      };
+    };
+
+    const separateBoxes = (
+      a: { x: number; y: number; w: number; h: number; ox: number; oy: number },
+      b: { x: number; y: number; w: number; h: number; ox: number; oy: number },
+      moveB: boolean,
+    ) => {
+      const gap = GRID_GAP;
+      const ax0 = a.x + a.ox;
+      const ay0 = a.y + a.oy;
+      const bx0 = b.x + b.ox;
+      const by0 = b.y + b.oy;
+      const overlapX = Math.min(ax0 + a.w, bx0 + b.w) - Math.max(ax0, bx0);
+      const overlapY = Math.min(ay0 + a.h, by0 + b.h) - Math.max(ay0, by0);
+      if (overlapX <= -1 || overlapY <= -1) return;
+      const pushX = overlapX + gap;
+      const pushY = overlapY + gap;
+      const axis = pushX <= pushY ? "x" : "y";
+      const dir = axis === "x"
+        ? Math.sign(bx0 + b.w / 2 - (ax0 + a.w / 2)) || 1
+        : Math.sign(by0 + b.h / 2 - (ay0 + a.h / 2)) || 1;
+      const amount = axis === "x" ? pushX : pushY;
+      if (moveB) {
+        if (axis === "x") {
+          a.ox -= (amount / 2) * dir;
+          b.ox += (amount / 2) * dir;
+        } else {
+          a.oy -= (amount / 2) * dir;
+          b.oy += (amount / 2) * dir;
+        }
+      } else if (axis === "x") {
+        a.ox -= amount * dir;
+      } else {
+        a.oy -= amount * dir;
+      }
+    };
+
+    const keepTileInHero = (tile: TileMotion) => {
+      const inside =
+        tile.x >= -0.5 &&
+        tile.y >= -0.5 &&
+        tile.x + tile.w <= width + 0.5 &&
+        tile.y + tile.h <= height + 0.5;
+      if (!inside) return;
+      tile.ox = clamp(tile.ox, -tile.x, Math.max(-tile.x, width - tile.w - tile.x));
+      tile.oy = clamp(tile.oy, -tile.y, Math.max(-tile.y, height - tile.h - tile.y));
+    };
+
+    const displaceHeroTiles = () => {
+      const scroll = scrollProgressRef.current;
+      const hangman = hangmanRef.current;
+      let hangX = 0;
+      let hangY = 0;
+      if (hangman && hangmanBox && hangman.style.display !== "none" && !reduceMotion) {
+        const push = pushFromPointer(
+          hangmanBox.x + hangmanBox.w / 2,
+          hangmanBox.y + hangmanBox.h / 2,
+        );
+        hangX = push.x;
+        hangY = push.y;
+        if (scroll > 0.001) {
+          const cx = hangmanBox.x + hangmanBox.w / 2;
+          const cy = hangmanBox.y + hangmanBox.h / 2;
+          hangX += width ? ((cx / width - 0.5) * scroll * 22) / dpr : 0;
+          hangY += height ? ((cy / height - 0.5) * scroll * 22 * 0.55) / dpr : 0;
+        }
+        hangX = clamp(hangX, -hangmanBox.x, Math.max(-hangmanBox.x, width - hangmanBox.w - hangmanBox.x));
+        hangY = clamp(hangY, -hangmanBox.y, Math.max(-hangmanBox.y, height - hangmanBox.h - hangmanBox.y));
+      }
+
+      for (const tile of tileMotion) {
+        if (tile.slot) {
+          tile.ox = 0;
+          tile.oy = 0;
+          continue;
+        }
+        const push = pushFromPointer(tile.cx, tile.cy);
+        tile.ox = push.x;
+        tile.oy = push.y;
+        if (scroll > 0.001) {
+          tile.ox += width ? ((tile.cx / width - 0.5) * scroll * 22) / dpr : 0;
+          tile.oy += height ? ((tile.cy / height - 0.5) * scroll * 22 * 0.55) / dpr : 0;
+        }
+      }
+
+      const live = tileMotion.filter((tile) => !tile.slot);
+      const moved =
+        Boolean(hangX || hangY) || live.some((tile) => tile.ox !== 0 || tile.oy !== 0);
+      for (let pass = 0; moved && pass < 4; pass++) {
+        for (let i = 0; i < live.length; i++) {
+          const a = live[i];
+          for (let j = i + 1; j < live.length; j++) {
+            const b = live[j];
+            if (Math.hypot(a.cx + a.ox - (b.cx + b.ox), a.cy + a.oy - (b.cy + b.oy)) > 240) continue;
+            separateBoxes(a, b, true);
+          }
+          if (hangmanBox) {
+            separateBoxes(
+              a,
+              { ...hangmanBox, ox: hangX, oy: hangY },
+              false,
+            );
+          }
+          keepTileInHero(a);
+        }
+      }
+
+      for (const tile of tileMotion) {
+        const next = tile.ox || tile.oy ? `translate3d(${tile.ox.toFixed(2)}px, ${tile.oy.toFixed(2)}px, 0)` : "";
+        if (tile.el.style.transform !== next) tile.el.style.transform = next;
+      }
+      if (!hangman || !hangmanBox) return;
+      hangman.style.transform =
+        hangX || hangY ? `translate3d(${hangX.toFixed(2)}px, ${hangY.toFixed(2)}px, 0)` : "";
     };
 
     const drawBlobs = () => {
@@ -433,12 +554,10 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       writeVars();
 
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = BG;
-      ctx.fillRect(0, 0, width, height);
       time += 0.014 * step;
 
-      const mobilePulse = isMobile ? 0.04 + Math.sin(time) * 0.03 : 0;
       if (cells.length === 0) buildCells();
+      if (tileMotion.length === 0 || measuredW !== width || measuredH !== height) measureHeroTiles();
       const parallax = scroll * 22;
       const rows = Math.floor(cells.length / cols);
 
@@ -559,54 +678,8 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       }
       stickHangman(offsets);
 
-      cells.forEach((cell, i) => {
-        if (i === scannerIndex || coversHangman(i)) return;
-        const off = offsets[i];
-        const x = cell.x + off.x;
-        const y = cell.y + off.y;
-        ctx.fillStyle = `rgba(255,255,255,${0.1 + off.glow * 0.08})`;
-        ctx.beginPath();
-        roundRectPath(ctx, x, y, cell.w, cell.h, cornerRadius);
-        ctx.fill();
-        if (off.glow > 0.05 && cell.w > 1 && cell.h > 1) {
-          ctx.save();
-          ctx.strokeStyle = `rgba(180, 210, 255, ${off.glow * 0.22})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          roundRectPath(ctx, x + 0.5, y + 0.5, cell.w - 1, cell.h - 1, cornerRadius);
-          ctx.stroke();
-          ctx.restore();
-        }
-        let dotAlpha = 0.2;
-        if (interactive) dotAlpha = 0.2 + Math.max(0, 1 - off.dotDist / DOT_GLOW_RADIUS) * 0.55;
-        else if (isMobile) dotAlpha = 0.2 + mobilePulse;
-        ctx.fillStyle = `rgba(209,213,219,${dotAlpha + off.glow * 0.15})`;
-        ctx.beginPath();
-        ctx.arc(cell.cx + off.x, cell.cy + off.y, 2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      placeCraftTile(
-        scannerRef.current,
-        scannerIndex,
-        placedKey,
-        (next) => {
-          placedKey = next;
-        },
-        scannerIndex >= 0 ? offsets[scannerIndex] : undefined,
-        1,
-        true,
-      );
-      placeCraftTile(
-        hangmanRef.current,
-        hangmanIndex,
-        hangmanKey,
-        (next) => {
-          hangmanKey = next;
-        },
-        hangmanIndex >= 0 ? offsets[hangmanIndex] : undefined,
-        2,
-      );
+      if (!hangmanBox) placeHangmanSlot();
+      displaceHeroTiles();
 
       if (scroll > 0) {
         ctx.save();
@@ -630,14 +703,6 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         b.x += (homeX + wobble - b.x) * 0.05;
         b.y += (homeY + wobble * 0.4 - b.y) * 0.05;
       }
-      drawBlobs();
-
-      if (!fallbackHidden) {
-        fallbackHidden = true;
-        const grid = host.querySelector<HTMLElement>(".interactive-hero__grid");
-        if (grid) grid.style.display = "none";
-      }
-
       if (visible && shouldContinue()) {
         running = true;
         frame = requestAnimationFrame(tick);
@@ -682,6 +747,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       const nextKey = `${nextW}|${nextH}|${scale}`;
       if (nextKey === backingKey) {
         hostRect = host.getBoundingClientRect();
+        if (tileMotion.length === 0) measureHeroTiles();
         return;
       }
       backingKey = nextKey;
@@ -695,6 +761,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       resetBlobs();
       updateScroll();
       buildCells();
+      measureHeroTiles();
       hostRect = host.getBoundingClientRect();
       if (visible) {
         cancelAnimationFrame(frame);
@@ -762,16 +829,26 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       }
     });
     const ro = new ResizeObserver(resize);
+    const jenga = host.querySelector(".interactive-hero__jenga");
+    const jengaRo = new ResizeObserver(() => {
+      measureHeroTiles();
+      if (visible) render();
+    });
 
     const boot = requestAnimationFrame(() => {
       for (const b of blobs) buildSprite(b.r);
       resize();
+      requestAnimationFrame(() => {
+        measureHeroTiles();
+        if (visible) render();
+      });
       const rect = host.getBoundingClientRect();
       if (rect.bottom > 0 && rect.top < window.innerHeight) {
         visible = true;
         render();
       }
       ro.observe(host);
+      if (jenga) jengaRo.observe(jenga);
       io.observe(host);
       window.addEventListener("resize", resize);
       window.visualViewport?.addEventListener("resize", resize);
@@ -787,6 +864,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         sleep();
         io.disconnect();
         ro.disconnect();
+        jengaRo.disconnect();
         window.removeEventListener("resize", resize);
         window.visualViewport?.removeEventListener("resize", resize);
         window.visualViewport?.removeEventListener("scroll", resize);
@@ -809,7 +887,7 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
   return (
     <section
       ref={hostRef}
-      className="interactive-hero relative flex h-[100dvh] max-h-[100dvh] min-h-[100dvh] w-full max-w-full shrink-0 flex-col overflow-hidden bg-[#090e15] font-sans text-white max-md:items-stretch max-md:justify-center max-md:overflow-hidden"
+      className="interactive-hero relative flex h-[100dvh] max-h-[100dvh] min-h-[100dvh] w-full max-w-full shrink-0 flex-col overflow-hidden bg-[#0d1315] font-sans text-white max-md:items-stretch max-md:justify-center max-md:overflow-hidden"
       data-name="interactive-hero"
       style={
         {
@@ -822,35 +900,20 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
         } as CSSProperties
       }
     >
-      <div aria-hidden className="interactive-hero__grid">
-        {Array.from({ length: FALLBACK_CELLS }, (_, i) => (
-          <span key={i} />
-        ))}
+      <div aria-hidden className="interactive-hero__jenga">
+        <JengaCellBand tone="hero" />
+        <JengaCellBand tone="hero" />
+        <JengaCellBand tone="hero" />
       </div>
       <canvas
         ref={canvasRef}
         aria-hidden
         className="pointer-events-none absolute inset-0 z-[1] size-full max-h-none max-w-none"
       />
+      <div aria-hidden className="interactive-hero__frost pointer-events-none absolute inset-0 z-[2]" />
       <div ref={hangmanRef} className="hero-craft-tile hero-craft-tile--span" data-hangman-tile="">
         <Hangman embedded />
       </div>
-      <div
-        ref={scannerRef}
-        aria-hidden
-        className="hero-craft-tile hero-craft-tile--white"
-        data-scanner-tile=""
-      >
-        <ScannerPillLoop embedded />
-      </div>
-      <div
-        aria-hidden
-        className="interactive-hero__liquid-lens pointer-events-none absolute z-[2]"
-      />
-      <div
-        aria-hidden
-        className="interactive-hero__frost pointer-events-none absolute inset-0 z-[3] bg-[rgba(255,255,255,0.03)]"
-      />
 
       <nav className="pointer-events-none absolute inset-0 z-10 sm:pointer-events-auto sm:relative sm:inset-auto sm:flex sm:w-full sm:items-center sm:justify-between sm:px-9 sm:pt-[139px]">
         <span
