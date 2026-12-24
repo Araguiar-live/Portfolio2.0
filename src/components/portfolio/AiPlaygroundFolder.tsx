@@ -171,7 +171,7 @@ function FrontPocket() {
         src={floatingCloud}
         width={203}
         height={203}
-        className="pointer-events-none absolute right-[86px] top-[-736px] z-[2] hidden size-[203px] max-w-none md:block"
+        className="pointer-events-none absolute right-[86px] top-[-496px] z-[2] hidden size-[203px] max-w-none md:block"
       />
       <div
         aria-hidden
@@ -180,9 +180,9 @@ function FrontPocket() {
         <img
           src={pocketTree}
           alt=""
-          width={199}
-          height={199}
-          className="absolute left-[35px] top-[132px] size-[199px] max-w-none"
+          width={159}
+          height={159}
+          className="absolute left-[55px] top-[168px] size-[159px] max-w-none"
         />
         {/* Frost behind the bush: backdrop blur + white tint, masked to the cloud outline. */}
         <div
@@ -214,7 +214,7 @@ function FrontPocket() {
         src={floatingCloud}
         width={203}
         height={203}
-        className="pocket-floating-cloud pointer-events-none absolute right-[-114px] top-[-656px] z-[2] hidden size-[203px] max-w-none md:block"
+        className="pocket-floating-cloud pointer-events-none absolute right-[-114px] top-[-416px] z-[2] hidden size-[203px] max-w-none md:block"
       />
       <div
         aria-hidden
