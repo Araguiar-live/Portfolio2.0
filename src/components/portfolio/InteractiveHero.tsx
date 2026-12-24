@@ -132,7 +132,13 @@ export function InteractiveHero({ onEnterWork }: { onEnterWork?: () => void }) {
       const w = jengaEl.clientWidth;
       const h = jengaEl.clientHeight;
       const phone = window.innerWidth < MOBILE_MAX_W;
-      const next = w > 0 && h > 0 ? heroGridPlan(w, h, phone ? PHONE_CELL_TARGET : undefined) : null;
+      // Desktop uses the wireframe stage's 14-column cell size so the two tile fields line up.
+      const next =
+        w > 0 && h > 0
+          ? phone
+            ? heroGridPlan(w, h, PHONE_CELL_TARGET)
+            : heroGridPlan(w, h, undefined, COLS)
+          : null;
       setGridPlan((prev) => {
         if (!prev && !next) return prev;
         if (

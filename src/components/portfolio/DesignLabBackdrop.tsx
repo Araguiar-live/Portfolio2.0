@@ -20,6 +20,9 @@ const DESKTOP_MIN = 768;
 const DESKTOP_SCALE = 1.85;
 /** Soft falloff widths in CSS px. Density eases out over these, with no visible edge. */
 const HEADER_FADE = 120;
+/** App-icon dock: clear margin (px) around the icon, and how far the dots fade in past it. */
+const DOCK_CLEAR = 18;
+const DOCK_FADE = 36;
 const HALF_FADE_UP = 60;
 const HALF_FADE_DOWN = 150;
 /** Dots are batched into this many alpha steps, so each frame makes one fill per step, not per dot. */
@@ -436,24 +439,34 @@ export function DesignLabBackdrop() {
     let headerFade = HEADER_FADE;
     let speedScale = 1;
     let alphaScale = 1;
-    let keepOut: { left: number; top: number; right: number; bottom: number } | null = null;
+    type KeepRect = { left: number; top: number; right: number; bottom: number };
+    let keepOuts: { rect: KeepRect; fade: number }[] = [];
 
     const measureKeepOut = () => {
+      keepOuts = [];
+      const canvasRect = canvas.getBoundingClientRect();
+      const toCanvas = (r: DOMRect): KeepRect => ({
+        left: r.left - canvasRect.left,
+        top: r.top - canvasRect.top,
+        right: r.right - canvasRect.left,
+        bottom: r.bottom - canvasRect.top,
+      });
       const header = host
         .closest(".wireframe-stage")
         ?.querySelector<HTMLElement>(".work-closed-column > header");
-      if (!header) {
-        keepOut = null;
-        return;
+      if (header) keepOuts.push({ rect: toCanvas(header.getBoundingClientRect()), fade: headerFade });
+      // The app-icon dock keeps a clear border of dots around it, fading out like the header does.
+      const dock = document.querySelector<HTMLElement>(".project-dock-app-icon");
+      if (dock) {
+        const r = dock.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) {
+          const m = DOCK_CLEAR;
+          keepOuts.push({
+            rect: toCanvas(new DOMRect(r.left - m, r.top - m, r.width + m * 2, r.height + m * 2)),
+            fade: DOCK_FADE,
+          });
+        }
       }
-      const canvasRect = canvas.getBoundingClientRect();
-      const headerRect = header.getBoundingClientRect();
-      keepOut = {
-        left: headerRect.left - canvasRect.left,
-        top: headerRect.top - canvasRect.top,
-        right: headerRect.right - canvasRect.left,
-        bottom: headerRect.bottom - canvasRect.top,
-      };
     };
 
     const resize = () => {
@@ -498,8 +511,8 @@ export function DesignLabBackdrop() {
           // Density falls off smoothly toward the header and the lower band. Each dot has a fixed
           // random threshold, so the thinning looks scattered and never draws a hard edge.
           let density = fadeY;
-          if (keepOut) {
-            density *= smoothstep(0, headerFade, distanceOutside(px, py, keepOut));
+          for (const keep of keepOuts) {
+            density *= smoothstep(0, keep.fade, distanceOutside(px, py, keep.rect));
           }
           if (density <= 0) continue;
           const noise = scatterNoise(px, py);

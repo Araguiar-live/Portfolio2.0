@@ -1,5 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { PeekMouse } from "@/components/portfolio/WorkDecorations";
+import floatingCloud from "@/assets/portfolio/floating-cloud.svg";
+import pocketTree from "@/assets/portfolio/pocket-tree.svg";
+import pocketTreeCloud from "@/assets/portfolio/pocket-tree-cloud.svg";
+import pocketTreeCloudMask from "@/assets/portfolio/pocket-tree-cloud-mask.svg";
 
 const BACK = "#18181B";
 const FRONT = "#1C1D21";
@@ -160,6 +164,58 @@ function FrontPocket() {
           vectorEffect="non-scaling-stroke"
         />
       </svg>
+      {/* Figma 397:1313 (cloud, higher and further left), 397:1324 (tree with cloud) on the front edge, desktop only. */}
+      <img
+        aria-hidden
+        alt=""
+        src={floatingCloud}
+        width={203}
+        height={203}
+        className="pointer-events-none absolute right-[86px] top-[-736px] z-[2] hidden size-[203px] max-w-none md:block"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-[24px] z-[2] hidden h-[311px] w-[292px] md:block"
+      >
+        <img
+          src={pocketTree}
+          alt=""
+          width={234}
+          height={234}
+          className="absolute left-[17px] top-[100px] size-[234px] max-w-none"
+        />
+        {/* Frost behind the bush: backdrop blur + white tint, masked to the cloud outline. */}
+        <div
+          aria-hidden
+          className="absolute left-[100px] top-[202px] size-[139px] overflow-hidden"
+          style={{
+            backdropFilter: "blur(16px) saturate(1.2)",
+            WebkitBackdropFilter: "blur(16px) saturate(1.2)",
+            maskImage: `url("${pocketTreeCloudMask}")`,
+            WebkitMaskImage: `url("${pocketTreeCloudMask}")`,
+            maskSize: "100% 100%",
+            WebkitMaskSize: "100% 100%",
+          }}
+        >
+          <div className="absolute inset-0 bg-white/35" />
+        </div>
+        <img
+          src={pocketTreeCloud}
+          alt=""
+          width={139}
+          height={139}
+          className="absolute left-[100px] top-[202px] size-[139px] max-w-none"
+        />
+      </div>
+      {/* Figma 397:1313 floating above the pocket. */}
+      <img
+        aria-hidden
+        alt=""
+        src={floatingCloud}
+        width={203}
+        height={203}
+        className="pocket-floating-cloud pointer-events-none absolute right-[-114px] top-[-656px] z-[2] hidden size-[203px] max-w-none md:block"
+      />
       <div
         aria-hidden
         className="playground-pocket-labels relative z-10 ml-auto flex flex-col items-end gap-1.5 font-mono text-white"

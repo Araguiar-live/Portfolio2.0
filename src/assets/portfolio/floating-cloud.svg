@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="203" height="203" viewBox="0 0 203 203" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="ant-design:cloud-filled">
+<g id="Vector">
+<use xlink:href="#stroke0_0_11" fill="url(#paint0_linear_0_11)"/>
+<mask id="stroke1_0_11" fill="white">
+<use xlink:href="#stroke0_0_11"/>
+</mask>
+<path d="M101.54 42.0273C127.913 42.0273 150.53 58.1551 160.093 81.0922C160.59 82.2838 161.599 83.1869 162.829 83.5818C178.766 88.7026 190.312 103.668 190.312 121.324C190.312 143.23 172.57 160.973 150.684 160.973H52.3161C30.4302 160.973 12.6875 143.23 12.6875 121.324C12.6875 103.631 24.2703 88.6633 40.2457 83.5599C41.4777 83.1663 42.4901 82.2622 42.9879 81.0685C52.5515 58.1345 75.1683 42.0273 101.54 42.0273Z" stroke-width="2" stroke="#3B9EFF" stroke-opacity="0.43" mask="url(#stroke1_0_11)"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_11" x1="101.5" y1="42.0273" x2="103.678" y2="251.354" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#2C8EBC"/>
+</linearGradient>
+<path id="stroke0_0_11" d="M162.829 83.5818C161.599 83.1869 160.59 82.2838 160.093 81.0922C150.53 58.1551 127.913 42.0273 101.54 42.0273C75.1683 42.0273 52.5515 58.1345 42.9879 81.0685C42.4901 82.2622 41.4777 83.1663 40.2457 83.5599C24.2703 88.6633 12.6875 103.631 12.6875 121.324C12.6875 143.23 30.4302 160.973 52.3161 160.973H150.684C172.57 160.973 190.312 143.23 190.312 121.324C190.312 103.668 178.766 88.7026 162.829 83.5818Z"/>
+</defs>
+</svg>

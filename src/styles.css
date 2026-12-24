@@ -6031,3 +6031,24 @@ html.dark .thought-body-gradient {
 .crcle-nearby-modal-glass--light .crcle-nearby-modal-glass-dispersion {
   opacity: 0.28;
 }
+
+/* Floating cloud above the front pocket (Figma 397:1313). Desktop only. */
+@keyframes pocket-cloud-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+.pocket-floating-cloud {
+  animation: pocket-cloud-float 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pocket-floating-cloud {
+    animation: none;
+  }
+}

@@ -50,7 +50,6 @@ const OdicciTemplateLibrary = lazy(() =>
   })),
 );
 import { InteractiveHero } from "@/components/portfolio/InteractiveHero";
-import { SpatialDotBadge } from "@/components/portfolio/SpatialDotBadge";
 import { AiPlaygroundFolder } from "@/components/portfolio/AiPlaygroundFolder";
 import { MiniPlaygroundFolder } from "@/components/portfolio/MiniPlaygroundFolder";
 import {
@@ -397,9 +396,6 @@ function WorkStageDecorations() {
   return (
     <>
       <div className="portfolio-deco-calculator portfolio-deco-calculator--frame pointer-events-none absolute bottom-6 right-6 z-[5] hidden origin-bottom-right md:block">
-        <div className="portfolio-deco-spin pointer-events-auto absolute right-0 z-0">
-          <SpatialDotBadge />
-        </div>
         <div className="portfolio-deco-calculator-surface relative z-[2]">
           <CalculatorCard />
         </div>
@@ -416,9 +412,6 @@ function MobileWorkCalculatorDeco() {
       className="portfolio-deco-calculator portfolio-deco-calculator--mobile pointer-events-none absolute bottom-0 right-0 top-auto z-[5] hidden w-[min(48vw,220px)] max-md:block"
       aria-hidden
     >
-      <div className="portfolio-deco-spin portfolio-deco-spin--mobile pointer-events-auto absolute z-0">
-        <SpatialDotBadge />
-      </div>
       <div className="mobile-calculator-frost relative z-[2]">
         <CalculatorCard />
       </div>
@@ -496,15 +489,15 @@ function Index() {
         <InteractiveHero onEnterWork={() => commitToWork()} />
       </div>
 
-      {/* App-icon project dock — pinned top-left once the hero hands off to #work */}
-      {designOn ? null : (
+      {/* App-icon project dock — pinned top-left in the design lab once the hero hands off to #work */}
+      {designOn ? (
         <div
           className={`fixed top-6 left-6 z-50 max-sm:hidden sm:left-8 ${chromeClass}`}
           aria-hidden={!showChrome}
         >
           <ProjectDock onPlus={() => setSidebarOpen(true)} />
         </div>
-      )}
+      ) : null}
 
       <div
         aria-hidden
@@ -576,7 +569,7 @@ function Index() {
                 <BouncyHeadline lab={designOn} />
 
                 <div
-                  className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-2.5 max-sm:pb-[3px] ${chromeClass}`}
+                  className={`work-headline-toggle w-[87px] shrink-0 origin-center pb-[7px] max-sm:pb-[3px] ${chromeClass}`}
                   aria-hidden={isMobile ? false : !showChrome}
                 >
                   <DesignToggle on={designOn} onToggle={() => setDesignOn((v) => !v)} />

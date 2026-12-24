@@ -12,6 +12,7 @@ export type GridPlan = { cols: number; rows: number; gapX: number; gapY: number 
 
 const PLAN_GAP_MIN = 1.5;
 const PLAN_GAP_MAX = 3;
+const PLAN_GAP_MAX_FIXED = 4;
 const PLAN_COLS_MAX = 48;
 const PLAN_ROWS_MAX = 64;
 
@@ -23,14 +24,22 @@ const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min)
  * (default: about 1/14 of the width, clamped). `width`/`height` are the outer size of the box,
  * padding included.
  */
-export function heroGridPlan(width: number, height: number, target?: number): GridPlan | null {
+export function heroGridPlan(
+  width: number,
+  height: number,
+  target?: number,
+  fixedCols?: number,
+): GridPlan | null {
   const W = width - TILE_PAD * 2;
   const H = height - TILE_PAD * 2;
   if (W < 16 || H < 16) return null;
-  const aim = target ?? clamp(W / 14, 56, 140);
+  const aim = target ?? (fixedCols ? (W - (fixedCols - 1) * TILE_GAP) / fixedCols : clamp(W / 14, 56, 140));
   let best: (GridPlan & { score: number }) | null = null;
-  for (let cols = 2; cols <= PLAN_COLS_MAX; cols++) {
-    const loW = (W - (cols - 1) * PLAN_GAP_MAX) / cols;
+  const colsFrom = fixedCols ?? 2;
+  const colsTo = fixedCols ?? PLAN_COLS_MAX;
+  for (let cols = colsFrom; cols <= colsTo; cols++) {
+    // With a fixed column count the horizontal gap may open a little more, so the rows still fill the height.
+    const loW = (W - (cols - 1) * (fixedCols ? PLAN_GAP_MAX_FIXED : PLAN_GAP_MAX)) / cols;
     const hiW = (W - (cols - 1) * PLAN_GAP_MIN) / cols;
     for (let rows = 2; rows <= PLAN_ROWS_MAX; rows++) {
       const loH = (H - (rows - 1) * PLAN_GAP_MAX) / rows;
