@@ -171,7 +171,7 @@ function FrontPocket() {
         src={floatingCloud}
         width={203}
         height={203}
-        className="pointer-events-none absolute right-[86px] top-[-496px] z-[2] hidden size-[203px] max-w-none md:block"
+        className="pointer-events-none absolute right-[86px] top-[-736px] z-[2] hidden size-[203px] max-w-none md:block max-[1799px]:right-[86px] max-[1799px]:top-[-496px]"
       />
       <div
         aria-hidden
@@ -180,14 +180,14 @@ function FrontPocket() {
         <img
           src={pocketTree}
           alt=""
-          width={159}
-          height={159}
-          className="absolute left-[55px] top-[168px] size-[159px] max-w-none"
+          width={234}
+          height={234}
+          className="absolute left-[17px] top-[100px] size-[234px] max-w-none max-[1799px]:left-[55px] max-[1799px]:top-[168px] max-[1799px]:size-[159px]"
         />
         {/* Frost behind the bush: backdrop blur + white tint, masked to the cloud outline. */}
         <div
           aria-hidden
-          className="absolute left-[110px] top-[218px] size-[118px] overflow-hidden"
+          className="absolute left-[100px] top-[202px] size-[139px] overflow-hidden max-[1799px]:left-[110px] max-[1799px]:top-[218px] max-[1799px]:size-[118px]"
           style={{
             backdropFilter: "blur(16px) saturate(1.2)",
             WebkitBackdropFilter: "blur(16px) saturate(1.2)",
@@ -202,9 +202,9 @@ function FrontPocket() {
         <img
           src={pocketTreeCloud}
           alt=""
-          width={118}
-          height={118}
-          className="absolute left-[110px] top-[218px] size-[118px] max-w-none"
+          width={139}
+          height={139}
+          className="absolute left-[100px] top-[202px] size-[139px] max-w-none max-[1799px]:left-[110px] max-[1799px]:top-[218px] max-[1799px]:size-[118px]"
         />
       </div>
       {/* Figma 397:1313 floating above the pocket. */}
@@ -214,7 +214,7 @@ function FrontPocket() {
         src={floatingCloud}
         width={203}
         height={203}
-        className="pocket-floating-cloud pointer-events-none absolute right-[-114px] top-[-416px] z-[2] hidden size-[203px] max-w-none md:block"
+        className="pocket-floating-cloud pointer-events-none absolute right-[-114px] top-[-656px] z-[2] hidden size-[203px] max-w-none md:block max-[1799px]:right-[-114px] max-[1799px]:top-[-416px]"
       />
       <div
         aria-hidden
