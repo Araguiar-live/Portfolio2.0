@@ -180,14 +180,14 @@ function FrontPocket() {
         <img
           src={pocketTree}
           alt=""
-          width={234}
-          height={234}
-          className="absolute left-[17px] top-[100px] size-[234px] max-w-none"
+          width={199}
+          height={199}
+          className="absolute left-[35px] top-[132px] size-[199px] max-w-none"
         />
         {/* Frost behind the bush: backdrop blur + white tint, masked to the cloud outline. */}
         <div
           aria-hidden
-          className="absolute left-[100px] top-[202px] size-[139px] overflow-hidden"
+          className="absolute left-[110px] top-[218px] size-[118px] overflow-hidden"
           style={{
             backdropFilter: "blur(16px) saturate(1.2)",
             WebkitBackdropFilter: "blur(16px) saturate(1.2)",
@@ -202,9 +202,9 @@ function FrontPocket() {
         <img
           src={pocketTreeCloud}
           alt=""
-          width={139}
-          height={139}
-          className="absolute left-[100px] top-[202px] size-[139px] max-w-none"
+          width={118}
+          height={118}
+          className="absolute left-[110px] top-[218px] size-[118px] max-w-none"
         />
       </div>
       {/* Figma 397:1313 floating above the pocket. */}
