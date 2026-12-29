@@ -35,6 +35,12 @@ function ProjectPage() {
     if (slug === "crcle") resetCrclePhoneDarkForWorkEntry();
   }, [slug]);
 
+  // Case studies are their own screen. Land at the top, and ease there when motion is allowed.
+  useLayoutEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  }, [slug]);
+
   if (!project) return <Navigate to="/" />;
 
   const caseStudyAgent = getWorkCaseStudyAgentKnowledge(slug);

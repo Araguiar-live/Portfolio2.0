@@ -114,12 +114,19 @@ export function useWorkCommit() {
 
   useEffect(() => () => detachGuardRef.current?.(), []);
 
-  /** Always land on the dark hero. A leftover `#work` must not skip it. */
+  /**
+   * A full load lands on the hero: the root script strips `#work` before paint.
+   * A client return from a case study keeps `#work`, so the work section stays put.
+   */
   useLayoutEffect(() => {
-    document.documentElement.removeAttribute(WORK_LOCK_ATTR);
     if (window.location.hash === "#work") {
-      history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+      document.documentElement.setAttribute(WORK_LOCK_ATTR, "");
+      committedRef.current = true;
+      setWorkCommitted(true);
+      window.scrollTo(0, 0);
+      return;
     }
+    document.documentElement.removeAttribute(WORK_LOCK_ATTR);
     window.scrollTo(0, 0);
   }, []);
 

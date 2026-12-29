@@ -153,8 +153,6 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
   const savedIntegrations = INTEGRATIONS.filter((i) =>
     savedSelected.includes(i.id)
   );
-  const canCreate = savedIntegrations.length > 0;
-
   const textMain = isDark ? "text-white" : "text-zinc-900";
   const textSub = isDark ? "text-white/60" : "text-zinc-500";
   const textMuted = isDark ? "text-white/70" : "text-zinc-500";
@@ -314,38 +312,6 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
                 </div>
               </div>
 
-              {savedIntegrations.length > 0 && (
-                <div className="mt-3 flex items-center justify-end gap-3 border-t border-white/10 pt-3">
-                  <span className={`text-[11px] tracking-tight ${textMuted}`}>
-                    Integrations
-                  </span>
-                  <div className="flex items-center -space-x-2">
-                    {savedIntegrations.map((i) => (
-                      <motion.div
-                        key={i.id}
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        className="flex size-7 items-center justify-center rounded-full border-2 border-white/20 text-[11px] font-semibold text-white shadow-md"
-                        style={{ background: i.color }}
-                        title={i.name}
-                      >
-                        {i.letter}
-                      </motion.div>
-                    ))}
-                  </div>
-                  <motion.button
-                    initial={{ opacity: 0, x: 4 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    type="button"
-                    disabled={!canCreate}
-                    onClick={() => setStep("create")}
-                    className="h-8 rounded-full px-3 text-[12px] font-medium text-white shadow-lg shadow-black/20 transition-transform hover:scale-[1.02] disabled:opacity-50 disabled:hover:scale-100"
-                    style={{ background: ACCENT }}
-                  >
-                    Create workspace →
-                  </motion.button>
-                </div>
-              )}
             </div>
 
           </div>
@@ -367,7 +333,23 @@ export function OdicciWorkspacePicker({ onNext }: { onNext?: () => void }) {
             />
             <span className="relative flex items-center gap-3 px-8 py-2 text-[17px] font-normal leading-[1.2] text-white transition-colors duration-300 group-hover:text-[#0d2847] group-focus-visible:text-[#0d2847] group-active:text-[#0d2847]">
               <Plus className="size-[26px] shrink-0" strokeWidth={2} />
-              Create new workspace
+              <span className="min-w-0 flex-1 text-left">Create new workspace</span>
+              {savedIntegrations.length > 0 ? (
+                <span className="ml-auto flex shrink-0 items-center -space-x-2" aria-label="Saved integrations">
+                  {savedIntegrations.map((i) => (
+                    <motion.span
+                      key={i.id}
+                      initial={{ scale: 0, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="flex size-7 items-center justify-center rounded-full border-2 border-white/30 text-[11px] font-semibold text-white shadow-md"
+                      style={{ background: i.color }}
+                      title={i.name}
+                    >
+                      {i.letter}
+                    </motion.span>
+                  ))}
+                </span>
+              ) : null}
             </span>
           </button>
 

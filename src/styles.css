@@ -130,6 +130,15 @@
     height: 100%;
     aspect-ratio: auto;
   }
+
+  /* Same top inset as the lab headline, so the work title does not sit lower. */
+  #work > .wireframe-stage-closed:not(.wireframe-stage-design-lab) .work-closed-column {
+    top: 96px;
+    height: auto;
+    max-height: none;
+    transform: translate(-50%, 0) scale(var(--work-closed-scale));
+    transform-origin: top center;
+  }
 }
 
 /* Laptop: pull accordion sheets 20px closer (more stack overlap). */
@@ -207,6 +216,10 @@
     .work-closed-column {
       transform: translate(-50%, calc(-50% + clamp(4px, 0.8dvh, 12px)))
         scale(var(--work-closed-scale));
+    }
+
+    #work > .wireframe-stage-closed:not(.wireframe-stage-design-lab) .work-closed-column {
+      transform: translate(-50%, 0) scale(var(--work-closed-scale));
     }
 
     .work-closed-column > header {

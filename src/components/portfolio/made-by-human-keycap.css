@@ -1,0 +1,208 @@
+/* Fixed chrome in the top-left (or bottom-left). Overflow stays visible so the bounce never clips. */
+.made-by-human-keycap {
+  position: fixed;
+  left: 32px;
+  z-index: 110;
+  overflow: visible;
+}
+
+.made-by-human-keycap--top-left {
+  top: 24px;
+}
+
+.made-by-human-keycap--bottom-left {
+  bottom: 24px;
+}
+
+/*
+ * The keycap: a translucent hollow glass cap from the Figma shell (node 420:548). It has no outlines or
+ * strokes. Squash and sink are driven by framer-motion springs, so there is no CSS transform here.
+ */
+.made-by-human-keycap__key {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  /* Soft contact shadow only. */
+  box-shadow: 0 10px 16px -10px rgba(0, 0, 0, 0.2);
+  transition: box-shadow 220ms ease-out;
+}
+
+/* Press: the contact shadow tightens as the cap sinks. */
+.made-by-human-keycap__key:active {
+  box-shadow: 0 4px 8px -6px rgba(0, 0, 0, 0.22);
+}
+
+/* Base: the soft thickness under the shell. No edge, so it reads as body rather than an outline. */
+.made-by-human-keycap__base {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(66, 75, 90, 0.14) 0%, rgba(35, 32, 58, 0.2) 100%);
+  filter: blur(1px);
+  transform: translate3d(0, 5px, 0);
+}
+
+/* Outer shell: the Figma glass tint over the page. No border; a soft shadow lifts it. */
+.made-by-human-keycap__face {
+  position: relative;
+  display: block;
+  padding: 10px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: transparent;
+  background-image: linear-gradient(90.5deg, rgba(246, 209, 209, 0.3) 17.14%, rgba(35, 32, 58, 0.3) 50.4%);
+  -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  backdrop-filter: blur(6px) saturate(1.2);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.1);
+  isolation: isolate;
+}
+
+/*
+ * Hollow well: the Figma inner frame. Dark at the centre and clear at the edges, so the cap reads as
+ * hollow. No outline. Nothing clips the liquid: the component keeps every blob inside the pool.
+ */
+.made-by-human-keycap__well {
+  position: relative;
+  display: block;
+  border-radius: 12px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(17, 17, 17, 0.55) 0%,
+    rgba(40, 40, 40, 0.32) 42%,
+    rgba(255, 255, 255, 0.18) 100%
+  );
+  /* Soft edges: a blurred backdrop behind the well, and a wide inset glow so the rim fades rather than stops. */
+  -webkit-backdrop-filter: blur(7px) saturate(1.15);
+  backdrop-filter: blur(7px) saturate(1.15);
+  box-shadow:
+    inset 0 0 14px 6px rgba(255, 255, 255, 0.32),
+    inset 0 6px 14px -8px rgba(66, 75, 90, 0.3);
+  padding: 8px 10px;
+}
+
+/* Hidden SVG that holds the goo filter. */
+.made-by-human-keycap__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/*
+ * Pool: the liquid body. The goo filter merges the blobs into one black shape, so the pool stretches
+ * and rejoins as the blobs chase the cursor. The caption and icon sit above it in white.
+ */
+.made-by-human-keycap__pool {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: url(#made-by-human-goo);
+}
+
+/* Blobs: positioned in the well, then driven by springs (see the component). */
+.made-by-human-keycap__blob {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background: #111111;
+  will-change: transform;
+}
+
+.made-by-human-keycap__blob--a {
+  left: 6px;
+  top: 4px;
+  width: 44px;
+  height: 28px;
+}
+
+.made-by-human-keycap__blob--b {
+  right: 4px;
+  bottom: 2px;
+  width: 36px;
+  height: 26px;
+}
+
+.made-by-human-keycap__blob--c {
+  left: 28px;
+  top: 14px;
+  width: 26px;
+  height: 22px;
+}
+
+/* Soft sheen across the top of the shell, with no edge line. */
+.made-by-human-keycap__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%);
+}
+
+.made-by-human-keycap__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Figma icon at 0.625 of its size (25.67 × 40), so the caption sits just below it. */
+.made-by-human-keycap__icon {
+  display: block;
+  width: 16px;
+  height: 25px;
+  margin-bottom: -4px;
+  filter: brightness(0) invert(1);
+}
+
+.made-by-human-keycap__caption {
+  font-family: "Fragment Mono", ui-monospace, monospace;
+  font-size: 8px;
+  line-height: normal;
+  text-align: center;
+  color: #ffffff;
+}
+
+/* Note: below the keycap for top-left, above it for bottom-left. */
+.made-by-human-keycap__note {
+  position: absolute;
+  left: 0;
+  width: 240px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f6f2;
+  color: #242424;
+  font-size: 12px;
+  line-height: 1.4;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.3);
+}
+
+.made-by-human-keycap--top-left .made-by-human-keycap__note {
+  top: calc(100% + 12px);
+}
+
+.made-by-human-keycap--bottom-left .made-by-human-keycap__note {
+  bottom: calc(100% + 12px);
+}
+
+.made-by-human-keycap__key:focus-visible {
+  outline: 2px solid #e9582c;
+  outline-offset: 3px;
+}
+
+/* Reduced motion: no liquid motion and no bounce. The component also skips the springs; press only darkens the shadow. */
+@media (prefers-reduced-motion: reduce) {
+  .made-by-human-keycap__key {
+    transition: none;
+  }
+}
