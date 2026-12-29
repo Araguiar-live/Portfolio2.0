@@ -5,6 +5,7 @@ import girlPleaseLogo from "@/assets/girl-please.svg";
 import designToggleKnob from "@/assets/portfolio/design-toggle-knob.svg";
 import { AerialSdkCanvas } from "@/components/portfolio/AerialSdkCanvas";
 import { GooeyStudy } from "@/components/portfolio/GooeyStudy";
+import { LiquidPickerStudy } from "@/components/portfolio/LiquidPickerStudy";
 import { MountWhenVisible, PrototypeErrorBoundary } from "@/components/portfolio/PrototypeBoundary";
 import { ProjectBentoStack, type Project } from "@/components/portfolio/ProjectAccordion";
 import { Dock } from "@/components/portfolio/Dock";
@@ -504,6 +505,41 @@ function Index() {
         className={`portfolio-mobile-tile-row pointer-events-none absolute inset-x-0 top-0 z-0 hidden max-md:block ${chromeClass}`}
       />
 
+      {/* Top-left: Made by Human link, on the same row as the Contact Me pill (desktop only, not in the design lab). */}
+      {!designOn ? (
+      <a
+        href="https://aplayground.co.uk"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Visit aplayground.co.uk"
+        className={`fixed left-8 top-6 z-[110] flex w-max flex-col items-center rounded-[12px] bg-[#414141] p-[10px] max-md:hidden spatial-spring-interactive active:scale-[0.97] ${chromeClass}`}
+      >
+        {/* Inline icon (×1.265 of the Figma artwork): light figure, container-coloured eye, head centred over the body. */}
+        <svg
+          aria-hidden
+          width={32.47}
+          height={34.36}
+          viewBox="0 0 25.6715 27.1641"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="block shrink-0 overflow-visible"
+        >
+          <circle cx="12.8358" cy="6.56714" r="6.56714" fill="#F7F6F2" />
+          <path
+            d="M7.10 5.50013C7.10 5.22392 7.32392 5 7.60013 5C7.87635 5 8.10026 5.22392 8.10026 5.50013V6.49987C8.10026 6.77608 7.87635 7 7.60013 7C7.32392 7 7.10 6.77608 7.10 6.49987V5.50013Z"
+            fill="#414141"
+          />
+          <path
+            d="M22.0895 27.1641C24.0678 27.1641 25.72 25.53 25.1749 23.6282C24.5802 21.5528 23.4659 19.6416 21.912 18.0878C19.5049 15.6806 16.24 14.3283 12.8358 14.3283C9.43151 14.3283 6.16668 15.6806 3.75951 18.0878C2.20568 19.6416 1.09137 21.5528 0.496593 23.6282C-0.0484307 25.53 1.60375 27.1641 3.58207 27.1641L12.8358 27.1641H22.0895Z"
+            fill="#F7F6F2"
+          />
+        </svg>
+        <span className="mt-[4px] font-['Fragment_Mono',ui-monospace,monospace] text-center text-[8px] leading-normal text-[#F7F6F2]">
+          MadebyHuman_
+        </span>
+      </a>
+      ) : null}
+
       {/* Top-right cluster: profile menu and Contact Me. */}
       <div
         className={`fixed top-6 right-8 z-[110] flex origin-top-right flex-col items-end gap-3 max-md:left-1/2 max-md:right-auto max-md:top-4 max-md:z-[130] max-md:w-[min(350px,calc(100%-32px))] max-md:-translate-x-1/2 max-md:items-end max-md:gap-0 max-md:scale-100 ${chromeClass}`}
@@ -607,6 +643,13 @@ function Index() {
                   <PrototypeErrorBoundary name="design-lab-gooey">
                     <MountWhenVisible placeholderHeight={designLabCardHeight}>
                       <GooeyStudy />
+                    </MountWhenVisible>
+                  </PrototypeErrorBoundary>
+                </article>
+                <article className="design-lab-bento-card">
+                  <PrototypeErrorBoundary name="design-lab-liquid-picker">
+                    <MountWhenVisible placeholderHeight={designLabCardHeight}>
+                      <LiquidPickerStudy />
                     </MountWhenVisible>
                   </PrototypeErrorBoundary>
                 </article>
