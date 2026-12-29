@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { motion, useReducedMotion, useSpring, useTransform, type MotionStyle } from "framer-motion";
 import personIcon from "@/assets/portfolio/made-by-human-person.svg";
 import "./made-by-human-keycap.css";
@@ -48,9 +48,11 @@ const POOL_EDGE = 3;
  * Nothing clips the liquid: the blobs are kept inside the pool, and the goo filter region is wider than the pool.
  * Reduced motion keeps the press state and drops the liquid motion and bounce.
  */
+/** Where the keycap sends visitors. */
+const MADE_BY_HUMAN_URL = "https://aplayground.co.uk";
+
 export function MadeByHumanKeycap({ position = "top-left", className = "" }: MadeByHumanKeycapProps) {
   const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
   const pressedRef = useRef(false);
   const pointerRef = useRef({ nx: 0, ny: 0, strength: 1 });
   const poolRef = useRef<HTMLSpanElement>(null);
@@ -129,7 +131,7 @@ export function MadeByHumanKeycap({ position = "top-left", className = "" }: Mad
     cornerBL.set(pull(-1, 1));
   }
 
-  function onPointerMove(event: PointerEvent<HTMLButtonElement>) {
+  function onPointerMove(event: PointerEvent<HTMLAnchorElement>) {
     if (reduceMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
     pointerRef.current.nx = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5));
@@ -191,8 +193,7 @@ export function MadeByHumanKeycap({ position = "top-left", className = "" }: Mad
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.key === "Escape" && open) setOpen(false);
-    if ((event.key === "Enter" || event.key === " ") && event.target === event.currentTarget.querySelector("button")) {
+    if ((event.key === "Enter" || event.key === " ") && event.target === event.currentTarget.querySelector("a")) {
       press();
     }
   }
@@ -218,14 +219,12 @@ export function MadeByHumanKeycap({ position = "top-left", className = "" }: Mad
         </defs>
       </svg>
 
-      <motion.button
-        type="button"
+      <motion.a
+        href={MADE_BY_HUMAN_URL}
+        target="_blank"
+        rel="noopener noreferrer"
         className="made-by-human-keycap__key"
-        aria-label="Made by human"
-        aria-pressed={open}
-        aria-expanded={open}
-        aria-controls="made-by-human-note"
-        onClick={() => setOpen((v) => !v)}
+        aria-label="Made by human (opens aplayground.co.uk)"
         onPointerEnter={onHoverStart}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
@@ -284,13 +283,7 @@ export function MadeByHumanKeycap({ position = "top-left", className = "" }: Mad
             </span>
           </motion.span>
         </motion.span>
-      </motion.button>
-
-      {open ? (
-        <p id="made-by-human-note" role="note" className="made-by-human-keycap__note">
-          Made by human — Figma, motion &amp; code by Ana
-        </p>
-      ) : null}
+      </motion.a>
     </div>
   );
 }
