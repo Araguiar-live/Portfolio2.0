@@ -298,6 +298,7 @@ function SpecCluster({
   return (
     <div
       ref={clusterRef}
+      data-inspector-cluster={cluster.side}
       className="pointer-events-auto absolute z-30 h-auto w-max origin-top-left"
       style={{ left: cluster.left, top: cluster.top }}
     >

@@ -238,6 +238,7 @@ export function ProductiveDesignFileFrame({
 
   return (
     <div
+      data-productive-design-canvas={strip ? undefined : ""}
       className={`spatial-layer spatial-spring relative w-full min-w-0 overflow-hidden border border-white/10 bg-[#1b1b1b] shadow-none ${
         immersive ? "pointer-events-none opacity-0" : "opacity-100"
       } ${strip ? "aspect-[16/10] h-auto" : ""}`}

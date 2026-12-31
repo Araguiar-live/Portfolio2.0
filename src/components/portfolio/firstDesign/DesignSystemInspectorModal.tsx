@@ -4,6 +4,7 @@ import { ProductiveWireframePhone } from "./ProductiveWireframePhone";
 import { InspectorModalHeader } from "./InspectorModalHeader";
 import { INSPECTOR_FRAMES } from "./inspectorTypes";
 import { ProductiveFrameScreen } from "./ProductiveScreens";
+import { DESIGN_FILE_SHELL_RADIUS_PX } from "./ProductiveDesignFileFrame";
 
 type DesignSystemInspectorModalProps = {
   open: boolean;
@@ -24,14 +25,12 @@ const PHONE_H = 874;
 const FRAME_H = 874;
 const HEADER_H = 40;
 const STACK_GAP = 8;
-/** 384px (20% up from 320) pulled back ~8% so the device sits inside the file frame. */
-const TARGET_PREVIEW_W = 353;
 
 export const INSPECTOR_PREVIEW_INSET = 16;
 
+/** Preview fills the drawer so header + preview span the full inner height (no bottom gap). */
 const MAX_PREVIEW_H = FRAME_H - INSPECTOR_PREVIEW_INSET * 2 - HEADER_H - STACK_GAP;
-const TARGET_PREVIEW_H = TARGET_PREVIEW_W * (PHONE_H / PHONE_W);
-export const INSPECTOR_PREVIEW_H = Math.min(TARGET_PREVIEW_H, MAX_PREVIEW_H);
+export const INSPECTOR_PREVIEW_H = MAX_PREVIEW_H;
 export const INSPECTOR_PREVIEW_W = INSPECTOR_PREVIEW_H * (PHONE_W / PHONE_H);
 const PREVIEW_SCALE = INSPECTOR_PREVIEW_W / PHONE_W;
 
@@ -92,6 +91,7 @@ export function DesignSystemInspectorModal({
           key="device-drawer"
           role="dialog"
           aria-label="Device preview"
+          data-inspector-device
           initial={{ opacity: 0, x: -12 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -12 }}
@@ -106,6 +106,16 @@ export function DesignSystemInspectorModal({
           onPointerDown={(e) => e.stopPropagation()}
           onWheel={(e) => e.stopPropagation()}
         >
+          {/* Frost behind the device preview. Sits 16px outside the drawer on every side, so the
+              panel matches the design file frame's height, radius, and inset. */}
+          <div
+            aria-hidden
+            data-inspector-frost
+            className="pointer-events-none absolute -inset-4 -z-10 border border-white/40 bg-white/[0.34] shadow-[0_24px_60px_rgba(0,0,0,0.14)]"
+            style={{
+              borderRadius: `${DESIGN_FILE_SHELL_RADIUS_PX}px 0 0 ${DESIGN_FILE_SHELL_RADIUS_PX}px`,
+            }}
+          />
           <div
             className="flex min-h-0 w-full flex-col items-stretch overflow-visible"
             style={{ gap: STACK_GAP }}

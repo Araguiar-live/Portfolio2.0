@@ -6065,3 +6065,70 @@ html.dark .thought-body-gradient {
     animation: none;
   }
 }
+
+/* First Design inspector: minimise the phone mockup and spec cards on laptop
+   widths only. Mobile and desktop keep their original sizing. */
+@media (min-width: 1024px) and (max-width: 1535px) {
+  /* 0.835 = (736px laptop canvas - 32px) / 842px drawer, so the drawer still fills the frame. */
+  [data-inspector-device] {
+    scale: 0.835;
+    transform-origin: top left;
+  }
+  /* Scale each spec cluster toward the phone so it keeps its anchor edge;
+     the placement math still uses unscaled layout widths. */
+  [data-inspector-cluster="left"] {
+    transform: scale(0.8);
+    transform-origin: top right;
+  }
+  [data-inspector-cluster="right"] {
+    transform: scale(0.8);
+    transform-origin: top left;
+  }
+}
+
+/* While the device inspector is open, its frame overlays the page. The "Productive" pill lives in a
+   lower stacking context, so it would scroll under that frame. Hide it for the duration. */
+@media (min-width: 768px) {
+  body:has([data-inspector-device]) .work-project-page .fixed.top-6.left-1\/2.z-\[70\] {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+}
+
+/* Case studies on short laptop/desktop viewports: scale the composition so the phone and
+   copy sit closer to the fold instead of running off the bottom. Mobile is unchanged. */
+@media (min-width: 1024px) and (max-height: 920px) {
+  .work-project-page .work-project-wireframe.wireframe-stage {
+    padding-top: 64px;
+  }
+
+  /* First Design keeps its own laptop fit: its inspector anchors to measured rects, which a
+     zoomed ancestor skews. */
+  .work-project-page .work-project-stage-inner:not(:has([data-productive-design-canvas])) {
+    zoom: 0.72;
+  }
+}
+
+/* Laptop short viewports (1024–1535px wide, 820px tall or less): keep the First Design
+   canvas inside the viewport so the top pill and frame never slice at the scroll edge.
+   Mobile and desktop are unchanged. */
+@media (min-width: 1024px) and (max-width: 1535px) and (max-height: 820px) {
+  /* md:overflow-x-hidden made this page a scroll container (overflow-y: auto), which
+     stops position: sticky from ever engaging. clip keeps the horizontal clipping. */
+  .work-project-page {
+    overflow-x: clip;
+  }
+
+  [data-productive-design-canvas] {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100dvh - 32px);
+    overflow: hidden;
+    scroll-margin-top: 16px;
+  }
+
+  [data-productive-design-canvas] [data-productive-design-viewport] {
+    height: min(874px, calc(100dvh - 32px)) !important;
+  }
+}
